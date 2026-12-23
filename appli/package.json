@@ -1,0 +1,15 @@
+{
+  "name": "palet-breton-android",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "jeu": "rm -rf www && mkdir www && cp -r ../index.html ../*.js ../tex ../lib www/",
+    "sync": "npm run jeu && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  }
+}

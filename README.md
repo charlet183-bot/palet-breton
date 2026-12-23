@@ -12,3 +12,5 @@ Jouer : https://charlet183-bot.github.io/palet-breton/
 - `net.js`, `ligue.js` : les matchs en ligne et le classement
 - `config.js` : l'adresse du serveur et sa clé publique (ne jamais y mettre la clé secrète)
 - `tex/`, `lib/` : textures, polices et bibliothèques (three.js, supabase-js)
+- `confidentialite.html`, `licences.html` : pages demandées par Google Play
+- `appli/` : l'application Android, fabriquée automatiquement à chaque changement (onglets « Actions » et « Releases »)

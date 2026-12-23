@@ -1,0 +1,9 @@
+{
+  "appId": "fr.paletbreton.jeu",
+  "appName": "Palet breton",
+  "webDir": "www",
+  "backgroundColor": "#14171a",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "hidden": true }
+  }
+}

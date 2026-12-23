@@ -1,0 +1,75 @@
+name: Appli Android
+
+# Fabrique l'appli à chaque changement du jeu, l'essaie dans un téléphone virtuel, puis la publie dans « Releases ».
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["*.md", "confidentialite.html", "licences.html"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  fabriquer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NUMERO: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+
+      - name: Copier le jeu dans l'appli
+        working-directory: appli
+        run: npm ci && npm run sync
+
+      - name: Préparer la clé de signature
+        env:
+          CLE_BASE64: ${{ secrets.CLE_BASE64 }}
+        run: |
+          if [ -n "$CLE_BASE64" ]; then
+            echo "$CLE_BASE64" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/palet.jks"
+            echo "CLE_FICHIER=$RUNNER_TEMP/palet.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Pas encore de clé : l'APK sert aux essais, il n'y aura pas de fichier pour Google Play."
+          fi
+
+      - name: Fabriquer
+        working-directory: appli/android
+        env:
+          CLE_MOTDEPASSE: ${{ secrets.CLE_MOTDEPASSE }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease ${CLE_FICHIER:+bundleRelease}
+          mkdir -p "$GITHUB_WORKSPACE/sortie"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/sortie/palet-breton.apk"
+          if [ -n "$CLE_FICHIER" ]; then cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/sortie/palet-breton-google-play.aab"; fi
+          ls -la "$GITHUB_WORKSPACE/sortie"
+
+      - name: Essayer dans un téléphone virtuel
+        continue-on-error: true
+        timeout-minutes: 15
+        run: bash appli/essai.sh sortie/palet-breton.apk
+
+      - name: Garder les captures de l'essai
+        if: always()
+        run: |
+          [ -d essai ] || exit 0
+          cd essai && git init -q && git checkout -q -b essais && git add .
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Essai de la version 1.0.$NUMERO"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" essais
+
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.$NUMERO" sortie/* --latest --title "Palet breton 1.0.$NUMERO" \
+            --notes "**palet-breton.apk** : à ouvrir sur un téléphone Android pour essayer le jeu. **palet-breton-google-play.aab** : à envoyer dans la Play Console."
