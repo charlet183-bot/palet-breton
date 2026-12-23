@@ -5,6 +5,7 @@ APK=$(realpath "$1"); mkdir -p essai; S=$(realpath essai)
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
 IMG="system-images;android-35;google_apis;x86_64"
 (yes || true) | sdkmanager --install platform-tools emulator "$IMG" > /dev/null
 echo no | avdmanager create avd -n essai -k "$IMG" -d pixel_6 --force
