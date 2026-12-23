@@ -40,14 +40,14 @@ let clef='';function ardoise(n,s,but){const k=[n,s,but].join();if(k==clef)return
   const craie=(x,cx,y,px,l)=>{ax.font=`800 ${px}px "Barlow Condensed","Arial Narrow",sans-serif`;ax.textAlign='center';for(let i=0;i<3;i++){ax.fillStyle=`rgba(244,242,232,.72)`;ax.fillText(x,cx+rnd(-1.6,1.6),y+rnd(-1.6,1.6),l)}};
   const ligne=(a,b,c,d)=>{for(let i=0;i<3;i++){ax.strokeStyle='rgba(244,242,232,.55)';ax.lineWidth=5;ax.beginPath();ax.moveTo(a+rnd(-2,2),b);ax.lineTo(c+rnd(-2,2),d);ax.stroke()}};
   if(!n){craie('Palet',256,240,150);craie('breton',256,390,150)}else{craie(n[0],134,84,66,220);craie(n[1],378,84,66,220);ligne(256,30,256,440);ligne(30,112,482,112);craie(s[0],134,366,270,230);craie(s[1],378,366,270,230);craie(but,256,522,66,460)}at.needsUpdate=true}
-/* ---------- Bolée et bouteille de cidre, posées dans l'herbe ---------- */
+/* ---------- Bolée et bouteille de limonade, posées dans l'herbe ---------- */
 {const tour=(p,m,x,z)=>{const o=new T.Mesh(new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),36),m);o.position.set(x,0,z);o.castShadow=o.receiveShadow=true;sc.add(o);return o};
 const M=o=>new T.MeshStandardMaterial(o);
 tour([[0,0],[.040,0],[.042,.01],[.042,.17],[.036,.20],[.016,.245],[.014,.285],[.017,.288],[.017,.30],[0,.30]],M({color:'#1d3a1c',roughness:.12,metalness:.1,envMapIntensity:1.6}),-.66,-5.95);
-const et_=document.createElement('canvas');et_.width=256;et_.height=128;const k=et_.getContext('2d');k.fillStyle='#f0e6cf';k.fillRect(0,0,256,128);k.fillStyle='#8f3d25';k.font='800 60px "Barlow Condensed",sans-serif';k.textAlign='center';k.fillText('CIDRE',128,72);k.fillRect(30,90,196,6);const tx=new T.CanvasTexture(et_);tx.colorSpace=T.SRGBColorSpace;
+const et_=document.createElement('canvas');et_.width=256;et_.height=128;const k=et_.getContext('2d');k.fillStyle='#f0e6cf';k.fillRect(0,0,256,128);k.fillStyle='#8f3d25';k.font='800 50px "Barlow Condensed",sans-serif';k.textAlign='center';k.fillText('LIMONADE',128,70,220);k.fillRect(30,90,196,6);const tx=new T.CanvasTexture(et_);tx.colorSpace=T.SRGBColorSpace;
 const e=new T.Mesh(new T.CylinderGeometry(.0428,.0428,.075,24,1,true,-1.2,2.4),M({map:tx,roughness:.8}));e.position.set(-.66,.09,-5.95);sc.add(e);
 const fa=M({color:'#e9dfc6',roughness:.35});tour([[0,.004],[.024,0],[.026,.008],[.046,.03],[.056,.058],[.058,.06],[.053,.058],[.043,.032],[0,.014]],fa,-.55,-5.72);tour([[.0466,.030],[.0535,.049],[.0545,.049],[.0476,.030]],M({color:'#1d5c8f',roughness:.4}),-.55,-5.72);
-const c=new T.Mesh(new T.CircleGeometry(.050,28).rotateX(-Math.PI/2),M({color:'#c9821c',roughness:.1}));c.position.set(-.55,.048,-5.72);sc.add(c)}
+const c=new T.Mesh(new T.CircleGeometry(.050,28).rotateX(-Math.PI/2),M({color:'#e6dc9a',roughness:.1}));c.position.set(-.55,.048,-5.72);sc.add(c)}
 /* ---------- Mouettes ---------- */
 const mo=[0,1,2].map(i=>{const g=new T.Group(),m=new T.MeshBasicMaterial({color:'#f4f5f4',side:T.DoubleSide,toneMapped:false}),f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute([0,0,-.10,0,0,.10,.30,.05,.02,.30,.05,-.09,.62,-.03,.07],3));f.setIndex([0,1,2,0,2,3,3,2,4]);const a=new T.Mesh(f,m),b=new T.Mesh(f,m);b.scale.x=-1;const c=new T.Mesh(new T.SphereGeometry(.07,8,6),m);c.scale.set(.8,.7,2.6);g.add(a,b,c);g.visible=false;sc.add(g);return{g,a,b,d:i*.9,h:i*.45,p:i*2}});let mt=rnd(3,8),ms=1,nuit=false;
 /* ---------- Confettis, sur un calque à part ---------- */
