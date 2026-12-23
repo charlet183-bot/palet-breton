@@ -608,7 +608,7 @@ function tick(dt){
   if(!window.__norender)ren.render(sc,cam)}
 hand.visible=false;demo();cp.set(0,.50,BZ+.67);cl.set(0,-.115,BZ);
 const loop=n=>{const raw=(n-last)/1000||0,dt=Math.min(.05,raw);last=n;tick(dt);
-  if(raw<.2&&!document.hidden){slow+=(raw>.027?1:-.5);slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else pr=.8;ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
+  if(raw<1.5&&!document.hidden){slow+=raw>.2?18:raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else pr=.8;ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
   if(!window.__stop)requestAnimationFrame(loop)};
 if(location.port)window.__palet={retour,moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
 moment(S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title='Palet breton';window.__ready=1;requestAnimationFrame(loop);
