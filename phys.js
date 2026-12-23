@@ -1,0 +1,164 @@
+/* Physique du palet breton. Unités SI (mètres, kilos, secondes).
+   Palet : fonte, 56 mm de diamètre, 130 g. Maître : 46 mm. Planche : peuplier, 70 x 70 x 3 cm. La ligne de lancer est à 5 m du premier bord. */
+(function(root){
+const G=9.81,RHO=1.2;
+const BOARD={x:0,z:-5.35,half:.35,top:.03};
+const SIZE={p:{R:.028,h:.0073,m:.130},m:{R:.023,h:.006,m:.072}};
+/* k : raideur par point (N/m) ; er : part d'énergie rendue ; mu : frottement ; dig : accroche quand la tranche s'enfonce */
+const MAT={
+  bois:{k:1.2e5,er:.006,mu:.53,dig:.8,bite:3.2},   // tendre : il garde l'empreinte et rend peu
+  fer:{k:9e5,er:.42,mu:.22,dig:0},       // fonte sur fonte : ça sonne et ça repart
+  herbe:{k:5e3,er:.02,mu:.85,dig:.3}
+};
+const ROUL={garde:.42,frein:3.4,courbe:.75}; // vitesse gardée au contact, freinage du bois (m/s²), serrage de la courbe
+const PTS=[];for(const s of[-1,1]){for(let i=0;i<24;i++)PTS.push([Math.cos(i*Math.PI/12),s,Math.sin(i*Math.PI/12),1]);for(let i=0;i<8;i++)PTS.push([.6*Math.cos(i*Math.PI/4),s,.6*Math.sin(i*Math.PI/4),0])}
+let id=0;
+function body(kind,owner){const s=SIZE[kind];return{id:id++,kind,owner,R:s.R,h:s.h,m:s.m,It:s.m*(3*s.R*s.R+s.h*s.h)/12,Ia:s.m*s.R*s.R/2,
+  x:0,y:0,z:0,vx:0,vy:0,vz:0,L:[0,0,0],q:[0,0,0,1],sleep:true,still:0,t:0,sol:false,bois:false,w:new Float64Array(PTS.length*3)}}
+const axis=q=>[2*(q[0]*q[1]-q[3]*q[2]),1-2*(q[0]*q[0]+q[2]*q[2]),2*(q[1]*q[2]+q[3]*q[0])];
+const mulq=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+function rot(q,x,y,z,o,i){const a=q[0],b=q[1],c=q[2],w=q[3],tx=2*(b*z-c*y),ty=2*(c*x-a*z),tz=2*(a*y-b*x);o[i]=x+w*tx+b*tz-c*ty;o[i+1]=y+w*ty+c*tx-a*tz;o[i+2]=z+w*tz+a*ty-b*tx}
+/* vitesse de rotation à partir du moment cinétique : donne la précession et la « godille » d'un vrai disque */
+function omega(b,n,L){const d=(1/b.Ia-1/b.It)*(n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);return[L[0]/b.It+d*n[0],L[1]/b.It+d*n[1],L[2]/b.It+d*n[2]]}
+/* inverse de la masse vue au point r dans la direction u */
+function im(b,n,rx,ry,rz,ux,uy,uz){const cx=ry*uz-rz*uy,cy=rz*ux-rx*uz,cz=rx*uy-ry*ux,d=n[0]*cx+n[1]*cy+n[2]*cz;return 1/b.m+(cx*cx+cy*cy+cz*cz-d*d)/b.It+d*d/b.Ia}
+function kick(b,rx,ry,rz,jx,jy,jz){b.vx+=jx/b.m;b.vy+=jy/b.m;b.vz+=jz/b.m;b.L[0]+=ry*jz-rz*jy;b.L[1]+=rz*jx-rx*jz;b.L[2]+=rx*jy-ry*jx}
+
+function World(){this.b=[];this.on=null;this.inf=false;this.time=0}
+World.prototype={
+move(b,dt){
+  let n=axis(b.q);
+  const v=Math.hypot(b.vx,b.vy,b.vz);
+  if(v>.5){ // air : traînée et portance d'un disque plat
+    const S=Math.PI*b.R*b.R,vn=(b.vx*n[0]+b.vy*n[1]+b.vz*n[2]),f=-.5*RHO*S*1.15*v*vn*dt/b.m,g=-.5*RHO*2*b.R*b.h*.9*v*dt/b.m;
+    b.vx+=f*n[0]+g*b.vx;b.vy+=f*n[1]+g*b.vy;b.vz+=f*n[2]+g*b.vz}
+  b.vy-=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.t+=dt;
+  const w=omega(b,n,b.L),a=Math.hypot(...w)*dt;
+  if(a>1e-9){const s=Math.sin(a/2)/a*dt;b.q=mulq([w[0]*s,w[1]*s,w[2]*s,Math.cos(a/2)],b.q);const l=Math.hypot(...b.q);for(let i=0;i<4;i++)b.q[i]/=l}
+  b.n=axis(b.q)},
+/* force d'un point de contact ; (nx,ny,nz) pousse b vers l'extérieur ; o = autre palet ou null */
+contact(b,o,rx,ry,rz,sx,sy,sz,nx,ny,nz,pen,M,dt,share){
+  const wb=omega(b,b.n,b.L);let vx=b.vx+wb[1]*rz-wb[2]*ry,vy=b.vy+wb[2]*rx-wb[0]*rz,vz=b.vz+wb[0]*ry-wb[1]*rx;
+  if(o){const wo=omega(o,o.n,o.L);vx-=o.vx+wo[1]*sz-wo[2]*sy;vy-=o.vy+wo[2]*sx-wo[0]*sz;vz-=o.vz+wo[0]*sy-wo[1]*sx}
+  const vn=vx*nx+vy*ny+vz*nz;
+  const u=vn<=0?1:Math.max(M.er,1-vn/.03);           // le bois écrasé ne repousse presque plus
+  let j=M.k*pen*u*dt;
+  if(vn<0&&M===MAT.herbe)j+=-vn*2.2*dt;              // l'herbe amortit
+  const IM=im(b,b.n,rx,ry,rz,nx,ny,nz)+(o?im(o,o.n,sx,sy,sz,nx,ny,nz):0);
+  j=Math.min(j,Math.max(0,-vn)/IM+M.er*M.k*pen*dt); // un pas de calcul ne crée jamais d'énergie
+  if(j<=0)return 0;
+  let tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz;const vt=Math.hypot(tx,ty,tz);let jt=0;
+  if(vt>1e-6){tx/=vt;ty/=vt;tz/=vt;
+    let mu=M.mu;if(b.chasse>0&&M===MAT.bois)mu*=.42;            // un palet percuté décolle du bois et file
+    if(M.dig){const lead=(rx*tx+rz*tz)/b.R,tilt=Math.hypot(b.n[0],b.n[2]),d=Math.min(1,pen/.0009);
+      mu+=M.dig*d*Math.max(.25,lead)*Math.min(1,tilt*4+.15);                      // la tranche laboure le bois
+      if(M.bite&&lead>.3&&tilt>.16)mu+=M.bite*d*lead*Math.min(1,(tilt-.16)*3.5)} // avant plante : la tranche fait coin et tient
+    const it=im(b,b.n,rx,ry,rz,tx,ty,tz)+(o?im(o,o.n,sx,sy,sz,tx,ty,tz):0);
+    jt=Math.min(mu*j,.8*vt/it/share)}
+  const jx=j*nx-jt*tx,jy=j*ny-jt*ty,jz=j*nz-jt*tz;
+  kick(b,rx,ry,rz,jx,jy,jz);if(o)kick(o,sx,sy,sz,-jx,-jy,-jz);
+  return j},
+ground(b,dt){
+  const T=BOARD.top;if(b.y-b.R>T+.001)return 0;
+  const W=b.w;let c=0,jb=0,jh=0,deep=0,px=0,pz=0;
+  const hit=[];
+  for(let i=0;i<PTS.length;i++){const p=PTS[i];rot(b.q,p[0]*b.R,p[1]*b.h/2,p[2]*b.R,W,i*3);
+    const x=b.x+W[i*3],y=b.y+W[i*3+1],z=b.z+W[i*3+2];
+    const ix=this.inf?1:BOARD.half-Math.abs(x-BOARD.x),iz=this.inf?1:BOARD.half-Math.abs(z-BOARD.z);
+    if(ix>0&&iz>0&&y<T){const e=Math.min(ix,iz);
+      if(T-y<=e+.004||T-y<.0035)hit.push(i,0,1,0,T-y,0);
+      else if(ix<iz)hit.push(i,Math.sign(x-BOARD.x),0,0,Math.min(ix,.004),0);
+      else hit.push(i,0,0,Math.sign(z-BOARD.z),Math.min(iz,.004),0)}
+    else if(y<0)hit.push(i,0,1,0,-y,1)}
+  c=hit.length/6;
+  for(let k=0;k<hit.length;k+=6){const i=hit[k]*3,g=hit[k+5],j=this.contact(b,null,W[i],W[i+1],W[i+2],0,0,0,hit[k+1],hit[k+2],hit[k+3],hit[k+4],g?MAT.herbe:MAT.bois,dt,Math.min(c,3));
+    if(g)jh+=j;else{jb+=j;if(hit[k+4]>.00035&&hit[k+2]&&this.dent)this.dent(b.x+W[i],b.z+W[i+2],hit[k+4],b)}}
+  if(!this.inf&&b.y<.03&&(Math.abs(b.x-BOARD.x)>BOARD.half||Math.abs(b.z-BOARD.z)>BOARD.half)){ // brins d'herbe
+    const d=Math.exp(-9*dt);b.vx*=d;b.vz*=d;const e=Math.exp(-14*dt);b.L[0]*=e;b.L[1]*=e;b.L[2]*=e;if(jh&&!b.bois)b.sol=true}
+  if(jb)b.bois=true;
+  if(b.roule&&jb){const m=b.roule;b.roule=0;if(m)this.roulePart(b)}
+  this.note(b,'bois',jb,dt);this.note(b,'herbe',jh,dt);
+  return c},
+/* Roulette : le palet arrive sur la tranche et roule. Équations du disque qui roule penché :
+   il tourne du côté où il penche, d'autant plus serré qu'il ralentit, puis il se couche. */
+roulePart(b){
+  const n=b.n,vh=Math.hypot(b.vx,b.vz),dx=b.vx/vh,dz=b.vz/vh,rx=-dz,rz=dx;       // direction, puis droite
+  const th=Math.acos(Math.min(1,Math.abs(n[1])));if(th<.17||vh<.8){b.roule=0;return false}
+  const nz=b.nose||0;
+  b.ro={psi:Math.atan2(dx,-dz),u:vh*ROUL.garde*Math.min(1,.45+(Math.abs(b.roll)-10)*.028),th:Math.min(1.4,Math.max(.5,Math.abs(b.roll)*Math.PI/180)),sg:b.roll>0?1:-1,
+    frein:ROUL.frein*(nz<0?1+nz*-.03:1/(1+nz*.02)),a:0,up:n[1]<0?-1:1};
+  b.bois=true;b.aRoule=true;return true},
+roulette(b,dt){
+  const o=b.ro;b.t+=dt;
+  o.psi+=o.sg*ROUL.courbe*G*Math.cos(o.th)/Math.sin(o.th)/Math.max(.3,o.u)*dt;
+  o.u-=o.frein*dt;o.th-=(o.u>.55?.25/o.u:3.2)*dt;
+  const sx=Math.sin(o.psi),sz=-Math.cos(o.psi),rx=-sz,rz=sx,S=Math.sin(o.th),C=Math.cos(o.th);
+  b.x+=sx*o.u*dt;b.z+=sz*o.u*dt;b.y+=(BOARD.top+b.R*S+b.h/2*C-b.y)*(1-Math.exp(-120*dt));
+  // aligne l'axe, puis fait tourner le palet comme une roue
+  const t=[rx*o.sg*S*o.up,C*o.up,rz*o.sg*S*o.up],n=b.n;let cx=n[1]*t[2]-n[2]*t[1],cy=n[2]*t[0]-n[0]*t[2],cz=n[0]*t[1]-n[1]*t[0];
+  const cl=Math.hypot(cx,cy,cz),an=Math.atan2(cl,n[0]*t[0]+n[1]*t[1]+n[2]*t[2])*(1-Math.exp(-55*dt));
+  if(cl>1e-7){const k=Math.sin(an/2)/cl;b.q=mulq([cx*k,cy*k,cz*k,Math.cos(an/2)],b.q)}
+  b.n=axis(b.q);const w=-o.sg*o.up*o.u/b.R,h=w*dt/2;b.q=mulq([b.n[0]*Math.sin(h),b.n[1]*Math.sin(h),b.n[2]*Math.sin(h),Math.cos(h)],b.q);
+  const l=Math.hypot(...b.q);for(let i=0;i<4;i++)b.q[i]/=l;
+  b.vx=sx*o.u;b.vz=sz*o.u;b.vy=0;b.L=[0,1,2].map(i=>b.n[i]*w*b.Ia);b.c=1;
+  o.a+=o.u*dt;if(o.a>.03){o.a-=.03;this.on&&this.on('bois',.12+.12*o.u,b)}
+  const ex=rx*o.sg*b.R*C,ez=rz*o.sg*b.R*C; // point d'appui
+  if(o.u<.32||o.th<.42||(!this.inf&&(Math.abs(b.x+ex-BOARD.x)>BOARD.half||Math.abs(b.z+ez-BOARD.z)>BOARD.half)))b.ro=null},
+pair(a,b,dt){ // a et b se touchent-ils ?
+  const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,lim=a.R+b.R+.002;if(dx*dx+dz*dz+dy*dy>lim*lim)return 0;
+  let J=0,c=0;const par=a.n[0]*b.n[0]+a.n[1]*b.n[1]+a.n[2]*b.n[2],s=par<0?-1:1;
+  const wake=()=>{for(const p of[a,b])if(p.sleep){p.sleep=false;p.still=0;p.chasse=.3}};
+  // tranche contre tranche, presque à plat
+  if(Math.abs(par)>.985){
+    const n=a.n,hd=dx*n[0]+dy*n[1]+dz*n[2],rx=dx-hd*n[0],ry=dy-hd*n[1],rz=dz-hd*n[2],d=Math.hypot(rx,ry,rz),ov=(a.h+b.h)/2-Math.abs(hd),pen=a.R+b.R-d;
+    if(pen>0&&ov>.0012&&pen<ov+.0015&&d>1e-6){
+      const ux=rx/d,uy=ry/d,uz=rz/d,m=hd*.5;
+      if((a.vx-b.vx)*ux+(a.vz-b.vz)*uz>.004||pen>2e-5){wake();
+      J+=this.contact(a,b,ux*a.R+n[0]*m,uy*a.R+n[1]*m,uz*a.R+n[2]*m,-ux*b.R-n[0]*m,-uy*b.R-n[1]*m,-uz*b.R-n[2]*m,-ux,-uy,-uz,pen,MAT.fer,dt,1)}
+      this.note(a,'fer',J,dt);return 1}
+    if(ov>.0012&&pen>0&&pen>=ov+.0015===false)return 0}
+  // points de l'un dans le volume de l'autre
+  const t=this._t||(this._t=new Float64Array(3)),list=[];
+  for(const[p,o]of[[a,b],[b,a]])for(let i=0;i<PTS.length;i++){const P=PTS[i];rot(p.q,P[0]*p.R,P[1]*p.h/2,P[2]*p.R,t,0);
+    const X=p.x+t[0]-o.x,Y=p.y+t[1]-o.y,Z=p.z+t[2]-o.z,h=X*o.n[0]+Y*o.n[1]+Z*o.n[2],ph=o.h/2-Math.abs(h);if(ph<=0)continue;
+    const qx=X-h*o.n[0],qy=Y-h*o.n[1],qz=Z-h*o.n[2],rd=Math.hypot(qx,qy,qz),pr=o.R-rd;if(pr<=0)continue;
+    if(ph<pr||rd<1e-6){const g=((p.x-o.x)*o.n[0]+(p.y-o.y)*o.n[1]+(p.z-o.z)*o.n[2])>0?1:-1;const q=g>0?o.h/2-h:o.h/2+h;list.push([p,o,t[0],t[1],t[2],X,Y,Z,g*o.n[0],g*o.n[1],g*o.n[2],Math.min(q,.003)])}
+    else list.push([p,o,t[0],t[1],t[2],X,Y,Z,qx/rd,qy/rd,qz/rd,Math.min(pr,.003)])}
+  if(list.length){if(!(a.sleep&&b.sleep)){const f=a.sleep?b:a;if(a.sleep!==b.sleep&&Math.hypot(f.vx,f.vy,f.vz)>.06)wake()}
+    for(const l of list){c++;const[p,o]=l;
+      if(p.sleep||o.sleep){ // l'un des deux est posé : il sert d'appui
+        const m=p.sleep?o:p,sg=p.sleep?-1:1,r=p.sleep?[l[5],l[6],l[7]]:[l[2],l[3],l[4]];J+=this.contact(m,null,...r,0,0,0,sg*l[8],sg*l[9],sg*l[10],l[11],MAT.fer,dt,Math.min(list.length,3))}
+      else J+=this.contact(...l,MAT.fer,dt,Math.min(list.length,3))}
+    this.note(a,'fer',J,dt)}
+  return c},
+note(b,m,j,dt){ // regroupe un choc en un seul son
+  const k='_'+m;let s=b[k]||(b[k]={j:0,q:1});
+  if(j>0){s.j+=j;s.q=0;s.d=(s.d||0)+dt;if(s.d>.0035&&!s.e){s.e=1;this.on&&this.on(m,s.j/b.m,b)}}
+  else if(s.j){s.q+=dt;if(s.q>.004){if(!s.e&&this.on)this.on(m,s.j/b.m,b);s.j=0;s.d=0;s.e=0;s.q=1}}},
+sub(dt){
+  const B=this.b;for(const b of B){if(!b.n)b.n=axis(b.q);if(b.chasse>0)b.chasse-=dt;if(!b.sleep)b.ro?this.roulette(b,dt):this.move(b,dt)}
+  for(const b of B)if(!b.sleep&&!b.ro)b.c=this.ground(b,dt);
+  for(let i=0;i<B.length;i++)for(let k=i+1;k<B.length;k++)if(!(B[i].sleep&&B[k].sleep)){const c=this.pair(B[i],B[k],dt);if(c){B[i].c+=c;B[k].c+=c;B[i].ro=B[k].ro=null}}
+  for(const b of B)if(!b.sleep){const w=omega(b,b.n,b.L),s=Math.hypot(b.vx,b.vy,b.vz)+Math.hypot(...w)*b.R;
+    b.still=b.c&&s<.03?b.still+dt:0;if(b.c&&s<.12){const d=Math.exp(-6*dt);b.vx*=d;b.vz*=d;b.L[0]*=d;b.L[1]*=d;b.L[2]*=d}
+    if(b.still>.08||b.t>8||b.y<-1){b.sleep=true;b.vx=b.vy=b.vz=0;b.L=[0,0,0]}}
+  this.time+=dt},
+/* avance de T secondes : grands pas en vol, pas très fins au contact */
+step(T){let t=0;while(t<T-1e-9){let near=false;for(const b of this.b)if(!b.sleep&&b.y<.09+Math.max(0,-b.vy)*.0011)near=true;const dt=Math.min(near?1/16000:1/1000,T-t);this.sub(dt);t+=dt}},
+busy(){return this.b.some(b=>!b.sleep)}
+};
+/* nose : avant du palet relevé (degrés) ; roll : penché sur le côté ; spin : tours par seconde ; wob : godille 0..1 */
+function launch(b,p,v,loft,side,{nose=10,roll=0,spin=4.5,wob=0,ph=0}={}){const D=Math.PI/180,c=Math.cos(loft*D)*v;
+  b.x=p[0];b.y=p[1];b.z=p[2];b.vx=Math.sin(side)*c;b.vz=-Math.cos(side)*c;b.vy=Math.sin(loft*D)*v;
+  const a=nose*D/2,r=-roll*D/2;b.q=mulq([Math.sin(a),0,0,Math.cos(a)],[0,0,Math.sin(r),Math.cos(r)]);const n=b.n=axis(b.q),S=(roll>0?-1:1)*(spin+Math.max(0,Math.abs(roll)-8)*.42)*2*Math.PI;
+  // moment cinétique : rotation propre + petite composante de travers = godille
+  let ux=n[1],uy=-n[0],l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;const wx=uy*0-n[2]*0,W=wob*S*b.It*1.1;
+  const e1=[ux,uy,0],e2=[n[1]*0-n[2]*uy,n[2]*ux-n[0]*0,n[0]*uy-n[1]*ux],C=Math.cos(ph)*W,Q=Math.sin(ph)*W;
+  b.L=[0,1,2].map(i=>n[i]*S*b.Ia+e1[i]*C+e2[i]*Q);
+  b.sleep=false;b.still=0;b.t=0;b.sol=false;b.bois=false;b.roule=Math.abs(roll)>=10;b.roll=roll;b.nose=nose;b.ro=null}
+const HAND=[.03,1.12,-.35];
+function trial(kind,v,loft,o){const w=new World();w.inf=true;const b=body(kind,0);w.b=[b];launch(b,HAND,v,loft,0,o);while(!b.sleep)w.step(1/60);return b}
+/* vitesse qui arrête le palet à la distance z, pour cet angle */
+function speedFor(kind,z,loft,o){let a=4,b=9.5;for(let i=0;i<10;i++){const m=(a+b)/2;trial(kind,m,loft,o).z>z?a=m:b=m}return(a+b)/2}
+root.Phys={World,body,launch,axis,omega,BOARD,SIZE,MAT,ROUL,HAND,trial,speedFor,mulq};
+})(typeof window==='undefined'?globalThis:window);
