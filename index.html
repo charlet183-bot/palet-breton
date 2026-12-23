@@ -190,7 +190,7 @@ let nl=0;const nf=Object.keys(files).length;
 try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src='tex/'+f})))}
 catch(f){$('lt').textContent='Une image n\'a pas chargé. Recharge la page.';return}
 
-const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('lt').textContent="Ce navigateur n'affiche pas la 3D. Essaie avec Chrome ou Safari à jour.";throw e}
 let pr=Math.min(devicePixelRatio||1,2);ren.setPixelRatio(pr);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.0;
 $('stage').append(ren.domElement);const AN=Math.min(8,ren.capabilities.getMaxAnisotropy());
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.03,300);sc.add(cam);
