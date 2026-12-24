@@ -7,7 +7,6 @@ const SIZE={p:{R:.028,h:.0073,m:.130},m:{R:.023,h:.006,m:.072}};
 /* k : raideur par point (N/m) ; er : part d'énergie rendue ; mu : frottement ; dig : accroche quand la tranche s'enfonce */
 const MAT={
   bois:{k:1.2e5,er:.006,mu:.53,dig:.8,bite:3.2},   // tendre : il garde l'empreinte et rend peu
-  fer:{k:9e5,er:.42,mu:.22,dig:0},       // fonte sur fonte : ça sonne et ça repart
   herbe:{k:5e3,er:.02,mu:.85,dig:.3}
 };
 const ROUL={garde:.42,frein:3.4,courbe:.75}; // vitesse gardée au contact, freinage du bois (m/s²), serrage de la courbe
@@ -23,6 +22,33 @@ function omega(b,n,L){const d=(1/b.Ia-1/b.It)*(n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);re
 /* inverse de la masse vue au point r dans la direction u */
 function im(b,n,rx,ry,rz,ux,uy,uz){const cx=ry*uz-rz*uy,cy=rz*ux-rx*uz,cz=rx*uy-ry*ux,d=n[0]*cx+n[1]*cy+n[2]*cz;return 1/b.m+(cx*cx+cy*cy+cz*cz-d*d)/b.It+d*d/b.Ia}
 function kick(b,rx,ry,rz,jx,jy,jz){b.vx+=jx/b.m;b.vy+=jy/b.m;b.vz+=jz/b.m;b.L[0]+=ry*jz-rz*jy;b.L[1]+=rz*jx-rx*jz;b.L[2]+=rx*jy-ry*jx}
+
+/* ---- Distance exacte entre deux palets (GJK sur les cylindres rétrécis de l'arrondi) ---- */
+const ARR=.0008,TOUCHE=2e-5,CHOC={rebond:.5,lent:.12,frotte:.2},V3=new Float64Array(3);
+function bout(b,x,y,z){const n=b.n,a=x*n[0]+y*n[1]+z*n[2],px=x-a*n[0],py=y-a*n[1],pz=z-a*n[2],l=Math.hypot(px,py,pz),h=a>0?b.h/2-ARR:ARR-b.h/2,r=l>1e-12?(b.R-ARR)/l:0;return[b.x+h*n[0]+r*px,b.y+h*n[1]+r*py,b.z+h*n[2]+r*pz]}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+/* point du simplexe le plus proche de l'origine : renvoie les poids des sommets gardés */
+function proche(S){
+  if(S.length==1)return[[S[0],1]];
+  if(S.length==2){const[a,b]=S,ab=sub3(b.w,a.w),t=-dot(a.w,ab)/(dot(ab,ab)||1);return t<=0?[[a,1]]:t>=1?[[b,1]]:[[a,1-t],[b,t]]}
+  if(S.length==3){const[a,b,c]=S,ab=sub3(b.w,a.w),ac=sub3(c.w,a.w),d1=-dot(ab,a.w),d2=-dot(ac,a.w);if(d1<=0&&d2<=0)return[[a,1]];
+    const d3=-dot(ab,b.w),d4=-dot(ac,b.w);if(d3>=0&&d4<=d3)return[[b,1]];const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0){const v=d1/(d1-d3);return[[a,1-v],[b,v]]}
+    const d5=-dot(ab,c.w),d6=-dot(ac,c.w);if(d6>=0&&d5<=d6)return[[c,1]];const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0){const w=d2/(d2-d6);return[[a,1-w],[c,w]]}
+    const va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0){const w=(d4-d3)/((d4-d3)+(d5-d6));return[[b,1-w],[c,w]]}
+    const s=va+vb+vc;if(!(s>0))return[[a,1]];return[[a,va/s],[b,vb/s],[c,vc/s]]}
+  let best=null,bd=1/0,dedans=true;const[a,b,c,d]=S;
+  for(const[p,q,r,o]of[[a,b,c,d],[a,c,d,b],[a,d,b,c],[b,d,c,a]]){const u=sub3(q.w,p.w),v=sub3(r.w,p.w),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],so=dot(n,sub3(o.w,p.w)),s0=-dot(n,p.w);
+    if(so*s0<=0||Math.abs(so)<1e-22){dedans=false;const k=proche([p,q,r]),m=somme(k,'w'),l=dot(m,m);if(l<bd){bd=l;best=k}}}
+  return dedans?null:best}
+const somme=(k,f)=>{const o=[0,0,0];for(const[s,w]of k)for(let i=0;i<3;i++)o[i]+=s[f][i]*w;return o};
+function ecart(a,b){
+  const cle='_n'+b.id;let v=a[cle]||[a.x-b.x,a.y-b.y,a.z-b.z],S=[],k=null,ok=false;if(dot(v,v)<1e-16)v=[0,1,0];
+  for(let it=0;it<48;it++){const p=bout(a,-v[0],-v[1],-v[2]),q=bout(b,v[0],v[1],v[2]),w=sub3(p,q);
+    if(k){const l=dot(v,v);if(l-dot(v,w)<=2e-5*l||S.some(s=>dot(sub3(s.w,w),sub3(s.w,w))<1e-20)){ok=true;break}}
+    S.push({w,p,q});k=proche(S);if(!k)break;S=k.map(e=>e[0]);const m=somme(k,'w');if(dot(m,m)<1e-16){k=null;break}v=m;ok=true}
+  if(!k||!ok){let n=a[cle]||[a.x-b.x,a.y-b.y,a.z-b.z];const l=Math.hypot(...n)||1;n=n.map(e=>e/l);return{d:-2*ARR,n,p:[(a.x*b.R+b.x*a.R)/(a.R+b.R),(a.y+b.y)/2,(a.z*b.R+b.z*a.R)/(a.R+b.R)]}}
+  const d=Math.sqrt(dot(v,v)),n=[v[0]/d,v[1]/d,v[2]/d],p=somme(k,'p'),q=somme(k,'q');a[cle]=n;
+  return{d:d-2*ARR,n,p:[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2]}}
 
 function World(){this.b=[];this.on=null;this.inf=false;this.time=0}
 World.prototype={
@@ -49,7 +75,7 @@ contact(b,o,rx,ry,rz,sx,sy,sz,nx,ny,nz,pen,M,dt,share){
   if(j<=0)return 0;
   let tx=vx-vn*nx,ty=vy-vn*ny,tz=vz-vn*nz;const vt=Math.hypot(tx,ty,tz);let jt=0;
   if(vt>1e-6){tx/=vt;ty/=vt;tz/=vt;
-    let mu=M.mu;if(b.chasse>0&&M===MAT.bois)mu*=.42;            // un palet percuté décolle du bois et file
+    let mu=M.mu;
     if(M.dig){const lead=(rx*tx+rz*tz)/b.R,tilt=Math.hypot(b.n[0],b.n[2]),d=Math.min(1,pen/.0009);
       mu+=M.dig*d*Math.max(.25,lead)*Math.min(1,tilt*4+.15);                      // la tranche laboure le bois
       if(M.bite&&lead>.3&&tilt>.16)mu+=M.bite*d*lead*Math.min(1,(tilt-.16)*3.5)} // avant plante : la tranche fait coin et tient
@@ -104,41 +130,49 @@ roulette(b,dt){
   o.a+=o.u*dt;if(o.a>.03){o.a-=.03;this.on&&this.on('bois',.12+.12*o.u,b)}
   const ex=rx*o.sg*b.R*C,ez=rz*o.sg*b.R*C; // point d'appui
   if(o.u<.32||o.th<.42||(!this.inf&&(Math.abs(b.x+ex-BOARD.x)>BOARD.half||Math.abs(b.z+ez-BOARD.z)>BOARD.half)))b.ro=null},
-pair(a,b,dt){ // a et b se touchent-ils ?
-  const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,lim=a.R+b.R+.002;if(dx*dx+dz*dz+dy*dy>lim*lim)return 0;
-  let J=0,c=0;const par=a.n[0]*b.n[0]+a.n[1]*b.n[1]+a.n[2]*b.n[2],s=par<0?-1:1;
-  const wake=()=>{for(const p of[a,b])if(p.sleep){p.sleep=false;p.still=0;p.chasse=.3}};
-  // tranche contre tranche, presque à plat
-  if(Math.abs(par)>.985){
-    const n=a.n,hd=dx*n[0]+dy*n[1]+dz*n[2],rx=dx-hd*n[0],ry=dy-hd*n[1],rz=dz-hd*n[2],d=Math.hypot(rx,ry,rz),ov=(a.h+b.h)/2-Math.abs(hd),pen=a.R+b.R-d;
-    if(pen>0&&ov>.0012&&pen<ov+.0015&&d>1e-6){
-      const ux=rx/d,uy=ry/d,uz=rz/d,m=hd*.5;
-      if((a.vx-b.vx)*ux+(a.vz-b.vz)*uz>.004||pen>2e-5){wake();
-      J+=this.contact(a,b,ux*a.R+n[0]*m,uy*a.R+n[1]*m,uz*a.R+n[2]*m,-ux*b.R-n[0]*m,-uy*b.R-n[1]*m,-uz*b.R-n[2]*m,-ux,-uy,-uz,pen,MAT.fer,dt,1)}
-      this.note(a,'fer',J,dt);return 1}
-    if(ov>.0012&&pen>0&&pen>=ov+.0015===false)return 0}
-  // points de l'un dans le volume de l'autre
-  const t=this._t||(this._t=new Float64Array(3)),list=[];
-  for(const[p,o]of[[a,b],[b,a]])for(let i=0;i<PTS.length;i++){const P=PTS[i];rot(p.q,P[0]*p.R,P[1]*p.h/2,P[2]*p.R,t,0);
-    const X=p.x+t[0]-o.x,Y=p.y+t[1]-o.y,Z=p.z+t[2]-o.z,h=X*o.n[0]+Y*o.n[1]+Z*o.n[2],ph=o.h/2-Math.abs(h);if(ph<=0)continue;
-    const qx=X-h*o.n[0],qy=Y-h*o.n[1],qz=Z-h*o.n[2],rd=Math.hypot(qx,qy,qz),pr=o.R-rd;if(pr<=0)continue;
-    if(ph<pr||rd<1e-6){const g=((p.x-o.x)*o.n[0]+(p.y-o.y)*o.n[1]+(p.z-o.z)*o.n[2])>0?1:-1;const q=g>0?o.h/2-h:o.h/2+h;list.push([p,o,t[0],t[1],t[2],X,Y,Z,g*o.n[0],g*o.n[1],g*o.n[2],Math.min(q,.003)])}
-    else list.push([p,o,t[0],t[1],t[2],X,Y,Z,qx/rd,qy/rd,qz/rd,Math.min(pr,.003)])}
-  if(list.length){if(!(a.sleep&&b.sleep)){const f=a.sleep?b:a;if(a.sleep!==b.sleep&&Math.hypot(f.vx,f.vy,f.vz)>.06)wake()}
-    for(const l of list){c++;const[p,o]=l;
-      if(p.sleep||o.sleep){ // l'un des deux est posé : il sert d'appui
-        const m=p.sleep?o:p,sg=p.sleep?-1:1,r=p.sleep?[l[5],l[6],l[7]]:[l[2],l[3],l[4]];J+=this.contact(m,null,...r,0,0,0,sg*l[8],sg*l[9],sg*l[10],l[11],MAT.fer,dt,Math.min(list.length,3))}
-      else J+=this.contact(...l,MAT.fer,dt,Math.min(list.length,3))}
-    this.note(a,'fer',J,dt)}
-  return c},
+/* Choc entre deux palets. La forme est exacte : un cylindre dont l'arête est arrondie sur 0,8 mm, comme le palet dessiné.
+   Le contact se règle en vitesse (choc, puis glissement), jamais par un ressort : un choc ne peut pas créer d'énergie. */
+pair(a,b,dt){
+  const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,lim=Math.hypot(a.R,a.h/2)+Math.hypot(b.R,b.h/2);if(dx*dx+dz*dz+dy*dy>lim*lim)return 0;
+  if(dx*dx+dz*dz>(a.R+b.R+1e-4)**2&&Math.abs(a.n[1])>.9999&&Math.abs(b.n[1])>.9999)return 0;
+  const g=ecart(a,b);if(g.d>TOUCHE)return 0;
+  const n=g.n,A=a.n,B=b.n,ca=n[0]*A[0]+n[1]*A[1]+n[2]*A[2],cb=n[0]*B[0]+n[1]*B[1]+n[2]*B[2],L=[];
+  const pt=(x,y,z,d)=>{if(d<TOUCHE)L.push({r:[x-a.x,y-a.y,z-a.z],s:[x-b.x,y-b.y,z-b.z],d,j:0,t:[0,0,0]})};
+  if(Math.abs(ca)>.94&&Math.abs(cb)>.94){ // face contre face : l'appui se répartit sur la zone commune
+    pt(...g.p,g.d);
+    for(const[p,o,sp,so]of[[a,b,-Math.sign(ca),Math.sign(cb)],[b,a,Math.sign(cb),-Math.sign(ca)]])for(let i=0;i<12;i++){const c=Math.cos(i*Math.PI/6)*(p.R-ARR),e=Math.sin(i*Math.PI/6)*(p.R-ARR);rot(p.q,c,sp*p.h/2,e,V3,0);
+      const X=p.x+V3[0]-o.x,Y=p.y+V3[1]-o.y,Z=p.z+V3[2]-o.z,h=X*o.n[0]+Y*o.n[1]+Z*o.n[2];if(Math.hypot(X-h*o.n[0],Y-h*o.n[1],Z-h*o.n[2])<o.R-ARR)pt(p.x+V3[0],p.y+V3[1],p.z+V3[2],h*so-o.h/2)}}
+  else if(Math.abs(ca)<.3&&Math.abs(cb)<.3){ // tranche contre tranche : appui sur la hauteur commune
+    const hd=-(dx*A[0]+dy*A[1]+dz*A[2]),k=Math.abs(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]),lo=Math.max(ARR-a.h/2,hd-(b.h/2-ARR)*k),hi=Math.min(a.h/2-ARR,hd+(b.h/2-ARR)*k);
+    if(hi>lo){let ux=n[0]-ca*A[0],uy=n[1]-ca*A[1],uz=n[2]-ca*A[2];const l=Math.hypot(ux,uy,uz);ux/=l;uy/=l;uz/=l;
+      for(const t of[lo,hi]){const x=a.x+t*A[0]-ux*a.R,y=a.y+t*A[1]-uy*a.R,z=a.z+t*A[2]-uz*a.R,X=x-b.x,Y=y-b.y,Z=z-b.z,h=X*B[0]+Y*B[1]+Z*B[2];pt(x,y,z,Math.hypot(X-h*B[0],Y-h*B[1],Z-h*B[2])-b.R)}}
+    if(!L.length)pt(...g.p,g.d)}
+  else pt(...g.p,g.d);
+  if(!L.length)return 0;
+  const vit=c=>{const wa=omega(a,A,a.L),wb=omega(b,B,b.L),r=c.r,s=c.s;return[a.vx+wa[1]*r[2]-wa[2]*r[1]-b.vx-wb[1]*s[2]+wb[2]*s[1],a.vy+wa[2]*r[0]-wa[0]*r[2]-b.vy-wb[2]*s[0]+wb[0]*s[2],a.vz+wa[0]*r[1]-wa[1]*r[0]-b.vz-wb[0]*s[1]+wb[1]*s[0]]};
+  if(a.sleep!==b.sleep)for(const c of L)if(Math.hypot(...vit(c))>.05){const p=a.sleep?a:b;p.sleep=false;p.still=0;break}
+  const fa=a.sleep?0:1,fb=b.sleep?0:1,pousse=(c,x,y,z)=>{if(fa)kick(a,...c.r,x,y,z);if(fb)kick(b,...c.s,-x,-y,-z)};
+  const inv=(c,x,y,z)=>(fa?im(a,A,...c.r,x,y,z):0)+(fb?im(b,B,...c.s,x,y,z):0);
+  for(const c of L){const v=vit(c),vn=v[0]*n[0]+v[1]*n[1]+v[2]*n[2];c.k=1/inv(c,...n);c.v=vn<-CHOC.lent?-CHOC.rebond*vn:c.d>0?-c.d/dt:0}
+  let J=0;
+  for(let it=0;it<6;it++)for(const c of L){
+    let v=vit(c);const vn=v[0]*n[0]+v[1]*n[1]+v[2]*n[2],j0=c.j;c.j=Math.max(0,j0+(c.v-vn)*c.k);const dj=c.j-j0;if(dj)pousse(c,dj*n[0],dj*n[1],dj*n[2]);
+    v=vit(c);const w=v[0]*n[0]+v[1]*n[1]+v[2]*n[2],x=v[0]-w*n[0],y=v[1]-w*n[1],z=v[2]-w*n[2],l=Math.hypot(x,y,z);if(l<1e-6||!c.j)continue;
+    const k=1/inv(c,x/l,y/l,z/l),o=c.t;let X=o[0]-x*k,Y=o[1]-y*k,Z=o[2]-z*k;const m=Math.hypot(X,Y,Z),M=CHOC.frotte*c.j;if(m>M){X*=M/m;Y*=M/m;Z*=M/m}
+    pousse(c,X-o[0],Y-o[1],Z-o[2]);c.t=[X,Y,Z]}
+  for(const c of L)J+=c.j;
+  const p=-g.d-2e-5;if(p>0&&fa+fb){const q=p*.2/(fa/a.m+fb/b.m),ka=fa*q/a.m,kb=fb*q/b.m;a.x+=n[0]*ka;a.y+=n[1]*ka;a.z+=n[2]*ka;b.x-=n[0]*kb;b.y-=n[1]*kb;b.z-=n[2]*kb} // les écarte sans leur donner de vitesse
+  a._fj=(a._fj||0)+J;
+  return J>0||g.d<=0?L.length:0},
 note(b,m,j,dt){ // regroupe un choc en un seul son
   const k='_'+m;let s=b[k]||(b[k]={j:0,q:1});
   if(j>0){s.j+=j;s.q=0;s.d=(s.d||0)+dt;if(s.d>.0035&&!s.e){s.e=1;this.on&&this.on(m,s.j/b.m,b)}}
   else if(s.j){s.q+=dt;if(s.q>.004){if(!s.e&&this.on)this.on(m,s.j/b.m,b);s.j=0;s.d=0;s.e=0;s.q=1}}},
 sub(dt){
-  const B=this.b;for(const b of B){if(!b.n)b.n=axis(b.q);if(b.chasse>0)b.chasse-=dt;if(!b.sleep)b.ro?this.roulette(b,dt):this.move(b,dt)}
+  const B=this.b;for(const b of B){if(!b.n)b.n=axis(b.q);if(!b.sleep)b.ro?this.roulette(b,dt):this.move(b,dt)}
   for(const b of B)if(!b.sleep&&!b.ro)b.c=this.ground(b,dt);
   for(let i=0;i<B.length;i++)for(let k=i+1;k<B.length;k++)if(!(B[i].sleep&&B[k].sleep)){const c=this.pair(B[i],B[k],dt);if(c){B[i].c+=c;B[k].c+=c;B[i].ro=B[k].ro=null}}
+  for(const b of B){this.note(b,'fer',b._fj||0,dt);b._fj=0} // le son part même si les palets se séparent aussitôt
   for(const b of B)if(!b.sleep){const w=omega(b,b.n,b.L),s=Math.hypot(b.vx,b.vy,b.vz)+Math.hypot(...w)*b.R;
     b.still=b.c&&s<.03?b.still+dt:0;if(b.c&&s<.12){const d=Math.exp(-6*dt);b.vx*=d;b.vz*=d;b.L[0]*=d;b.L[1]*=d;b.L[2]*=d}
     if(b.still>.08||b.t>8||b.y<-1){b.sleep=true;b.vx=b.vy=b.vz=0;b.L=[0,0,0]}}
@@ -160,5 +194,5 @@ const HAND=[.03,1.12,-.35];
 function trial(kind,v,loft,o){const w=new World();w.inf=true;const b=body(kind,0);w.b=[b];launch(b,HAND,v,loft,0,o);while(!b.sleep)w.step(1/60);return b}
 /* vitesse qui arrête le palet à la distance z, pour cet angle */
 function speedFor(kind,z,loft,o){let a=4,b=9.5;for(let i=0;i<10;i++){const m=(a+b)/2;trial(kind,m,loft,o).z>z?a=m:b=m}return(a+b)/2}
-root.Phys={World,body,launch,axis,omega,BOARD,SIZE,MAT,ROUL,HAND,trial,speedFor,mulq};
+root.Phys={ecart,CHOC,World,body,launch,axis,omega,BOARD,SIZE,MAT,ROUL,HAND,trial,speedFor,mulq};
 })(typeof window==='undefined'?globalThis:window);

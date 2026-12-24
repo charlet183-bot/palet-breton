@@ -9,11 +9,11 @@ async function transport(nom,rx){
   const c=window.PALET_CONFIG||{};
   if(c.url&&c.cle){
     if(!window.supabase)await charge(c.lib||'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js');
-    const cl=window.__sb||(window.__sb=window.supabase.createClient(c.url,c.cle)),ch=cl.channel('palet2-'+nom,{config:{broadcast:{self:false}}});
+    const cl=window.__sb||(window.__sb=window.supabase.createClient(c.url,c.cle)),ch=cl.channel('palet3-'+nom,{config:{broadcast:{self:false}}});
     ch.on('broadcast',{event:'m'},e=>rx(e.payload));
     await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('delai')),10000);ch.subscribe(s=>{if(s=='SUBSCRIBED'){clearTimeout(t);ok()}else if(s=='CHANNEL_ERROR'||s=='TIMED_OUT'){clearTimeout(t);no(new Error(s))}})});
     return{tx:m=>ch.send({type:'broadcast',event:'m',payload:m}),fin:()=>cl.removeChannel(ch)}}
-  if(location.hash=='#deux-onglets'){const b=new BroadcastChannel('palet2-'+nom);b.onmessage=e=>rx(e.data);return{tx:m=>{b.postMessage(m)},fin:()=>b.close()}}
+  if(location.hash=='#deux-onglets'){const b=new BroadcastChannel('palet3-'+nom);b.onmessage=e=>rx(e.data);return{tx:m=>{b.postMessage(m)},fin:()=>b.close()}}
   return null}
 /* Liaison : messages numérotés, renvoyés jusqu'à l'accusé de réception */
 class Lien{

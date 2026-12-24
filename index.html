@@ -279,8 +279,8 @@ let vib_=[0,0];function vibre(m,j,b){if(S.vib===false||!navigator.vibrate||j<.5|
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,suit=()=>!calme&&S.suit!==false;let gel=0,gelT=0,coupF=0;const pl={A:0,rx:0,rz:0,t:9};
 function impact(m,j,b){if(m!='bois'&&m!='fer')return;const n=clamp(m=='fer'?(j-.5)/3:(j-1.5)/8,0,1);if(!n)return;
   const g=Math.min(n*(m=='fer'?.10:.065),.15-gelT);if(g>.012&&g>gel){gelT+=g-gel;gel=g}
-  if(calme)return;coupF=Math.max(coupF,n);const A=.008*n;if(A>pl.A*Math.exp(-13*pl.t)){pl.A=A;pl.t=0;pl.rx=.013*n*(b.z-BZ)/BH;pl.rz=-.013*n*b.x/BH;
-    for(const o of W.b)if(o!==b&&o!==shot&&o.sleep&&o.y>BT*.8){const d=Math.hypot(o.x-b.x,o.z-b.z);o.hop=[-d*.07,.013*n*Math.exp(-d*3)]}}}
+  if(calme)return;coupF=Math.max(coupF,n);const A=.004*n;if(A>pl.A*Math.exp(-13*pl.t)){pl.A=A;pl.t=0;pl.rx=.006*n*(b.z-BZ)/BH;pl.rz=-.006*n*b.x/BH;
+    for(const o of W.b)if(o!==b&&o!==shot&&o.sleep&&o.y>BT*.8){const d=Math.hypot(o.x-b.x,o.z-b.z);o.hop=[-d*.07,.0025*n*Math.exp(-d*4)]}}}
 const enfonce=(x,z)=>pl.v?pl.v*(-pl.A-pl.rx*(z-BZ)+pl.rz*x):0;
 function tressaille(dt){pl.t+=dt;const c=Math.cos(52*pl.t);pl.v=pl.t<.5?Math.exp(-11*pl.t)*(c>0?c:c*.3):0;planche.position.y=BT/2-pl.v*pl.A;planche.rotation.set(pl.v*pl.rx,0,pl.v*pl.rz)}
 let planche=null;surChoc=(m,j,b)=>{if(phase=='fly'){vibre(m,j,b);impact(m,j,b)}};
@@ -383,8 +383,8 @@ const DEFIS=[
 {t:'Première roulette',d:'Penche le palet sur le côté : il doit rouler et rester sur la planche.',ok:b=>b.aRoule&&onBoard(b)},
 {t:'Contourner',d:'Le maître est gardé. Passe autour en roulette et finis à moins de 15 cm.',m:[.10,-.16],q:[[.10,-.075],[.035,-.055],[.165,-.055]],ok:b=>b.aRoule&&pres(b,.15)},
 {t:'Reprendre le point',d:'Finis plus près du maître que le palet noir.',m:[-.05,-.06],q:[[.045,-.07]],ok:b=>onBoard(b)&&dm(b)<best(1)},
-{t:'Tirer',d:'Lance tendu et chasse le palet noir à plus de 15 cm du maître.',m:[.07,-.03],q:[[0,.0]],n:5,l:29,ok:()=>chasse()},
-{t:'Carreau',d:'Chasse le palet noir et reste à moins de 22 cm du maître.',m:[-.07,-.03],q:[[0,.0]],n:5,l:29,ok:b=>chasse(.12)&&pres(b,.22)},
+{t:'Tirer',d:'Lance tendu et un peu long : chasse le palet noir à plus de 10 cm du maître.',m:[.07,-.03],q:[[0,.0]],n:5,l:29,ok:()=>chasse(.10)},
+{t:'Carreau',d:'Chasse le palet noir et reste à moins de 28 cm du maître.',m:[-.07,-.03],q:[[0,.0]],n:5,l:29,ok:b=>chasse(.08)&&pres(b,.28)},
 {t:'Groupé',d:'Place trois palets à moins de 20 cm du maître.',n:5,multi:1,ok:()=>palets(0).filter(b=>pres(b,.20)).length>=3}];
 function scene(){const D=DEFIS[def],m=D.m||[0,0];clearB();master=drop('m',12,m[0],BZ+m[1]);(D.q||[]).forEach(([x,z],i)=>drop('p',6+i,x,BZ+z))}
 function defi(i){def=i;const n=DEFIS[i].n||3;P={s:[0,0],n:[n,0],N:[n,0]};turn=0;inc.n=inc.r=0;S.loft=DEFIS[i].l||48;scene();ready('p')}
