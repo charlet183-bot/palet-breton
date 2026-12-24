@@ -149,6 +149,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
     <label class="lab" for="sens" id="lsens">Sensibilité du geste : <span id="sv"></span></label><input type="range" id="sens" min="0.6" max="1.6" step="0.05">
     <button id="bgyro">Incliner le palet avec le téléphone</button><p id="gnote" hidden></p>
     <div class="row"><button id="bson"></button><button id="bral"></button></div>
+  <div class="row"><button id="bvib"></button><button id="bsui"></button></div>
   </div>
   <button id="bsig" hidden></button>
   <button id="bapr" hidden>À propos</button>
@@ -203,7 +204,7 @@ let amb=null;function ambiance(){if(!ac)return;if(!amb){const n=ac.sampleRate*4,
   const cui=()=>{if(soir&&S.son&&ac.state=='running'&&!document.hidden){const t=ac.currentTime,f=4100+Math.random()*500;for(let i=0;i<9;i++)for(let k=0;k<3;k++){const o=ac.createOscillator(),g=ac.createGain(),u=t+i*.31+k*.032;o.frequency.value=f;g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(.0055,u+.008);g.gain.linearRampToValueAtTime(0,u+.024);o.connect(g).connect(ac.destination);o.start(u);o.stop(u+.03)}setTimeout(cui,1800+Math.random()*2500);return}
     if(S.son&&ac.state=='running'&&!document.hidden){const t=ac.currentTime,b=2600+Math.random()*1800,k=2+Math.random()*4|0;for(let i=0;i<k;i++){const o=ac.createOscillator(),g=ac.createGain(),u=t+i*(.11+Math.random()*.05);o.frequency.setValueAtTime(b*(1+Math.random()*.15),u);o.frequency.exponentialRampToValueAtTime(b*(.75+Math.random()*.6),u+.07);g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(.009,u+.015);g.gain.linearRampToValueAtTime(0,u+.08);o.connect(g).connect(ac.destination);o.start(u);o.stop(u+.1)}}setTimeout(cui,2500+Math.random()*7000)};setTimeout(cui,2000)}
   amb.gain.value=S.son?.10:0}
-let F=null;W.on=(m,j,b)=>{if(rec)rec.ev.push([rec.t,m,j,b.x,b.y,b.z]);snd(m,j);F&&F.choc(m,j,b.x,b.y,b.z);if(j>3&&b===shot&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}};
+let F=null;W.on=(m,j,b)=>{if(rec)rec.ev.push([rec.t,m,j,b.x,b.y,b.z]);snd(m,j);F&&F.choc(m,j,b.x,b.y,b.z);surChoc&&surChoc(m,j,b)};let surChoc=null;
 
 if(!T||!P_){$('lt').textContent='La 3D ne charge pas. Vérifie ta connexion.'}else(async()=>{
 /* ---------- Chargement ---------- */
@@ -271,10 +272,22 @@ const g=new T.PlaneGeometry(.72,.463,36,10);g.translate(.36,0,0);const x=.60,z=-
 add(new T.CylinderGeometry(.008,.010,1.36,10),mat({color:'#b98d5a',roughness:.7}),x,.66,z);add(new T.SphereGeometry(.014,12,10),mat({color:'#d9b25a',metalness:.8,roughness:.3}),x,1.345,z)}
 
 F=window.Fete(T,sc,cam,{BZ,BH,BT});
+/* Vibration : longue et sourde sur le bois, double coup sec entre palets, à peine sensible dans l'herbe */
+let vib_=[0,0];function vibre(m,j,b){if(S.vib===false||!navigator.vibrate||j<.5||(m!='fer'&&b!==shot))return;const n=clamp(m=='fer'?j/3.5:(j-1.5)/8,0,1),f=m=='fer'?n*1.4:m=='bois'?n:n*.3,t=performance.now();if(t-vib_[0]<110&&f<=vib_[1])return;vib_=[t,f];
+  try{navigator.vibrate(m=='fer'?[12+22*n|0,26,8+14*n|0]:m=='bois'?6+44*n*n|0:7)}catch(e){}}
+/* Arrêt bref sur les gros chocs, puis la planche s'enfonce et les palets posés sursautent. Rien de tout ça ne touche à la physique. */
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,suit=()=>!calme&&S.suit!==false;let gel=0,gelT=0,coupF=0;const pl={A:0,rx:0,rz:0,t:9};
+function impact(m,j,b){if(m!='bois'&&m!='fer')return;const n=clamp(m=='fer'?(j-.5)/3:(j-1.5)/8,0,1);if(!n)return;
+  const g=Math.min(n*(m=='fer'?.10:.065),.15-gelT);if(g>.012&&g>gel){gelT+=g-gel;gel=g}
+  if(calme)return;coupF=Math.max(coupF,n);const A=.008*n;if(A>pl.A*Math.exp(-13*pl.t)){pl.A=A;pl.t=0;pl.rx=.013*n*(b.z-BZ)/BH;pl.rz=-.013*n*b.x/BH;
+    for(const o of W.b)if(o!==b&&o!==shot&&o.sleep&&o.y>BT*.8){const d=Math.hypot(o.x-b.x,o.z-b.z);o.hop=[-d*.07,.013*n*Math.exp(-d*3)]}}}
+const enfonce=(x,z)=>pl.v?pl.v*(-pl.A-pl.rx*(z-BZ)+pl.rz*x):0;
+function tressaille(dt){pl.t+=dt;const c=Math.cos(52*pl.t);pl.v=pl.t<.5?Math.exp(-11*pl.t)*(c>0?c:c*.3):0;planche.position.y=BT/2-pl.v*pl.A;planche.rotation.set(pl.v*pl.rx,0,pl.v*pl.rz)}
+let planche=null;surChoc=(m,j,b)=>{if(phase=='fly'){vibre(m,j,b);impact(m,j,b)}};
 /* Planche en peuplier : garde l'empreinte des palets */
 const bcv=document.createElement('canvas');bcv.width=bcv.height=1536;const bx=bcv.getContext('2d');const cleanB=()=>bx.drawImage(X.bc,0,0,1536,1536);cleanB();
 const bt=new T.CanvasTexture(bcv);bt.colorSpace=T.SRGBColorSpace;bt.anisotropy=AN;let dents=[];
-{const side=mat({map:tx(X.ch,1),color:'#ffe2bd',roughness:.85,envMapIntensity:.95}),top=mat({map:bt,normalMap:tx(X.bn),normalScale:v2(.9),roughness:.78,envMapIntensity:.5});add(new T.BoxGeometry(BH*2,BT,BH*2),[side,side,top,side,side,side],0,BT/2,BZ,3)}
+{const side=mat({map:tx(X.ch,1),color:'#ffe2bd',roughness:.85,envMapIntensity:.95}),top=mat({map:bt,normalMap:tx(X.bn),normalScale:v2(.9),roughness:.78,envMapIntensity:.5});planche=add(new T.BoxGeometry(BH*2,BT,BH*2),[side,side,top,side,side,side],0,BT/2,BZ,3)}
 W.dent=(x,z,pen,b)=>{if(dents.length<4000)dents.push(x,z,pen*(.45+Math.min(.55,Math.hypot(b.n[0],b.n[2])*4)),b.x,b.z,b.R)};
 function drawDents(){if(!dents.length)return;const k=1536/.7;bx.lineCap='round';for(let i=0;i<dents.length;i+=6){const[x,z,pen,cx,cz,R]=dents.slice(i,i+6),a=clamp((pen-.0004)*95,0,.1),t=Math.atan2(z-cz,x-cx),r=Math.min(R,Math.hypot(x-cx,z-cz)),X_=(cx/.7+.5)*1536,Y_=((cz-BZ)/.7+.5)*1536;if(r<R*.8)continue;
   bx.lineWidth=2.4;bx.strokeStyle=`rgba(62,50,40,${a})`;bx.beginPath();bx.arc(X_,Y_,r*k,t-.17,t+.17);bx.stroke();bx.lineWidth=1.2;bx.strokeStyle=`rgba(255,238,200,${a*.7})`;bx.beginPath();bx.arc(X_-1.8,Y_+.6,r*k,t-.15,t+.15);bx.stroke()}dents=[];bt.needsUpdate=true}
@@ -480,7 +493,7 @@ async function classement(t){vueN('nc');for(const b of $('ncs').children)b.setAt
   if(!l.length)nmsg(t?'Personne n\'a encore joué ce tournoi.':'Aucun match joué pour l\'instant.');l.forEach((j,i)=>{const e=document.createElement('li'),a=document.createElement('span'),c=document.createElement('i'),n=document.createElement('span'),b=document.createElement('b');a.textContent=i+1;c.style.background=t?'#c3c9cd':L_.de(j.points).fond;n.textContent=j.nom;b.textContent=j.points;if(j.moi)e.className='moi';e.append(a,c,n,b);o.append(e)})}catch(e){nmsg('Classement indisponible.')}}
 /* 40 s pour jouer ; au-delà, le palet part tout seul, trop court */
 function chrono(dt){if(!lig()||phase!='aim'||turn!=moi||over){tourT=40;return}const a=Math.ceil(tourT);tourT-=dt;const b=Math.ceil(tourT);if(a!=b&&b<=12&&b>0&&!drag)say(`Plus que ${b} s`,'Lance avant la fin');if(tourT<=0){drag=null;fire(kindNow,[HX,P_.HAND[1],P_.HAND[2]],4.7,48,0,{nose:2,roll:0,spin:4,wob:.02,ph:0})}}
-let lach=0;function fire(kind,p,v,loft,side,o){const lach_=!(ia()&&turn==1)&&!(lig()&&turn!=moi);if(lig()){nl_++;if(aToi())lien&&lien.envoyer('lance',{g:nl_,k:kind,p:[p[0]],v,l:loft,s:side,o,c:nomCoup({n:(o.nose||0)-2,r:o.roll||0})})}const b=P_.body(kind,turn);b.mesh=mesh(kind,tileOf(kind,turn));sc.add(b.mesh);W.b.push(b);P_.launch(b,p,v,loft,side,o);if(kind=='m')master=b;else P.n[turn]--;shot=b;revT=0;b.av=W.b.filter(o=>o!==b).map(o=>[o,o.x,o.z]);rec={f:[],ev:[],t:0,tc:null};phase='fly';flyT=0;hand.visible=lach_;lach=lach_?.3:0;if(lach_)held.visible=false;$('msg').style.opacity=0;hud()}
+let lach=0;function fire(kind,p,v,loft,side,o){const lach_=!(ia()&&turn==1)&&!(lig()&&turn!=moi);if(lig()){nl_++;if(aToi())lien&&lien.envoyer('lance',{g:nl_,k:kind,p:[p[0]],v,l:loft,s:side,o,c:nomCoup({n:(o.nose||0)-2,r:o.roll||0})})}const b=P_.body(kind,turn);b.mesh=mesh(kind,tileOf(kind,turn));sc.add(b.mesh);W.b.push(b);P_.launch(b,p,v,loft,side,o);if(kind=='m')master=b;else P.n[turn]--;shot=b;revT=0;gel=gelT=0;b.av=W.b.filter(o=>o!==b).map(o=>[o,o.x,o.z]);rec={f:[],ev:[],t:0,tc:null};phase='fly';flyT=0;hand.visible=lach_;lach=lach_?.3:0;if(lach_)held.visible=false;$('msg').style.opacity=0;hud()}
 let flyT=0;
 function settled(){const b=shot;if(b.sol&&b.kind=='p'&&Math.abs(b.x)<BH&&Math.abs(b.z-BZ)<BH&&b.y>BT*.8)b.nul=true; // a touché l'herbe avant la planche
   if(lig()){if(turn==moi)lien&&lien.envoyer('etat',{g:nl_,b:photo()});else{if(!etats.has(nl_)){phase='attetat';return}recaler(etats.get(nl_));etats.delete(nl_)}}
@@ -608,6 +621,7 @@ function retour(){const o=i=>!$(i).hidden;if(rep)finRalenti();else if(o('sheet')
 {const C=window.Capacitor;if(C&&C.nativeCallback&&C.isNativePlatform())C.nativeCallback('App','addListener',{eventName:'backButton'},()=>{if(!retour())C.nativeCallback('App','exitApp',{})})}
 ren.domElement.addEventListener('webglcontextrestored',()=>{if(!lig())location.reload()}); // Android peut vider la carte graphique en arrière-plan
 $('brev').onclick=()=>ralenti();const br=()=>$('bral').textContent=S.ral?'Ralentis : oui':'Ralentis : non';br();$('bral').onclick=()=>{S.ral=!S.ral;save();br()};
+const bo=()=>{$('bvib').textContent='Vibrations : '+(S.vib===false?'non':'oui');$('bsui').textContent='Caméra : '+(S.suit===false?'fixe':'mobile')};bo();$('bvib').onclick=()=>{S.vib=S.vib===false;save();bo();if(S.vib&&navigator.vibrate)try{navigator.vibrate(30)}catch(e){}};$('bsui').onclick=()=>{S.suit=S.suit===false;save();bo()};
 const view=()=>{top_=!top_;$('vue').textContent=top_?'Retour':'Planche'};$('vue').onclick=view;
 $('bmatch').onclick=()=>start('ia');$('btrain').onclick=()=>start('train');$('bduo').onclick=()=>start('duo');
 const DN=['Lance d\'un seul geste vif : plus il est long, plus le palet va loin. Si tu t\'arrêtes, l\'élan retombe à zéro.','La vitesse du doigt donne la force, avec des écarts adoucis.','La vitesse du doigt donne la force, sans aide.'];
@@ -620,26 +634,31 @@ function demo(){F.ardoise(null);P={n:[NB,NB],N:[NB,NB],s:[0,0]};master=drop('m',
 const V=(x,y,z)=>new T.Vector3(x,y,z),cp=V(0,.42,BZ+.58),cl=V(0,-.02,BZ);
 function resize(){const w=st.clientWidth||innerWidth,h=st.clientHeight||innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(st);resize();
-function camera(dt){let p,l,k=4;
+let fv=0;function camera(dt){let p,l,k=4;
   if(phase=='menu'){const a=Math.sin(performance.now()/7000)*.10;p=V(a,.50,BZ+.67);l=V(0,-.055,BZ+.02)}
   else if(top_){const h=clamp(.375/(.344*cam.aspect),1.62,2.7);p=V(0,h,BZ+h*.2);l=V(0,0,BZ-.02)}
+  else if(phase=='fly'&&suit()&&!shot.sol){const b=shot,s=clamp((b.z-BZ-.4)/4,0,1);if(b.bois){p=V(b.x*.4,.88,BZ+.94);l=V(b.x*.45,-.01,BZ+.02);k=7}else{p=V(b.x*.55,clamp(b.y+.30,.88,2.4),Math.max(b.z+.34,BZ+.94));l=V(b.x*.7,b.y*.42*s,Math.max(b.z-2.3,BZ+.02));k=9}}
   else if(phase=='fly'){const b=shot;if(b.z>BZ+2&&!b.bois&&!b.sol){p=V(0,1.55,.25);l=V(b.x*.4,clamp(.4+(b.y-1.05)*.95,.4,1.4),BZ);k=5}else{p=V(b.x*.25,.98,BZ+1.05);l=V(b.x*.35,-.02,BZ+.03);k=6}}
   else if(phase=='rest'){const b=shot,x=clamp(b.x,-.4,.4),z=clamp(b.z,BZ-.5,BZ+.45);p=V(x*.8,.60,z+.46);l=V(x*.85,-.02,z-.02);k=3.2}
   else{p=V(0,1.55,.35);l=V(0,.40,BZ);k=6}
-  const a=1-Math.exp(-k*dt);cp.lerp(p,a);cl.lerp(l,a);cam.position.copy(cp);cam.lookAt(cl);dome.position.copy(cp);sunFor(phase=='aim'||phase=='ai'||(phase=='fly'&&shot.z>BZ+1.1))}
+  const a=1-Math.exp(-k*dt);cp.lerp(p,a);cl.lerp(l,a);
+  if(phase=='fly'&&suit()&&!top_&&!shot.bois&&!shot.sol){const g=cp.z-cl.z,h=Math.atan2(shot.y-cp.y,Math.max(.2,cp.z-shot.z))-.24;if(h>Math.atan2(cl.y-cp.y,g))cl.y=cp.y+Math.tan(h)*g} // le palet reste dans le cadre
+  cam.position.copy(cp);cam.lookAt(cl);
+  coupF*=Math.exp(-7*dt);fv+=((phase=='fly'&&suit()&&!shot.bois&&!shot.sol&&!top_?6:0)-fv)*(1-Math.exp(-6*dt));{const f=38+fv-(suit()?coupF*3.5:0);if(Math.abs(f-cam.fov)>.01){cam.fov=f;cam.updateProjectionMatrix()}} // le champ s'ouvre avec la vitesse et se resserre au choc
+  dome.position.copy(cp);sunFor(phase=='aim'||phase=='ai'||(phase=='fly'&&shot.z>BZ+(suit()?2.6:1.1)))}
 let last=0,slow=0;
 function tick(dt){
   if(!paused||lig()&&!over){
     if(rep){}else if(revT>0&&(revT-=dt)<=0&&phase=='rest')ralenti();
     if(rep){}
-    else if(phase=='fly'){for(let i=0;i<4;i++){const h=dt/4;rec.t+=h;W.step(h);if(rec.tc==null&&(shot.bois||shot.sol))rec.tc=rec.t;if(shot.y<.35||rec.tc!=null)rec.f.push({t:rec.t,s:W.b.map(b=>[b.x,b.y,b.z,...b.q])})}flyT+=dt;if(!W.busy()||flyT>9){for(const b of W.b)b.sleep=true;settled()}}
+    else if(gel>0)gel-=dt;else if(phase=='fly'){for(let i=0;i<4;i++){const h=dt/4;rec.t+=h;W.step(h);if(rec.tc==null&&(shot.bois||shot.sol))rec.tc=rec.t;if(shot.y<.35||rec.tc!=null)rec.f.push({t:rec.t,s:W.b.map(b=>[b.x,b.y,b.z,...b.q])})}flyT+=dt;if(!W.busy()||flyT>9){for(const b of W.b)b.sleep=true;settled()}}
     else if(idee)reflechir(dt);else{if(W.busy())W.step(dt);if(timer>0&&(timer-=dt)<=0){timer=0;const f=later.f;f()}}
   }
   chrono(dt);drawDents();
   vent.value+=dt;
-  if(rep&&!paused){image(dt)}else if(!rep){for(const b of W.b){if(b.saut>0)b.saut=Math.max(0,b.saut-dt*2.6);b.mesh.position.set(b.x,b.y+(b.saut?Math.sin(b.saut*Math.PI)*.028:0),b.z);b.mesh.quaternion.set(...b.q);ombre(b,b)}camera(dt)}
+  if(rep&&pl.v){pl.t=9;tressaille(0)}if(rep&&!paused){image(dt)}else if(!rep){tressaille(gel>0?dt*.12:dt);for(const b of W.b){let e=Math.abs(b.x)<BH&&Math.abs(b.z-BZ)<BH&&b.y>BT*.8&&b.y<BT+.05?enfonce(b.x,b.z):0;if(b.hop){const u=(b.hop[0]+=gel>0?dt*.12:dt)/.17;if(u>1)b.hop=null;else if(u>0)e+=Math.sin(u*Math.PI)*b.hop[1]}if(b.saut>0)b.saut=Math.max(0,b.saut-dt*2.6);b.mesh.position.set(b.x,b.y+(b.saut?Math.sin(b.saut*Math.PI)*.028:0)+e,b.z);b.mesh.quaternion.set(...b.q);ombre(b,b);if(e&&b.ao)b.ao.position.y+=Math.min(e,enfonce(b.x,b.z))}camera(gel>0?dt*.25:dt)}
   if(!paused||lig()&&!over){for(const q of file_)q[0]-=dt;const L=file_.filter(q=>q[0]<=0);if(L.length){file_=file_.filter(q=>q[0]>0);for(const q of L)q[1]()}}
-  F.vol(phase=='fly'&&!rep&&!shot.bois&&!shot.sol&&shot.z<-.5?shot:null);F.tick(dt,st.clientHeight*ren.getPixelRatio());
+  F.vol(phase=='fly'&&!rep&&!shot.bois&&!shot.sol&&shot.z<-.5?shot:null);F.tick(gel>0?dt*.15:dt,st.clientHeight*ren.getPixelRatio());
   {const o=drag&&S.dos<2?elan(drag.p,heure()):null,v=o&&o.L>25;fl.material.opacity+=((v?.95:0)-fl.material.opacity)*(1-Math.exp(-14*dt));if(v){const a=cote(Math.atan2(o.dx,o.L)),x=HX+Math.tan(a)*4.65;fl.position.x+=(clamp(x,-1.1,1.1)-fl.position.x)*.35;fl.rotation.z=-a}}
   {const v=phase=='rest'&&!rep&&rec&&rec.tc!=null&&!paused;if($('brev').hidden==v&&mode)$('brev').hidden=!v}
   lo.style.visibility=phase=='aim'&&!top_?'visible':'hidden';
@@ -656,7 +675,7 @@ hand.visible=false;demo();cp.set(0,.50,BZ+.67);cl.set(0,-.115,BZ);
 const loop=n=>{const raw=(n-last)/1000||0,dt=Math.min(.05,raw);last=n;tick(dt);
   if(raw<1.5&&!document.hidden){slow+=raw>.2?18:raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else pr=.8;ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
   if(!window.__stop)requestAnimationFrame(loop)};
-if(location.port)window.__palet={retour,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
+if(location.port)window.__palet={retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
 moment(S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title='Palet breton';window.__ready=1;requestAnimationFrame(loop);
 })()}
 </script></body></html>
