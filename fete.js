@@ -7,7 +7,7 @@ const nuage=(N,add)=>{const g=new T.BufferGeometry(),p=new Float32Array(N*3).fil
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('teinte',new T.BufferAttribute(c,4));g.setAttribute('taille',new T.BufferAttribute(t,1));
   const m=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,uniforms:{h:{value:900}},
     vertexShader:'attribute vec4 teinte;attribute float taille;varying vec4 v;uniform float h;void main(){v=teinte;vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=max(1.5,taille*h/-q.z);}',
-    fragmentShader:'varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(v.rgb,v.a*(1.-d*d));}'}));m.frustumCulled=false;m.renderOrder=4;sc.add(m);return{N,p,c,t,g,m,maj(){for(const k of['position','teinte','taille'])g.attributes[k].needsUpdate=true}}};
+    fragmentShader:'varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(v.rgb,v.a*'+(add?'(1.-d*d)':'smoothstep(1.,.65,d)')+');}'}));m.frustumCulled=false;m.renderOrder=4;sc.add(m);return{N,p,c,t,g,m,maj(){for(const k of['position','teinte','taille'])g.attributes[k].needsUpdate=true}}};
 const ec=nuage(160),et=nuage(70,1),lu=nuage(46,1),vie=[];let ie=0,ii=0;
 function jet(q,i,x,y,z,v,col,ta,du,gr){const o=i*3;q.p[o]=x;q.p[o+1]=y;q.p[o+2]=z;q.c.set([...col,1],i*4);q.t[i]=ta;vie.push({q,i,v,t:0,du,gr,a:col[3]||1})}
 function choc(m,j,x,y,z){const n=Math.min(1,j/5);if(j<.6)return;
@@ -15,6 +15,8 @@ function choc(m,j,x,y,z){const n=Math.min(1,j/5);if(j<.6)return;
   else if(m=='fer')for(let k=0;k<5+16*n;k++){const a=rnd(0,6.28),s=rnd(.4,1.9)*(.5+n);jet(et,ii=(ii+1)%et.N,x,Math.max(y,BT)+.006,z,[Math.cos(a)*s,rnd(.2,1.5),Math.sin(a)*s],[1,rnd(.6,.9),rnd(.2,.5)],rnd(.003,.006),rnd(.15,.4),6)}
   else for(let k=0;k<4+9*n;k++){const a=rnd(0,6.28),s=rnd(.1,.6);jet(ec,ie=(ie+1)%ec.N,x+Math.cos(a)*.02,.01,z+Math.sin(a)*.02,[Math.cos(a)*s,rnd(.5,1.5)*(.5+n),Math.sin(a)*s],[rnd(.2,.4),rnd(.42,.6),.12],rnd(.004,.010),rnd(.4,.8),5)}
   if(!calme)secousse=Math.max(secousse,(m=='fer'?.0035:.0028)*n)}
+/* Copeaux arrachés par la tranche : ils sautent du côté du choc et traînent quelques secondes sur la planche */
+function copeaux(x,z,p,vx,vz){const n=Math.min(22,p*15|0);for(let k=0;k<n;k++){const a=rnd(0,6.28),s=rnd(.1,.55),c=rnd(.8,1.05);jet(ec,ie=(ie+1)%ec.N,x+rnd(-.006,.006),BT+.003,z+rnd(-.006,.006),[Math.cos(a)*s+vx*rnd(.05,.22),rnd(.5,1.5)*(.5+p*.5),Math.sin(a)*s+vz*rnd(.05,.22)],[.88*c,.80*c,.64*c],rnd(.0013,.0031),rnd(2.5,6),6);vie[vie.length-1].reb=1}}
 let secousse=0;
 for(let i=0;i<lu.N;i++){lu.p.set([rnd(-1.8,1.8),rnd(.08,1),rnd(-9,-3.4)],i*3);lu.t[i]=.055}
 /* ---------- Traînée du palet en vol ---------- */
@@ -60,7 +62,7 @@ function pluie(n){const d=Math.min(.04,(n-ct)/1000);ct=n;cx.clearRect(0,0,cv.wid
   if(cf.length)requestAnimationFrame(pluie);else{ct=0;cv.hidden=true}}
 /* ---------- À chaque image ---------- */
 function tick(dt,h){t+=dt;ec.m.material.uniforms.h.value=et.m.material.uniforms.h.value=lu.m.material.uniforms.h.value=h*1.45;
-  for(let k=vie.length;k--;){const o=vie[k],i=o.i*3,p=o.q.p;o.t+=dt;if(o.t>o.du){o.q.c[o.i*4+3]=0;vie.splice(k,1);continue}o.v[1]-=o.gr*dt;for(let a=0;a<3;a++)p[i+a]+=o.v[a]*dt;if(p[i+1]<.004){p[i+1]=.004;o.v=[0,0,0]}o.q.c[o.i*4+3]=1-(o.t/o.du)**2}
+  for(let k=vie.length;k--;){const o=vie[k],i=o.i*3,p=o.q.p;o.t+=dt;if(o.t>o.du){o.q.c[o.i*4+3]=0;vie.splice(k,1);continue}o.v[1]-=o.gr*dt;for(let a=0;a<3;a++)p[i+a]+=o.v[a]*dt;{const s=Math.abs(p[i])<BH&&Math.abs(p[i+2]-BZ)<BH?BT+.0015:.004;if(p[i+1]<s){p[i+1]=s;o.v=o.reb&&o.v[1]<-.3?[o.v[0]*.5,-o.v[1]*.35,o.v[2]*.5]:[0,0,0]}}o.q.c[o.i*4+3]=1-(o.t/o.du)**2}
   ec.maj();et.maj();
   lu.m.visible=nuit;if(nuit){for(let i=0;i<lu.N;i++){const f=Math.max(0,Math.sin(t*(.6+i%5*.13)+i*2.1));lu.c.set([.9,1,.45,f*f*.8],i*4);lu.p[i*3]+=Math.sin(t*.7+i)*.0012;lu.p[i*3+1]+=Math.cos(t*.9+i*1.7)*.0006}lu.maj()}
   men.forEach((b,i)=>{const m=mg[i];if(!m)return;m.visible=b.y>BT*.8&&Math.abs(b.x)<BH&&Math.abs(b.z-BZ)<BH;m.position.set(b.x,BT+.0010+i*.0001,b.z);m.scale.setScalar(b.R*(1.17+.03*Math.sin(t*4+i)));m.material.opacity=.95});
@@ -69,4 +71,4 @@ function tick(dt,h){t+=dt;ec.m.material.uniforms.h.value=et.m.material.uniforms.
   if(!nuit){mt-=dt;if(mt<0&&mt+dt>=0)ms=Math.random()<.5?-1:1;for(const o of mo){const u=(-mt-o.d*.6)/11;o.g.visible=u>0&&u<1;if(o.g.visible){o.g.position.set(ms*(u-.5)*17+o.d,1.5+o.h+Math.sin(t*.8+o.p)*.25,-27-o.d);o.g.rotation.set(0,ms*Math.PI/2,0);const f=Math.sin(t*6+o.p)*.45*(Math.sin(t*.9+o.p)>-.3?1:.15)+.12;o.a.rotation.z=f;o.b.rotation.z=-f}}if(mt<-13)mt=rnd(9,20)}else for(const o of mo)o.g.visible=false;
   if(secousse>1e-5){cam.position.x+=rnd(-1,1)*secousse;cam.position.y+=rnd(-1,1)*secousse;secousse*=Math.exp(-11*dt)}}
 ardoise(null);
-return{tick,choc,vol,meneur,mesure,eclat,ardoise,confettis,nuit(v){nuit=v},reset(){meneur([]);mesure(0,0,0);pts=[];vol()}}};
+return{tick,choc,copeaux,vol,meneur,mesure,eclat,ardoise,confettis,nuit(v){nuit=v},reset(){meneur([]);mesure(0,0,0);pts=[];vol()}}};

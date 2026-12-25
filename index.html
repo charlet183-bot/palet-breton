@@ -169,6 +169,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <script src="net.js"></script>
 <script src="ligue.js"></script>
 <script src="fete.js"></script>
+<script src="planche.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),T=window.THREE,P_=window.Phys,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),D=Math.PI/180;
@@ -208,7 +209,7 @@ let F=null;W.on=(m,j,b)=>{if(rec)rec.ev.push([rec.t,m,j,b.x,b.y,b.z]);snd(m,j);F
 
 if(!T||!P_){$('lt').textContent='La 3D ne charge pas. Vérifie ta connexion.'}else(async()=>{
 /* ---------- Chargement ---------- */
-const files={ciel:'ciel.jpg',lum:'lumiere.jpg',hc:'herbe_c.jpg',hn:'herbe_n.jpg',bc:'planche_c.jpg',bn:'planche_n.jpg',ch:'chant.jpg',pc:'palet_c.jpg',pn:'palet_n.jpg',pm:'palet_m.jpg',tc:'toile_c.jpg',tn:'toile_n.jpg',sn:'peau_n.jpg',ciel2:'ciel_soir.jpg',lum2:'lumiere_soir.jpg'},X={};
+const files={ciel:'ciel.jpg',lum:'lumiere.jpg',hc:'herbe_c.jpg',hn:'herbe_n.jpg',bc:'planche_c.jpg',bn:'planche_n.jpg',fi:'fibre.jpg',ch:'chant.jpg',pc:'palet_c.jpg',pn:'palet_n.jpg',pm:'palet_m.jpg',tc:'toile_c.jpg',tn:'toile_n.jpg',sn:'peau_n.jpg',ciel2:'ciel_soir.jpg',lum2:'lumiere_soir.jpg'},X={};
 let nl=0;const nf=Object.keys(files).length;
 try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src='tex/'+f})))}
 catch(f){$('lt').textContent='Une image n\'a pas chargé. Recharge la page.';return}
@@ -285,12 +286,15 @@ const enfonce=(x,z)=>pl.v?pl.v*(-pl.A-pl.rx*(z-BZ)+pl.rz*x):0;
 function tressaille(dt){pl.t+=dt;const c=Math.cos(52*pl.t);pl.v=pl.t<.5?Math.exp(-11*pl.t)*(c>0?c:c*.3):0;planche.position.y=BT/2-pl.v*pl.A;planche.rotation.set(pl.v*pl.rx,0,pl.v*pl.rz)}
 let planche=null;surChoc=(m,j,b)=>{if(phase=='fly'){vibre(m,j,b);impact(m,j,b)}};
 /* Planche en peuplier : garde l'empreinte des palets */
-const bcv=document.createElement('canvas');bcv.width=bcv.height=1536;const bx=bcv.getContext('2d');const cleanB=()=>bx.drawImage(X.bc,0,0,1536,1536);cleanB();
-const bt=new T.CanvasTexture(bcv);bt.colorSpace=T.SRGBColorSpace;bt.anisotropy=AN;let dents=[];
-{const side=mat({map:tx(X.ch,1),color:'#ffe2bd',roughness:.85,envMapIntensity:.95}),top=mat({map:bt,normalMap:tx(X.bn),normalScale:v2(.9),roughness:.78,envMapIntensity:.5});planche=add(new T.BoxGeometry(BH*2,BT,BH*2),[side,side,top,side,side,side],0,BT/2,BZ,3)}
-W.dent=(x,z,pen,b)=>{if(dents.length<4000)dents.push(x,z,pen*(.45+Math.min(.55,Math.hypot(b.n[0],b.n[2])*4)),b.x,b.z,b.R)};
-function drawDents(){if(!dents.length)return;const k=1536/.7;bx.lineCap='round';for(let i=0;i<dents.length;i+=6){const[x,z,pen,cx,cz,R]=dents.slice(i,i+6),a=clamp((pen-.0004)*95,0,.1),t=Math.atan2(z-cz,x-cx),r=Math.min(R,Math.hypot(x-cx,z-cz)),X_=(cx/.7+.5)*1536,Y_=((cz-BZ)/.7+.5)*1536;if(r<R*.8)continue;
-  bx.lineWidth=2.4;bx.strokeStyle=`rgba(62,50,40,${a})`;bx.beginPath();bx.arc(X_,Y_,r*k,t-.17,t+.17);bx.stroke();bx.lineWidth=1.2;bx.strokeStyle=`rgba(255,238,200,${a*.7})`;bx.beginPath();bx.arc(X_-1.8,Y_+.6,r*k,t-.15,t+.15);bx.stroke()}dents=[];bt.needsUpdate=true}
+const PL=window.Planche(T,ren,{C:BH*2,BZ,R0:[P_.SIZE.p.R,P_.SIZE.m.R]});PL.neuve();
+{const fi=tx(X.fi,0,1),side=mat({map:tx(X.ch,1),color:'#ffe2bd',roughness:.85,envMapIntensity:.95}),top=PL.habille(mat({map:tx(X.bc,1),normalMap:tx(X.bn),normalScale:v2(.8),roughness:.74,envMapIntensity:.5}),fi);planche=add(new T.BoxGeometry(BH*2,BT,BH*2),[side,side,top,side,side,side],0,BT/2,BZ,3)}
+W.touche=(b,c)=>{const h=Math.hypot(c.n[0],c.n[2]),k=Math.sign(c.n[1])||1,d=h>.02?Math.atan2(c.n[2]*k,c.n[0]*k):Math.atan2(c.z-b.z,c.x-b.x);const p=PL.entaille(c.x,c.z,d,Math.acos(Math.min(1,Math.abs(c.n[1]))),c.E*.6,b.R,b.h,c);if(p>.25&&phase=='fly')F.copeaux(c.x,c.z,p,c.vx,c.vz)};
+/* Un palet qui glisse raie le bois ; une roulette y laisse la trace de sa tranche */
+function traces(){for(const b of W.b){const on=!b.sleep&&b.bois&&b.y<BT+b.R+.002&&Math.abs(b.x)<BH-.005&&Math.abs(b.z-BZ)<BH-.005,v=Math.hypot(b.vx,b.vz),h=Math.hypot(b.n[0],b.n[2]),bas=b.y-h*b.R-Math.abs(b.n[1])*b.h/2;
+  if(!on||v<.12||bas>BT+.0006){b.tr=null;continue}
+  if(!b.tr)b.tr=[0,1,2].map(i=>({a:(i-1)*.9+Math.random()*.5,f:Math.random()}));
+  const k=Math.sign(b.n[1])||1,d=h>.03?Math.atan2(b.n[2]*k,b.n[0]*k):Math.atan2(b.vz,b.vx);
+  b.tr.forEach((q,i)=>{if(h>.03&&i)return;const a=d+(h>.03?0:q.a),R=b.R*(h>.03?Math.abs(b.n[1]):1),x=b.x+Math.cos(a)*R,z=b.z+Math.sin(a)*R;if(q.x!=null){if(Math.hypot(x-q.x,z-q.z)<.0008)return;PL.rayure(q.x,q.z,x,z,b.ro?b.h*500*h:h>.03?.45:.25,b.ro?.05:.04+.06*Math.min(1,h*3),{g:q.f,vif:h>.03?.5:.2,fer:b.ro?.28:.32})}q.x=x;q.z=z})}}
 
 const fl=(()=>{const c=new T.Shape([[0,-.085],[.05,.0],[.018,-.012],[.018,.06],[-.018,.06],[-.018,-.012],[-.05,.0]].map(a=>new T.Vector2(a[0],-a[1]))),m=add(new T.ShapeGeometry(c),new T.MeshBasicMaterial({color:'#ffc91f',transparent:true,opacity:0,depthWrite:false,toneMapped:false,depthTest:false}),0,.035,BZ+BH+.13);m.rotation.x=-Math.PI/2;m.renderOrder=3;return m})();
 
@@ -603,7 +607,7 @@ let revT=0,suite=null;function panel(t,p,b,f,fin){paused=true;drag=null;$('st').
 $('pause').onclick=()=>{$('bquit').textContent=lig()&&match?'Abandonner le match':'Menu';panel('Pause',lig()?'La partie continue pendant ce temps.':'','Reprendre')};
 $('bres').onclick=()=>{if(suite){const f=suite;suite=null;f()}else{show('sheet',0);paused=false;if(!mode)quitter()}};
 $('bregl').onclick=()=>{show('menu',0);amb(0);panel('Réglages','','Fermer');show('bquit',0);show('bapr',1)};$('bapr').onclick=()=>{show('sheet',0);paused=false;show('asheet',1)};$('aret').onclick=quitter;
-function quitter(){if(rep)finRalenti();cherche=null;$('bquit').textContent='Menu';if(match){clearInterval(match.tic);if(!match.fin)L_.rpc('forfait',{p_match:match.id,p_moi:true}).catch(()=>{});match=null}coupe_();mode=null;phase='menu';paused=false;timer=0;revT=0;idee=null;clearB();cleanB();bt.needsUpdate=true;demo();hand.visible=false;for(const k of['sheet','dsheet','asheet','nsheet','rsheet'])show(k,0);show('menu',1);amb(1);veille(0);if(soir!=S.soir)moment(S.soir);for(const e of document.querySelectorAll('.play'))e.hidden=true}
+function quitter(){if(rep)finRalenti();cherche=null;$('bquit').textContent='Menu';if(match){clearInterval(match.tic);if(!match.fin)L_.rpc('forfait',{p_match:match.id,p_moi:true}).catch(()=>{});match=null}coupe_();mode=null;phase='menu';paused=false;timer=0;revT=0;idee=null;clearB();PL.neuve();demo();hand.visible=false;for(const k of['sheet','dsheet','asheet','nsheet','rsheet'])show(k,0);show('menu',1);amb(1);veille(0);if(soir!=S.soir)moment(S.soir);for(const e of document.querySelectorAll('.play'))e.hidden=true}
 $('bquit').onclick=()=>mode=='defi'?listeDefis():quitter();$('dret').onclick=quitter;
 $('bamb').onclick=()=>{S.soir=!S.soir;save();moment(S.soir)};
 $('bdefi').onclick=()=>{show('menu',0);amb(0);show('dsheet',1)};$('bcoupe').onclick=()=>start('coupe',0);$('dl').onclick=e=>{const b=e.target.closest('button');if(b)start('defi',+b.dataset.i)};menuDefis();
@@ -654,7 +658,7 @@ function tick(dt){
     else if(gel>0)gel-=dt;else if(phase=='fly'){for(let i=0;i<4;i++){const h=dt/4;rec.t+=h;W.step(h);if(rec.tc==null&&(shot.bois||shot.sol))rec.tc=rec.t;if(shot.y<.35||rec.tc!=null)rec.f.push({t:rec.t,s:W.b.map(b=>[b.x,b.y,b.z,...b.q])})}flyT+=dt;if(!W.busy()||flyT>9){for(const b of W.b)b.sleep=true;settled()}}
     else if(idee)reflechir(dt);else{if(W.busy())W.step(dt);if(timer>0&&(timer-=dt)<=0){timer=0;const f=later.f;f()}}
   }
-  chrono(dt);drawDents();
+  chrono(dt);if(phase=='fly'&&!rep)traces();PL.dessine();
   vent.value+=dt;
   if(rep&&pl.v){pl.t=9;tressaille(0)}if(rep&&!paused){image(dt)}else if(!rep){tressaille(gel>0?dt*.12:dt);for(const b of W.b){let e=Math.abs(b.x)<BH&&Math.abs(b.z-BZ)<BH&&b.y>BT*.8&&b.y<BT+.05?enfonce(b.x,b.z):0;if(b.hop){const u=(b.hop[0]+=gel>0?dt*.12:dt)/.17;if(u>1)b.hop=null;else if(u>0)e+=Math.sin(u*Math.PI)*b.hop[1]}if(b.saut>0)b.saut=Math.max(0,b.saut-dt*2.6);b.mesh.position.set(b.x,b.y+(b.saut?Math.sin(b.saut*Math.PI)*.028:0)+e,b.z);b.mesh.quaternion.set(...b.q);ombre(b,b);if(e&&b.ao)b.ao.position.y+=Math.min(e,enfonce(b.x,b.z))}camera(gel>0?dt*.25:dt)}
   if(!paused||lig()&&!over){for(const q of file_)q[0]-=dt;const L=file_.filter(q=>q[0]<=0);if(L.length){file_=file_.filter(q=>q[0]>0);for(const q of L)q[1]()}}
@@ -675,7 +679,7 @@ hand.visible=false;demo();cp.set(0,.50,BZ+.67);cl.set(0,-.115,BZ);
 const loop=n=>{const raw=(n-last)/1000||0,dt=Math.min(.05,raw);last=n;tick(dt);
   if(raw<1.5&&!document.hidden){slow+=raw>.2?18:raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else pr=.8;ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
   if(!window.__stop)requestAnimationFrame(loop)};
-if(location.port)window.__palet={retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
+if(location.port)window.__palet={PL,retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
 moment(S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title='Palet breton';window.__ready=1;requestAnimationFrame(loop);
 })()}
 </script></body></html>

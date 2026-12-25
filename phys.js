@@ -86,8 +86,8 @@ contact(b,o,rx,ry,rz,sx,sy,sz,nx,ny,nz,pen,M,dt,share){
   return j},
 ground(b,dt){
   const T=BOARD.top;if(b.y-b.R>T+.001)return 0;
-  const W=b.w;let c=0,jb=0,jh=0,deep=0,px=0,pz=0;
-  const hit=[];
+  const W=b.w;let c=0,jb=0,jh=0,deep=0,px=0;
+  const hit=[],suivi=this.touche,v0=suivi&&[b.vx,b.vy,b.vz],n0=suivi&&[...b.n],L0=suivi&&[...b.L];
   for(let i=0;i<PTS.length;i++){const p=PTS[i];rot(b.q,p[0]*b.R,p[1]*b.h/2,p[2]*b.R,W,i*3);
     const x=b.x+W[i*3],y=b.y+W[i*3+1],z=b.z+W[i*3+2];
     const ix=this.inf?1:BOARD.half-Math.abs(x-BOARD.x),iz=this.inf?1:BOARD.half-Math.abs(z-BOARD.z);
@@ -98,11 +98,13 @@ ground(b,dt){
     else if(y<0)hit.push(i,0,1,0,-y,1)}
   c=hit.length/6;
   for(let k=0;k<hit.length;k+=6){const i=hit[k]*3,g=hit[k+5],j=this.contact(b,null,W[i],W[i+1],W[i+2],0,0,0,hit[k+1],hit[k+2],hit[k+3],hit[k+4],g?MAT.herbe:MAT.bois,dt,Math.min(c,3));
-    if(g)jh+=j;else{jb+=j;if(hit[k+4]>.00035&&hit[k+2]&&this.dent)this.dent(b.x+W[i],b.z+W[i+2],hit[k+4],b)}}
+    if(g)jh+=j;else{jb+=j;if(hit[k+2]&&hit[k+4]>deep){deep=hit[k+4];px=i}}}
   if(!this.inf&&b.y<.03&&(Math.abs(b.x-BOARD.x)>BOARD.half||Math.abs(b.z-BOARD.z)>BOARD.half)){ // brins d'herbe
     const d=Math.exp(-9*dt);b.vx*=d;b.vz*=d;const e=Math.exp(-14*dt);b.L[0]*=e;b.L[1]*=e;b.L[2]*=e;if(jh&&!b.bois)b.sol=true}
   if(jb)b.bois=true;
   if(b.roule&&jb){const m=b.roule;b.roule=0;if(m)this.roulePart(b)}
+  if(jb&&deep&&this.touche&&!(b._bois&&b._bois.j)){ // nouveau choc : où, dans quel sens et avec quelle énergie
+    const w=omega(b,n0,L0),X=W[px],Y=W[px+1],Z=W[px+2],vn=v0[1]+w[2]*X-w[0]*Z;if(vn<-.15)this.touche(b,{x:b.x+X,z:b.z+Z,E:.5*vn*vn/im(b,n0,X,Y,Z,0,1,0),vx:v0[0]+w[1]*Z-w[2]*Y,vz:v0[2]+w[0]*Y-w[1]*X,n:n0})}
   this.note(b,'bois',jb,dt);this.note(b,'herbe',jh,dt);
   return c},
 /* Roulette : le palet arrive sur la tranche et roule. Équations du disque qui roule penché :
