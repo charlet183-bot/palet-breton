@@ -1,0 +1,70 @@
+12-25 21:50:44.694  2556  2635 D nativeloader: Load /data/app/~~n1Za6hehm0rzg0DLuUncJA==/com.android.chrome-WQR5d9yt77yTIYNTMyctFA==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~n1Za6hehm0rzg0DLuUncJA==/com.android.chrome-WQR5d9yt77yTIYNTMyctFA==/Chrome.apk): ok
+12-25 21:50:45.042  2601  2601 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~euw9XkwMmw0pbr4d67QFeA==/com.google.android.webview-kYvBEeubuvh3limmzaT_qQ==/WebViewGoogle.apk): ok
+12-25 21:50:45.470  2601  2650 I chromium: [1225/215045.453183:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-25 21:50:45.472  2601  2650 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-25 21:50:45.532   561   594 I ActivityManager: Start proc 2657:com.google.android.webview:webview_service/u0a151 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-25 21:50:45.637  2601  2671 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-25 21:50:46.147   561   594 I ActivityManager: Start proc 2685:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {fr.paletbreton.jeu/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:50:46.238  2685  2685 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 21:50:46.557  2601  2601 D Capacitor: Starting BridgeActivity
+12-25 21:50:47.130   561   594 I ActivityManager: Start proc 2752:com.google.android.webview:webview_apk/u0a151 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-25 21:50:47.375  2685  2701 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-25 21:50:47.375  2685  2701 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-25 21:50:48.403  2685  2701 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-25 21:50:48.878  2752  2863 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+12-25 21:50:49.105  2752  2752 W JobService: onNetworkChanged() not implemented in org.chromium.android_webview.nonembedded.AwComponentUpdateService. Must override in a subclass.
+12-25 21:50:49.114  2657  2657 W JobService: onNetworkChanged() not implemented in org.chromium.android_webview.services.AwVariationsSeedFetcher. Must override in a subclass.
+12-25 21:50:49.503  2685  2701 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-25 21:50:49.735  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:50:49.737  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:50:49.739  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:50:49.741  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:50:49.741  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:50:51.176  1519  2976 W chromium: [1225/215051.175923:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 21:50:51.176  1519  2976 W chromium: 
+12-25 21:50:58.014  1519  3360 W chromium: [1225/215058.014524:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 21:50:58.014  1519  3360 W chromium: 
+12-25 21:50:59.197  1519  1791 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~euw9XkwMmw0pbr4d67QFeA==/com.google.android.webview-kYvBEeubuvh3limmzaT_qQ==/WebViewGoogle.apk): ok
+12-25 21:50:59.198  1519  3379 I chromium: [1225/215059.198180:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-25 21:50:59.198  1519  3379 I chromium: [1225/215059.198709:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-25 21:51:00.058   561   594 I ActivityManager: Start proc 3434:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:51:00.310  3434  3434 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 21:51:11.558  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:51:16.863  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-25 21:51:16.863  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-25 21:51:16.863  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.863  3386  3561 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.876  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-25 21:51:16.876  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-25 21:51:16.876  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.876  3386  3561 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.876  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-25 21:51:16.876  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-25 21:51:16.876  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.876  3386  3561 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.877  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-25 21:51:16.877  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-25 21:51:16.877  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.877  3386  3561 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.880  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-25 21:51:16.880  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-25 21:51:16.880  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.880  3386  3561 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.882  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-25 21:51:16.882  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-25 21:51:16.882  3386  3561 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-25 21:51:16.882  3386  3561 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-25 21:51:17.854  3386  3840 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@fcd48cb
+12-25 21:51:26.351  3386  3840 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@e44e84b
+12-25 21:51:26.643  1494  3769 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@30e6e78
+12-25 21:51:39.237  1338  1797 W putmethod.latin: Verification of m.mo org.chromium.net.impl.CronetUrlRequest.i(int, java.lang.String, java.lang.String[], boolean, java.lang.String, java.lang.String, long) took 139.716ms (365.02 bytecodes/s) (3448B approximate peak alloc)
+12-25 21:51:51.819  2685  2701 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-25 21:51:51.996  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:51:51.996  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:51:51.996  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:51:51.996  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:51:54.480  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:52:20.146   561   664 D ActivityManager: freezing 3434 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 21:52:39.504  2685  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-25 21:52:49.418   561   657 D ActivityManager: sync unfroze 3434 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
+12-25 21:53:08.563   561   664 D ActivityManager: freezing 3434 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
