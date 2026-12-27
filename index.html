@@ -663,7 +663,7 @@ function tick(dt){
   if(rep&&pl.v){pl.t=9;tressaille(0)}if(rep&&!paused){image(dt)}else if(!rep){tressaille(gel>0?dt*.12:dt);for(const b of W.b){let e=Math.abs(b.x)<BH&&Math.abs(b.z-BZ)<BH&&b.y>BT*.8&&b.y<BT+.05?enfonce(b.x,b.z):0;if(b.hop){const u=(b.hop[0]+=gel>0?dt*.12:dt)/.17;if(u>1)b.hop=null;else if(u>0)e+=Math.sin(u*Math.PI)*b.hop[1]}if(b.saut>0)b.saut=Math.max(0,b.saut-dt*2.6);b.mesh.position.set(b.x,b.y+(b.saut?Math.sin(b.saut*Math.PI)*.028:0)+e,b.z);b.mesh.quaternion.set(...b.q);ombre(b,b);if(e&&b.ao)b.ao.position.y+=Math.min(e,enfonce(b.x,b.z))}camera(gel>0?dt*.25:dt)}
   if(!paused||lig()&&!over){for(const q of file_)q[0]-=dt;const L=file_.filter(q=>q[0]<=0);if(L.length){file_=file_.filter(q=>q[0]>0);for(const q of L)q[1]()}}
   F.vol(phase=='fly'&&!rep&&!shot.bois&&!shot.sol&&shot.z<-.5?shot:null);F.tick(gel>0?dt*.15:dt,st.clientHeight*ren.getPixelRatio());
-  {const o=drag&&S.dos<2?elan(drag.p,heure()):null,v=o&&o.L>25;fl.material.opacity+=((v?.95:0)-fl.material.opacity)*(1-Math.exp(-14*dt));if(v){const a=cote(Math.atan2(o.dx,o.L)),x=HX+Math.tan(a)*4.65;fl.position.x+=(clamp(x,-1.1,1.1)-fl.position.x)*.35;fl.rotation.z=-a}}
+  {const o=drag&&S.dos<2?elan(drag.p,heure()):null,v=o&&o.L>25;fl.material.opacity+=((v?.95:0)-fl.material.opacity)*(1-Math.exp(-14*dt));if(v){const a=cote(Math.atan2(o.dx,o.L)),x=HX+Math.tan(a)*4.65;const lissage=1-Math.exp(-26*dt);fl.position.x+=(clamp(x,-1.1,1.1)-fl.position.x)*lissage;fl.rotation.z+=(-a-fl.rotation.z)*lissage}}
   {const v=phase=='rest'&&!rep&&rec&&rec.tc!=null&&!paused;if($('brev').hidden==v&&mode)$('brev').hidden=!v}
   lo.style.visibility=phase=='aim'&&!top_?'visible':'hidden';
   // la main suit le doigt et recule quand on descend
