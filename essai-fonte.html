@@ -279,41 +279,53 @@ ground(b,dt){
   if(!this.inf&&b.y<.03&&(Math.abs(b.x-BOARD.x)>BOARD.half||Math.abs(b.z-BOARD.z)>BOARD.half)){ // brins d'herbe
     const d=Math.exp(-9*dt);b.vx*=d;b.vz*=d;const e=Math.exp(-14*dt);b.L[0]*=e;b.L[1]*=e;b.L[2]*=e;if(jh&&!b.bois)b.sol=true}
   if(jb)b.bois=true;
-  if(b.roule&&jb&&deep){const m=b.roule;b.roule=0;if(m)this.roulePart(b)}
+  if(b.roule&&(jb||jh)){b.roule=false;if(deep&&jb&&!jh)this.roulePart(b)}
   if(jb&&deep&&this.touche&&!(b._bois&&b._bois.j)){ // nouveau choc : où, dans quel sens et avec quelle énergie
     const w=omega(b,n0,L0),X=W[px],Y=W[px+1],Z=W[px+2],vn=v0[1]+w[2]*X-w[0]*Z;if(vn<-.15)this.touche(b,{x:b.x+X,z:b.z+Z,E:.5*vn*vn/im(b,n0,X,Y,Z,0,1,0),vx:v0[0]+w[1]*Z-w[2]*Y,vz:v0[2]+w[0]*Y-w[1]*X,n:n0})}
   this.note(b,'bois',jb,dt);this.note(b,'herbe',jh,dt);
   return c},
-/* Roulette : le palet arrive sur la tranche et roule. Équations du disque qui roule penché :
-   il tourne du côté où il penche, d'autant plus serré qu'il ralentit, puis il se couche. */
+/* La tranche basse accroche le bois. Le côté du contact et le sens
+   de déviation sont opposés. Pas d'effet de poignet en vol. */
 roulePart(b){
-  const n=b.n,vh=Math.hypot(b.vx,b.vz),dx=b.vx/vh,dz=b.vz/vh,rx=-dz,rz=dx;       // direction, puis droite
-  const th=Math.acos(Math.min(1,Math.abs(n[1])));if(th<.19||vh<.8){b.roule=0;return false}
-  const nz=b.nose||0;
-  // Vitesse de roulement issue du glissement initial et de la rotation signée.
-  const sg=Math.sign(n[0]*rx+n[2]*rz)*(n[1]<0?-1:1)||1;
-  const rim=-sg*Math.sign(n[1]||1)*dot(b.L,n)/b.Ia*b.R;
-  const u=Math.min(vh*.7,ROUL.garde*(vh+.5*rim)*Math.min(1,1.48*Math.sin(th)));
-  if(u<.36||th<.24)return false;
-  b.ro={psi:Math.atan2(dx,-dz),u,th:Math.min(1.48,th),sg,
-    frein:ROUL.frein*(nz<0?1+nz*-.03:1/(1+nz*.02)),a:0,up:n[1]<0?-1:1};
-  b.bois=true;b.aRoule=true;return true},
+  const n=b.n,v=Math.hypot(b.vx,b.vz);
+  if(v<.55)return false;
+  const dx=b.vx/v,dz=b.vz/v,up=n[1]<0?-1:1;
+  const lat=up*(-dz*n[0]+dx*n[2]),avant=up*(dx*n[0]+dz*n[2]);
+  const a=Math.abs(lat),edge=Math.sign(lat);
+  if(a<.075)return false;
+  const th=Math.asin(Math.min(.996,a));
+  // La composante avant du point d'appui renforce le changement de cap.
+  const bite=Math.max(0,avant),lean=Math.min(1,a/.72);
+  const angle=Math.atan2(bite,a+.14)*.76;
+  const u=Math.min(v*.62,v*ROUL.garde*(.39+.72*lean)/(1+bite*.64));
+  if(u<.19)return false;
+  b.ro={psi:Math.atan2(dx,-dz)-edge*angle,u,th,edge,up,
+    frein:ROUL.frein*(1+bite*.73),a:0};
+  b.aRoule=true;return true},
 roulette(b,dt){
   const o=b.ro;b.t+=dt;
-  o.psi+=o.sg*ROUL.courbe*G*Math.cos(o.th)/Math.sin(o.th)/Math.max(.3,o.u)*dt;
-  o.u-=o.frein*dt;o.th-=(o.u>.55?.25/o.u:3.2)*dt;
+  const turn=ROUL.courbe*G*Math.cos(o.th)/Math.max(.35,Math.sin(o.th));
+  o.psi-=o.edge*Math.min(9,turn/Math.max(.45,o.u))*dt;
+  o.u=Math.max(0,o.u-o.frein*dt);
+  o.th=Math.max(0,o.th-dt*(.40+5*Math.max(0,1-o.u/.94)));
   const sx=Math.sin(o.psi),sz=-Math.cos(o.psi),rx=-sz,rz=sx,S=Math.sin(o.th),C=Math.cos(o.th);
-  b.x+=sx*o.u*dt;b.z+=sz*o.u*dt;b.y+=(BOARD.top+b.R*S+b.h/2*C-b.y)*(1-Math.exp(-120*dt));
-  // aligne l'axe, puis fait tourner le palet comme une roue
-  const t=[rx*o.sg*S*o.up,C*o.up,rz*o.sg*S*o.up],n=b.n;let cx=n[1]*t[2]-n[2]*t[1],cy=n[2]*t[0]-n[0]*t[2],cz=n[0]*t[1]-n[1]*t[0];
-  const cl=Math.hypot(cx,cy,cz),an=Math.atan2(cl,n[0]*t[0]+n[1]*t[1]+n[2]*t[2])*(1-Math.exp(-55*dt));
+  const ds=o.u*dt;
+  b.x+=sx*ds;b.z+=sz*ds;
+  // Basculement de la face vers le bois.
+  const t=[rx*o.edge*S*o.up,C*o.up,rz*o.edge*S*o.up],n=b.n;
+  const cx=n[1]*t[2]-n[2]*t[1],cy=n[2]*t[0]-n[0]*t[2],cz=n[0]*t[1]-n[1]*t[0];
+  const cl=Math.hypot(cx,cy,cz),an=Math.atan2(cl,dot(n,t))*(1-Math.exp(-90*dt));
   if(cl>1e-7){const k=Math.sin(an/2)/cl;b.q=mulq([cx*k,cy*k,cz*k,Math.cos(an/2)],b.q)}
-  b.n=axis(b.q);const w=-o.sg*o.up*o.u/b.R,h=w*dt/2;b.q=mulq([b.n[0]*Math.sin(h),b.n[1]*Math.sin(h),b.n[2]*Math.sin(h),Math.cos(h)],b.q);
+  b.n=axis(b.q);
+  b.y=BOARD.top+b.R*Math.hypot(b.n[0],b.n[2])+b.h/2*Math.abs(b.n[1]);
+  // Transporter la face avec son axe, sans rotation supplémentaire autour
+  // de la normale. En cas de choc, transmettre uniquement le basculement.
   const l=Math.hypot(...b.q);for(let i=0;i<4;i++)b.q[i]/=l;
-  b.vx=sx*o.u;b.vz=sz*o.u;b.vy=0;b.L=[0,1,2].map(i=>b.n[i]*w*b.Ia);b.c=1;
-  o.a+=o.u*dt;if(o.a>.03){o.a-=.03;this.on&&this.on('bois',.12+.12*o.u,b)}
-  const ex=rx*o.sg*b.R*C,ez=rz*o.sg*b.R*C; // point d'appui
-  if(o.u<.32||o.th<.18||(!this.inf&&(Math.abs(b.x+ex-BOARD.x)>BOARD.half||Math.abs(b.z+ez-BOARD.z)>BOARD.half)))b.ro=null},
+  const k=cl>1e-7?an*b.It/(cl*dt):0;
+  b.vx=sx*o.u;b.vz=sz*o.u;b.vy=0;b.L=[cx*k,cy*k,cz*k];b.c=1;
+  o.a+=ds;if(o.a>.03){o.a-=.03;this.on&&this.on('bois',.12+.12*o.u,b)}
+  const ex=rx*o.edge*b.R*C,ez=rz*o.edge*b.R*C;
+  if(o.u<.18||o.th<.07||(!this.inf&&(Math.abs(b.x+ex-BOARD.x)>BOARD.half||Math.abs(b.z+ez-BOARD.z)>BOARD.half)))b.ro=null},
 /* Choc entre deux palets. La forme est exacte : un cylindre dont l'arête est arrondie sur 0,8 mm, comme le palet dessiné.
    Le contact se règle en vitesse (choc, puis glissement), jamais par un ressort : un choc ne peut pas créer d'énergie. */
 pair(a,b,dt){
@@ -396,12 +408,15 @@ busy(){return this.b.some(b=>!b.sleep)}
 /* nose : avant du palet relevé (degrés) ; roll : penché sur le côté ; spin : tours par seconde ; wob : godille 0..1 */
 function launch(b,p,v,loft,side,{nose=10,roll=0,spin=4.5,wob=0,ph=0}={}){const D=Math.PI/180,c=Math.cos(loft*D)*v;
   b.x=p[0];b.y=p[1];b.z=p[2];b.vx=Math.sin(side)*c;b.vz=-Math.cos(side)*c;b.vy=Math.sin(loft*D)*v;
-  const a=nose*D/2,r=-roll*D/2;b.q=mulq([Math.sin(a),0,0,Math.cos(a)],[0,0,Math.sin(r),Math.cos(r)]);const n=b.n=axis(b.q),S=(roll>0?-1:1)*(spin+Math.max(0,Math.abs(roll)-8)*.42)*2*Math.PI;
+  const a=nose*D/2,r=-roll*D/2;b.q=mulq([Math.sin(a),0,0,Math.cos(a)],[0,0,Math.sin(r),Math.cos(r)]);
+  const onEdge=Math.abs(roll)>=8;
+  if(onEdge)b.q=mulq([0,-Math.sin(side/2),0,Math.cos(side/2)],b.q);
+  const n=b.n=axis(b.q),S=onEdge?0:(roll>0?-1:1)*spin*2*Math.PI;
   // moment cinétique : rotation propre + petite composante de travers = godille
   let ux=n[1],uy=-n[0],l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;const wx=uy*0-n[2]*0,W=wob*S*b.It*1.1;
   const e1=[ux,uy,0],e2=[n[1]*0-n[2]*uy,n[2]*ux-n[0]*0,n[0]*uy-n[1]*ux],C=Math.cos(ph)*W,Q=Math.sin(ph)*W;
   b.L=[0,1,2].map(i=>n[i]*S*b.Ia+e1[i]*C+e2[i]*Q);
-  b.sleep=false;b.still=0;b.t=0;b.sol=false;b.bois=false;b.roule=Math.abs(roll)>=10;b.roll=roll;b.nose=nose;b.ro=null}
+  b.sleep=false;b.still=0;b.t=0;b.sol=false;b.bois=false;b.roule=onEdge;b.roll=roll;b.nose=nose;b.ro=null}
 const HAND=[.03,1.12,-.35];
 function trial(kind,v,loft,o){const w=new World();w.inf=true;const b=body(kind,0);w.b=[b];launch(b,HAND,v,loft,0,o);while(!b.sleep)w.step(1/60);return b}
 /* vitesse qui arrête le palet à la distance z, pour cet angle */
@@ -759,7 +774,7 @@ function bilan(){if(!P||!P.st||!mode)return;const[a,b]=P.st,n=names(),L=[['Meill
 function start(m,arg){mode=m;over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=m=='coupe'?TOURS[tour=arg||0]:{nom:'Maël',lvl:S.lvl};const nuit=S.soir||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
   if(m=='coupe'){clearB();phase='count';hud();panel(opp.t,TOURS.map((t,i)=>(i<tour?'Gagné contre ':i==tour?'Maintenant : ':'Ensuite : ')+t.nom).join('. ')+`. Partie en ${cible_()} points.`,'Jouer',()=>{paused=false;show('sheet',0);round()});return}
   tr?train():m=='defi'?defi(arg):round();
-  if(!S.vu&&m!='ligne'&&!window.__stop){S.vu=1;save();panel('Comment lancer','Pose le doigt en bas de l\'écran et glisse vers le haut d\'un seul geste vif. Plus le geste est long, plus le palet va loin. Le rond en bas à gauche incline le palet : vers le haut il se plante, sur le côté il part en roulette.','Compris',()=>{paused=false;show('sheet',0)})}}
+  if(!S.vu&&m!='ligne'&&!window.__stop){S.vu=1;save();panel('Comment lancer','Pose le doigt en bas de l\'écran et glisse vers le haut d\'un seul geste vif. Plus le geste est long, plus le palet va loin. Le rond en bas à gauche incline le palet : vers le haut il se plante, à gauche il dévie à droite et inversement.','Compris',()=>{paused=false;show('sheet',0)})}}
 function round(){aff=null;clearB();P.n=[NB,NB];P.N=[NB,NB];turn=starter;tries=3;ready('m')}
 function train(){clearB();P.n=[6,0];P.N=[6,0];P.s[0]=0;turn=0;
   if(new URLSearchParams(location.search).get('jeu')==='contacts'){
@@ -769,7 +784,7 @@ function train(){clearB();P.n=[6,0];P.N=[6,0];P.s[0]=0;turn=0;
     const base=drop('p',8,.157,BZ+.005),top=drop('p',9,.166,BZ+.005);
     top.y=base.y+(base.h+top.h)/2;top.bases=new Set([base]);
     ready('p');say('Teste les chocs','Vise le centre ou la pile à droite',1)
-  }else{master=drop('m',12,rand(.15),BZ+rand(.15));ready('p')}
+  }else if(testRoulette){master=drop('m',12,0,BZ-.29);ready('p');say('Roulette','Bord gauche baissé → courbe à droite',1)}else{master=drop('m',12,rand(.15),BZ+rand(.15));ready('p')}
 }
 /* ---------- Défis ---------- */
 const noir=()=>W.b.find(b=>b.owner==1&&b.kind=='p'),chasse=(d=.15)=>{const q=noir();return!onBoard(q)||dm(q)>d},pres=(b,d)=>onBoard(b)&&dm(b)<d;
@@ -777,7 +792,7 @@ const DEFIS=[
 {t:'Premier posé',d:'Pose un palet sur la planche.',ok:b=>onBoard(b)},
 {t:'Au plus près',d:'Finis à moins de 12 cm du maître.',ok:b=>pres(b,.12)},
 {t:'Planté',d:'Baisse l\'avant avec le rond et plante le palet à moins de 15 cm du maître.',ok:b=>b.coup=='Planté'&&pres(b,.15)},
-{t:'Première roulette',d:'Penche le palet sur le côté : il doit rouler et rester sur la planche.',ok:b=>b.aRoule&&onBoard(b)},
+{t:'Première roulette',d:'Baisse le bord gauche pour dévier à droite, ou inversement. Reste sur la planche.',ok:b=>b.aRoule&&onBoard(b)},
 {t:'Contourner',d:'Le maître est gardé. Passe autour en roulette et finis à moins de 15 cm.',m:[.10,-.16],q:[[.10,-.075],[.035,-.055],[.165,-.055]],ok:b=>b.aRoule&&pres(b,.15)},
 {t:'Reprendre le point',d:'Finis plus près du maître que le palet noir.',m:[-.05,-.06],q:[[.045,-.07]],ok:b=>onBoard(b)&&dm(b)<best(1)},
 {t:'Tirer',d:'Lance tendu et un peu long : chasse le palet noir à plus de 10 cm du maître.',m:[.07,-.03],q:[[0,.0]],n:5,l:29,ok:()=>chasse(.10)},
@@ -809,7 +824,7 @@ function lead(){if(mode=='train'||!master)return inc.n||inc.r?nomCoup(tilt()):'R
 const paire=()=>P.n[turn]%2?'2e palet':'1er palet'; // on joue deux par deux
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
 const OP=[-.3,P_.HAND[1],P_.HAND[2]]; // d'où lance l'adversaire
-const tirer=(k,c,nz,nx)=>fire(k,OP,vJuste(c.l)+(BZ-c.z-nz)*.77,c.l,Math.atan2(c.x+nx-OP[0],-(c.z+nz-OP[2])),{nose:c.n,roll:c.r,spin:4.5,wob:Math.abs(gauss())*[.09,.05,.02][opp.lvl],ph:rand(3)});
+const tirer=(k,c,nz,nx)=>fire(k,OP,vJuste(c.l)+(BZ-c.z-nz)*.77,c.l,Math.atan2(c.x+nx-OP[0],-(c.z+nz-OP[2])),{nose:c.n,roll:c.r,spin:c.r?0:4.5,wob:Math.abs(gauss())*[.09,.05,.02][opp.lvl],ph:rand(3)});
 function aiThrow(){const[nl,ns]=NOISE[opp.lvl];tirer('m',{l:47+rand(4),n:-14,r:0,x:rand(.12),z:BZ+rand(.12)},gauss()*nl*.7,gauss()*ns*.7)}
 /* L'adversaire essaie ses coups dans sa tête (avec la vraie physique) et garde le meilleur */
 let idee=null;
@@ -817,10 +832,10 @@ function penser(){const M=master,d=.056,c=[],pl=(x,z)=>c.push({k:'place',l:50,n:
   pl(0,d+.01);
   const q=palets(0).filter(onBoard).sort((a,b)=>dm(a)-dm(b))[0];
   if(opp.lvl>0){if(q&&dm(q)<.16){c.push({k:'tire',l:29,n:2,r:0,x:q.x,z:q.z-.16},{k:'tire',l:34,n:2,r:0,x:q.x,z:q.z-.13})}pl(d*.85,d*.6);pl(-d*.85,d*.6)}
-  if(opp.lvl>1){for(const g of[1,-1])c.push({k:'roulette',l:48,n:0,r:50*g,x:M.x-.19*g,z:M.z+.19});pl(d,0);pl(-d,0);if(q&&dm(q)<.16)c.push({k:'tire',l:29,n:2,r:0,x:q.x+.008,z:q.z-.22})}
+  if(opp.lvl>1){for(const g of[1,-1])c.push({k:'roulette',l:48,n:0,r:50*g,x:M.x+.24*g,z:M.z+.16});pl(d,0);pl(-d,0);if(q&&dm(q)<.16)c.push({k:'tire',l:29,n:2,r:0,x:q.x+.008,z:q.z-.22})}
   idee={c,i:0,best:null,t:0}}
 function essai(c){const w=new P_.World(),cp_=o=>{const b=P_.body(o.kind,o.owner);b.x=o.x;b.y=o.y;b.z=o.z;b.q=[...o.q];b.n=P_.axis(b.q);b.bois=true;b.nul=o.nul;return b};w.b=W.b.map(cp_);const m=w.b.find(b=>b.kind=='m'),b=P_.body('p',1);w.b.push(b);
-  P_.launch(b,OP,vJuste(c.l)+(BZ-c.z)*.77,c.l,Math.atan2(c.x-OP[0],-(c.z-OP[2])),{nose:c.n,roll:c.r,spin:4.5});let t=0;while(w.busy()&&t<3.5){w.step(1/40);t+=1/40}
+  P_.launch(b,OP,vJuste(c.l)+(BZ-c.z)*.77,c.l,Math.atan2(c.x-OP[0],-(c.z-OP[2])),{nose:c.n,roll:c.r,spin:c.r?0:4.5});let t=0;while(w.busy()&&t<3.5){w.step(1/40);t+=1/40}
   if(!onBoard(m))return-.12;const D_=o=>w.b.filter(b=>b.kind=='p'&&b.owner==o&&onBoard(b)).map(b=>Math.max(0,Math.hypot(b.x-m.x,b.z-m.z)-b.R-m.R)).sort((a,b)=>a-b),A=D_(0),C=D_(1),a=A[0]??.5,k=C[0]??.5;
   return Math.min(.5,a)-Math.min(.5,k)+.07*(k<a?C.filter(v=>v<a).length:-A.filter(v=>v<k).length)}
 function reflechir(dt){const I=idee;I.t+=dt;if(I.i<I.c.length){const c=I.c[I.i++],v=I.c.length>1?essai(c)-(c.k=='place'?0:.03):0;if(!I.best||v>I.v){I.v=v;I.best=c}return}
@@ -965,9 +980,10 @@ let drag=null,rise=0;const st=$('stage');
 const gyro={on:false,b:null,g:0,b0:0,g0:0};
 const loft=()=>S.loft;
 /* Inclinaison du palet dans la main. n < 0 : avant baissé (planté) ; r > 0 : penché à droite (roulette) */
-const inc={n:0,r:0},vue_={n:0,r:0};
+const testRoulette=new URLSearchParams(location.search).get('jeu')==='roulette';
+const inc=testRoulette?{n:-14,r:-35}:{n:0,r:0},vue_={n:0,r:0};
 const tilt=()=>{let n=inc.n,r=inc.r;if(gyro.on&&gyro.b!=null){n+=(gyro.b-gyro.b0)*1.3;r+=(gyro.g-gyro.g0)*1.5}n=clamp(n,-45,30);r=clamp(r,-70,70);return{n:Math.abs(n)<5?0:n,r:Math.abs(r)<8?0:r}};
-const nomCoup=({n,r})=>Math.abs(r)>=10?'Roulette '+(r>0?'à droite':'à gauche'):n<-12?'Planté':n>12?'Avant relevé':'À plat';
+const nomCoup=({n,r})=>Math.abs(r)>=8?'Roulette '+(r>0?'à gauche':'à droite'):n<-12?'Planté':n>12?'Avant relevé':'À plat';
 const recentre=()=>{gyro.b0=gyro.b;gyro.g0=gyro.g};
 {const pad=$('pad'),ro=$('rond');let id=null,last=0;const mv=e=>{const q=ro.getBoundingClientRect(),R=q.width/2-14;let x=(e.clientX-q.left-q.width/2)/R,y=(e.clientY-q.top-q.height/2)/R;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}if(Math.abs(x)<.13)x=0;if(Math.abs(y)<.13)y=0;inc.r=x*70;inc.n=y<0?y*45:y*30};
 pad.addEventListener('pointerdown',e=>{if(id!=null)return;audio();id=e.pointerId;pad.setPointerCapture(id);if(e.timeStamp-last<320){inc.n=inc.r=0;recentre();last=0;return}last=e.timeStamp;mv(e)});
@@ -1000,7 +1016,7 @@ st.addEventListener('pointerup',e=>{if(!drag||e.pointerId!=drag.id)return;drag.p
   if(g?o.L<45||o.v<260:vy<220){drag=null;say(g?'Garde l\'élan':'Glisse vers le haut et lâche en mouvement',g?'Lance d\'un seul geste, sans t\'arrêter avant de lâcher':'Le palet part quand tu lèves le doigt',1);return}
   const f=clamp(sp*S.sens/REF,.25,2.3),z=clamp(g?arrivee(o):parVitesse(f),-7.4,-2.6),ang=g?Math.atan2(o.dx,o.L):Math.atan2(vx,vy),side=S.dos==2?clamp(ang*.3,-.35,.35):cote(ang),wob=.02+clamp((tw-(S.dos==2?.035:.09))*(S.dos==2?3.2:2),0,.6);
   cam.updateMatrixWorld();const p=held.getWorldPosition(new T.Vector3());drag=null;
-  fire(kindNow,[p.x,P_.HAND[1],P_.HAND[2]],vJuste(L)+(BZ-z)*pas(L),L,side,{nose:2+I.n,roll:I.r,spin:g?4.5:3.2+1.6*Math.min(1.6,f),wob:I.r?Math.min(wob,.1):wob,ph:rand(3)});
+  fire(kindNow,[p.x,P_.HAND[1],P_.HAND[2]],vJuste(L)+(BZ-z)*pas(L),L,side,{nose:2+I.n,roll:I.r,spin:I.r?0:g?4.5:3.2+1.6*Math.min(1.6,f),wob:I.r?0:wob,ph:rand(3)});
   shot.coup=nomCoup(I);shot.info=wob>.16&&!I.r?'Geste tordu : le palet a godillé':g?`${nomCoup(I)} · ${o.v<700?'geste mou':o.v>2000?'geste brusque':'bon geste'}`:`${nomCoup(I)} · force ${Math.round(f*100)} % · ${Math.round(L)}°`});
 /* angle : curseur ou inclinaison du téléphone */
 const lo=$('loft');const setL=v=>{S.loft=clamp(Math.round(v),25,65);save()};
@@ -1015,7 +1031,7 @@ $('bgyro').onclick=async()=>{if(gyro.on){gyro.on=false;removeEventListener('devi
   if(pst=='unavailable')return no();
   try{if(perms&&pst!='granted'){await perms.request(['motion']);pst=await perms.state('motion')}
     const E=window.DeviceOrientationEvent;if(!E)return no();if(E.requestPermission&&await E.requestPermission()!='granted')return no()}catch(e){return no()}
-  gyro.b=null;addEventListener('deviceorientation',onOri);setTimeout(()=>{if(gyro.b==null)return no();gyro.on=true;recentre();gyroUI();gn("Tiens le téléphone comme pour jouer, puis touche deux fois le rond pour régler le zéro. Vers l'avant : le palet se plante. Sur le côté : il part en roulette.")},1200)};
+  gyro.b=null;addEventListener('deviceorientation',onOri);setTimeout(()=>{if(gyro.b==null)return no();gyro.on=true;recentre();gyroUI();gn("Tiens le téléphone comme pour jouer, puis touche deux fois le rond pour régler le zéro. Vers l'avant : le palet se plante. Bord gauche baissé, il dévie à droite et inversement.")},1200)};
 const gyroUI=()=>{$('bgyro').textContent=gyro.on?"Ne plus incliner avec le téléphone":"Incliner le palet avec le téléphone";gn('')};
 
 /* ---------- Boutons ---------- */
