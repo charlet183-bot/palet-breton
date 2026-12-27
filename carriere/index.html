@@ -1,17 +1,10 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e35"><title>La route des palets</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050911"><title>La route des palets</title>
 <style>
 @font-face{font-family:B;src:url(../lib/barlow-800.woff2);font-weight:800;font-display:swap}
 @font-face{font-family:B;src:url(../lib/barlow-600.woff2);font-weight:600;font-display:swap}
 *{box-sizing:border-box}body{margin:0;background:#e5e9e3;color:#12333a;font:16px/1.4 system-ui,sans-serif}
 body,button,input,select{touch-action:manipulation}button,a,input,select{font:600 19px B,sans-serif;border:0;border-radius:12px;padding:12px 15px;background:#dce7e3;color:#10333b;cursor:pointer;text-decoration:none}
 button:active,a:active{transform:translateY(1px)}button:focus-visible,a:focus-visible{outline:3px solid #ca5100}
-header,nav{background:#102e35;color:white}header>div,nav>div,main{max-width:680px;margin:auto}
-header>div,.row,nav>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header>div{padding:14px 18px;font:800 21px B,sans-serif;letter-spacing:.03em}header span{color:#ffd05c;font:600 17px B}
-main{padding:16px 15px calc(110px + env(safe-area-inset-bottom))}
-nav{position:fixed;bottom:0;left:0;right:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:3}
-nav button{background:none;color:#dae6df;font-size:17px;padding:7px 2px;flex:1}
-nav button.on{background:#ffcf61;color:#102e35}nav svg{display:block;margin:auto auto 3px}
 section,details{background:#fffef8;padding:16px;border-radius:18px;margin:0 0 14px;box-shadow:0 2px 3px #102e3510}
 h1,h2,h3,b,strong{font-family:B,sans-serif;font-weight:800;line-height:1.04;margin:0}h1{font-size:clamp(34px,10vw,50px)}h2{font-size:29px;margin:8px 0 12px}h3,b{font-size:22px}p{font-size:15px;margin:10px 0}
 small{font-size:13px;display:block;color:#465e64}em{font:600 15px B,sans-serif;letter-spacing:.085em;text-transform:uppercase;font-style:normal;color:#236261}
@@ -21,12 +14,11 @@ small{font-size:13px;display:block;color:#465e64}em{font:600 15px B,sans-serif;l
 .item span{flex:1;min-width:0}.item button{flex-shrink:0}label{display:block;margin:10px 0}input,select{width:100%;background:#eef1ed;margin:4px 0}
 .route{display:flex;gap:4px;margin:12px 0}.route i{flex:1;background:#dfe6de;border-radius:6px;padding:6px 0;font:600 17px B;text-align:center;font-style:normal}.route .done{background:#17484a;color:#fff}.route .now{background:#ffca53}
 summary{cursor:pointer;font:600 21px B}details p{font-size:14px}
-.map{position:relative;background:#bcdcd7;border-radius:16px;overflow:hidden}.map svg{width:100%;display:block}.map button{position:absolute;transform:translate(-50%,-50%);padding:4px 6px;font-size:15px;background:#143f45;color:white;border:1px solid white}.map .sel{background:#ffc752;color:#152e34}.map .lock{background:#eef0e6;color:#677475}
 table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}td{padding:9px 3px;border-top:1px solid #dfe6de}td:last-child{text-align:right}tr.me{background:#ffedb7;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.stats div{padding:10px 4px;background:#eef2e9;border-radius:12px;text-align:center}.stats b{font-size:27px}
 #offline{font-size:12px;text-align:center;margin:15px auto;color:#52666b}
 [hidden]{display:none!important}
 body.lobby{background:#03070c;overflow:hidden}
-.lobby header,.lobby nav,.lobby main{display:none}
+.lobby header,.lobby main{display:none}
 #arena{height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(ellipse,#172640,#030509 75%)}
 #arena svg{height:100%;width:100%;min-height:0;display:block;position:absolute;inset:0;touch-action:manipulation;user-select:none}
 #arena{position:relative;margin:0 auto;width:100%;max-width:calc(100dvh * .68)}
@@ -35,6 +27,20 @@ body.lobby{background:#03070c;overflow:hidden}
 #keys path:active{fill-opacity:.19}#keys path:focus-visible{stroke:#efff00;stroke-width:4}
 #backLobby{padding:7px 12px;background:#efff00;color:#111;font-size:17px}
 @media(prefers-reduced-motion:no-preference){#arena:not([hidden]) svg{animation:reel .24s ease-out}@keyframes reel{from{opacity:.5;transform:scale(1.015)}}}
+body:not(.lobby){background:#060a12;color:#fff;min-height:100dvh}
+body:not(.lobby)::before{content:"";position:fixed;inset:0;background:linear-gradient(#0508189c,#050812ed),url(stade.webp) center/cover;z-index:-1;filter:blur(5px)}
+header{position:sticky;top:0;z-index:5;background:#04070ef5;border-bottom:2px solid #efff00;padding-top:env(safe-area-inset-top)}
+header>div,main{max-width:580px;margin:auto;padding:14px}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header strong,h1,h2,.go{font-style:italic;text-transform:uppercase}header span{font:600 16px B;color:#efff00}
+main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294bf5,#0a1427f5);border:1px solid #415372;border-left:3px solid #ddea00;padding:16px}
+.hero>div{padding:0}button,a,input,select,#backLobby{border-radius:4px}button,.go{background:#efff00;color:#060918;font-weight:800}
+.alt,input,select,.stats div{color:white;background:#24395b;border:1px solid #52678b}small,#offline,.hero small{color:#c5d3eb}em,.hero em,.hero strong,.stats b{color:#efff00}
+.item,td{border-color:#415372}tr.me{background:#efff00;color:#060918}.item span,td{overflow-wrap:anywhere}
+#locker .item{padding:18px 0}#locker .item span{padding-left:54px;position:relative}
+#locker .item span:before{content:"";position:absolute;left:1px;top:5px;width:40px;height:29px;border-radius:50%;border:1px solid #ccd1d9;box-shadow:0 5px #24252b,0 8px 6px #000b;background:radial-gradient(ellipse,#61626b 55%,#a7aaba 60%,#333746 64%,#8a8c97)}
+#locker .item:nth-of-type(2) span:before{filter:sepia(1) hue-rotate(170deg) saturate(3)}#locker .item:nth-of-type(3) span:before{filter:sepia(1) saturate(2)}
+@media(max-width:365px){header strong{font-size:18px}header>div{padding:10px 7px}#locker .item span{padding:0}#locker .item span:before{display:none}}
 </style></head>
 <body class="lobby"><div id="arena" hidden>
 <svg viewBox="0 0 864 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Menu de carrière">
@@ -65,8 +71,8 @@ body.lobby{background:#03070c;overflow:hidden}
 <g id="statusStrip"><path d="M129 1113H750L732 1151H111Z" fill="#080c12" opacity=".91"/><text id="info" x="431" y="1141" font-size="27"></text></g>
 </g>
 <g id="keys" fill="#fff" fill-opacity="0" pointer-events="all"></g>
-</svg></div><header><div><button id="backLobby">‹ Menu</button> CARRIÈRE <span id="cash"></span></div></header>
-<main id="root"></main><nav><div id="nav"></div></nav>
+</svg></div><header><div><button id="backLobby">‹ Stade</button> <strong id="screen"></strong> <span id="cash"></span></div></header>
+<main id="root"></main>
 <script src="circuit.js"></script><script>
 const {c,regions,towns,venues,styles,rival,name,unlocked,event:meet,available,enter,current,save,season}=Circuit;
 const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -76,27 +82,14 @@ const stat=(...pairs)=>'<div class="stats">'+pairs.map(([v,k])=>'<div><b>'+v+'</
 const item=(title,desc,action='')=>'<div class="row item"><span><b>'+title+'</b><small>'+desc+'</small></span>'+action+'</div>';
 const nm=i=>esc(name(i)),team=(a,i)=>nm(i)+(a.e.team?' &amp; '+nm(a.mates[i]):'');
 const stage=g=>g===4?'Tableau principal':'Tableau · '+g+' victoire'+(g>1?'s':'');
-const icon=['M3 11L12 3L21 11V21H14V14H10V21H3Z','M2 5L8 3L16 6L22 4V19L16 21L8 18L2 20ZM8 3V18M16 6V21','M6 3H18V9Q18 15 12 16Q6 15 6 9ZM6 6H2Q2 12 6 12M18 6H22Q22 12 18 12M12 16V21M7 21H17','M12 3A4 4 0 1 1 11.99 3M4 21Q4 14 12 14T20 21'];
-function vista(e){
- const night=e.night,sea=e.place===1||e.r===1,sky=night?'#354866':'#92d3d4',sun=night?'#fff5cf':'#ffce68';
- return `<svg viewBox="0 0 540 164" aria-hidden="true"><rect width="540" height="164" fill="${sky}"/><circle cx="392" cy="68" r="44" fill="${sun}"/>
- <path fill="#fff5da" d="M37 42q15-18 29-8q18-35 47-4q20-9 30 12Z M217 64q10-16 21-9q15-21 34 1q14-5 24 8Z"/>
- <path fill="#56958c" d="M0 75 Q80 58 208 104T540 68V164H0Z"/><path fill="${sea?'#328b92':'#86ab67'}" d="M0 97Q200 105 540 88V164H0Z"/>
- ${sea?'<path fill="#fffae7" d="M429 105L439 34H454L464 105Z M433 29H459V35H433Z"/><path fill="#bb5035" d="M429 26L446 13L463 26Z M434 64H458L460 79H432Z"/><path stroke="#f9edc9" stroke-width="3" d="M260 118h79m-124 13h63m85-29h44"/>':'<g fill="#f3deb1"><path d="M321 76h95v39h-95zM430 62h49v50h-49Z"/><path fill="#a24b39" d="M310 80l32-32h65l18 32ZM420 66l34-31 34 31Z"/><path fill="#244950" d="M373 93h18v22h-18ZM445 79h18v33h-18Z"/></g>'}
- <path d="M0 81Q144 94 288 145Q444 99 540 94V164H0Z" fill="#204e49"/>
- <path d="M0 4 Q131 82 293 0" fill="none" stroke="#1b4141" stroke-width="2"/>
- ${[20,55,90,125,160,195,230,265].map((x,i)=>'<path fill="'+['#d95337','#ffcd57','#fff8dc'][i%3]+'" d="M'+x+' '+(4+.52*x*(1-x/293))+'l24 '+(11-x*.09)+'-12 21Z"/>').join('')}
- <path fill="#cd9057" d="M50 128L147 94 275 120V129L166 159 50 137Z"/><path fill="#f1ca8c" d="M50 128L147 94 275 120 166 151Z"/>
- ${[[135,119,15],[176,132,15],[189,113,10]].map(([x,y,r])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="7" fill="#192d31"/><ellipse cx="'+x+'" cy="'+(y-4)+'" rx="'+r+'" ry="6" fill="#637573"/>').join('')}</svg>`
-}
 function recap(a){
  return '<section><em>'+a.e.city+' · Palmarès</em><h2>'+(a.summary.champ?'Coupe remportée !':'Concours terminé')+'</h2>'+stage(a.summary.g)+'<p>'+a.mine.filter(p=>p.s[0]>p.s[1]).length+' parties gagnées sur '+a.mine.length+'</p>'+btn('tab2','Voir les résultats','alt')+'</section>'
 }
-function home(){
+function contest(){
  const a=c.active,p=current(),e=a?.e||meet(selected<0?0:selected),cp=a?.check;
- let h='<section><div class="row"><em>Saison '+c.season+' · '+c.done.length+' / 8 concours</em><b>'+c.pts+' pts</b></div><div class="route">'+Array.from({length:8},(_,i)=>'<i class="'+(i<c.done.length?'done':i===c.done.length?'now':'')+'">'+(i<c.done.length?'✓':i+1)+'</i>').join('')+'</div><small>6 concours au choix · 1 coupe régionale · 1 finale nationale</small></section>';
- if(c.done.length===8)return h+'<section class="hero">'+vista(meet(c.done[7].id,7))+'<div><em>Saison terminée</em><h1>'+c.pts+' points</h1><p>'+c.done.filter(x=>x.champ).length+' trophées. Tu conserves tes titres et tes pièces pour la suite.</p>'+btn('next','Passer à la saison '+(c.season+1),'go')+'</div></section>'+recap(c.last);
- const intro='<section class="hero">'+vista(e)+'<div><em>'+regions[e.r][0]+' &nbsp; / &nbsp; '+(e.night?'Nocturne':'Après-midi')+'</em><h1>'+e.city+'</h1><p>'+e.title+' · '+venues[e.place]+'<br>64 '+(e.team?'doublettes':'joueurs')+' · '+['Local','Confirmé','Élite'][e.level]+'</p>';
+ let h='<section><em>Étape '+Math.min(c.done.length+1,8)+' / 8 · '+c.pts+' pts</em></section>';
+ if(c.done.length===8)return h+'<section class="hero">'+'<div><em>Saison terminée</em><h1>'+c.pts+' points</h1><p>'+c.done.filter(x=>x.champ).length+' trophées. Tu conserves tes titres et tes pièces pour la suite.</p>'+btn('next','Passer à la saison '+(c.season+1),'go')+'</div></section>'+recap(c.last);
+ const intro='<section class="hero">'+'<div><em>'+regions[e.r][0]+' &nbsp; / &nbsp; '+(e.night?'Nocturne':'Après-midi')+'</em><h1>'+e.city+'</h1><p>'+e.title+' · '+venues[e.place]+'<br>64 '+(e.team?'doublettes':'joueurs')+' · '+['Local','Confirmé','Élite'][e.level]+'</p>';
  if(!a)return h+intro+btn('enter','S’inscrire au concours','go')+btn('tab1','Choisir une autre ville','alt')+'</div></section>'+(c.last?recap(c.last):'')+rules();
  const v=rival(p.r),prev=a.mine.at(-1),pairs=c.history.filter(x=>x.id===p.r);
  return h+intro+'<strong>'+p.label+' · '+p.goal+' points</strong><p>'+(a.groups?stage(p.g):a.wins[0]+' victoire(s) en qualifications')+'</p></div></section>'+
@@ -108,9 +101,8 @@ function home(){
 }
 function rules(){return '<details><summary>Comment se déroule le concours ?</summary><p>Tu joues quatre parties en 12 points. Après le premier tirage, les adversaires ont autant de victoires que toi. Les autres résultats sont simulés.</p><p>Puis chaque catégorie joue son propre tableau à élimination directe. Les parties se jouent en 6 points pour 0 à 2 victoires, 8 pour 3 et 12 pour 4. Toutes les finales sont en 15 points.</p><p>Une victoire rapporte 8 points en qualification, 12 en élimination directe et 35 en finale. Les concours et les joueurs sont fictifs.</p></details>'}
 
-function map(){
- return '<section><em>13 régions · 100 étapes</em><h2>Choisis ta destination</h2><div class="map"><svg viewBox="0 0 100 100"><path fill="#f3eed5" d="M5 31L14 28 24 31 23 19 29 20 31 23 41 20 47 7 55 5 61 14 69 14 73 19 88 22 84 34 79 38 81 45 74 52 79 56 77 63 84 71 87 76 77 83 63 79 56 85 55 91 45 91 39 88 31 86 23 81 29 69 30 55 23 47 22 40 6 36Z M93 84L97 81 96 96 92 94Z"/></svg>'+
- regions.map((r,i)=>'<button aria-label="'+r[0]+'" data-a="r'+i+'" class="'+(region===i?'sel':!unlocked(i)?'lock':'')+'" style="left:'+r[1]+'%;top:'+r[2]+'%">'+['NOR','BRE','PDL','CVL','HDF','IDF','GES','BFC','NAQ','ARA','OCC','PAC','COR'][i]+'</button>').join('')+'</div><select aria-label="Région" id="region">'+regions.map((r,i)=>'<option value="'+i+'" '+(region===i?'selected':'')+'>'+r[0]+(unlocked(i)?'':' · verrouillée')+'</option>').join('')+'</select><small>Deux régions supplémentaires après chaque concours, jusqu’à ouvrir toute la carte.</small></section><section><h2>'+regions[region][0]+'</h2>'+
+function calendar(){
+ return '<section><em>13 régions · 100 étapes</em><h2>Choisis ta destination</h2><select aria-label="Région" id="region">'+regions.map((r,i)=>'<option value="'+i+'" '+(region===i?'selected':'')+'>'+r[0]+(unlocked(i)?'':' · verrouillée')+'</option>').join('')+'</select><small>Deux régions supplémentaires après chaque concours, jusqu’à ouvrir toute la carte.</small></section><section><h2>'+regions[region][0]+'</h2>'+
  (c.active?'<p>Termine le concours en cours pour repartir.</p>':'')+towns.map((t,i)=>{if(t.r!==region)return '';const e=meet(i);return item(t.city,venues[e.place]+' · '+(e.team?'Doublette':'Solo'),available(i)?btn('pick'+i,'Choisir'):c.done.some(x=>x.id===i)?'✓ Joué':c.active?.e.id===i?btn('tab0','En cours'):'—')}).join('')+'</section>'
 }
 function results(){
@@ -126,12 +118,12 @@ function results(){
  a.rounds.map((list,i)=>'<details><summary>'+(i<4?'Qualification '+(i+1):'Élimination · tour '+(i-3))+'</summary>'+rows(list)+'</details>').reverse().join(''):'')+
  '<section><em>Classement national · saison '+c.season+'</em><h2>'+(c.pts?'Rang '+rank+' sur 501':'Début de saison')+'</h2>'+(c.pts?stat([zone('dept'),'Dép. '+towns[c.base].dept],[zone('r'),'Région'],[rank,'France']):'')+'<small>Les points sont ceux du circuit fictif. Les ex æquo occupent le même rang.</small><table>'+all.filter((i,k)=>k<10||!i).map(i=>'<tr class="'+(i?'':'me')+'"><td>'+(1+all.filter(v=>pts(v)>pts(i)).length)+'</td><td>'+nm(i)+'</td><td>'+pts(i)+' pts</td></tr>').join('')+'</table></section>'
 }
+function equipment(){return '<section id="locker"><em>Vestiaire</em><h2>Finition des palets</h2>'+['Fonte brute','Acier bleuté','Bronze patiné'].map((k,i)=>item(k,'Effet visuel uniquement',i===c.skin?'✓ Équipé':btn('skin'+i,c.badges.includes(i)?'Équiper':40*i+' pièces'))).join('')+'</section>'}
 function profile(){
  const t=c.totals,w=c.history.filter(x=>x.s[0]>x.s[1]).length;
  return '<section><em>'+esc(c.club)+' · '+towns[c.base].city+'</em><h1>'+esc(c.name)+'</h1><p>'+['Amateur du dimanche','Joueur local','Joueur de club','Champion communal','Espoir départemental','Champion départemental','Joueur régional','Champion régional','Joueur national','Élite nationale','Légende du palet'][Math.min(10,Math.floor(Math.sqrt(c.xp/14)))]+' · '+c.xp+' XP</p>'+stat([c.history.length,'Parties'],[w,'Victoires'],[c.archive.filter(e=>e.champ).length,'Coupes'])+stat([t.lance?Math.round(t.pose/t.lance*100)+' %':'—','Posés'],[t.chasse,'Chassés'],[t.pose?Math.round(t.dist/t.pose*100)+' cm':'—','Écart moyen'])+'<small>En doublette, les statistiques sont celles de ton équipe.</small></section>'+
  '<details id="identity"><summary>Mon identité</summary><label>Blason<select id="emblem">'+['Hermines','Montagne','Éclair','Voilier','Étoile','Hermine','Aigle'].map((l,i)=>'<option value="'+[0,4,8,9,13,17,18][i]+'" '+((c.emblem||0)===[0,4,8,9,13,17,18][i]?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label>Pseudo<input maxlength="14" id="pseudo" value="'+esc(c.name)+'"></label><label>Club<input maxlength="32" id="club" value="'+esc(c.club)+'"></label><label>Ville d’origine<select id="home">'+towns.map((r,i)=>'<option value="'+i+'" '+(c.base===i?'selected':'')+'>'+r.city+' ('+r.dept+')'+'</option>').join('')+'</select></label>'+btn('save','Enregistrer','go')+'</details>'+
  '<details><summary>Parties libres</summary><a class="alt" href="../index.html?mode=match">Duel contre Maël</a><a class="alt" href="../index.html?mode=duo">À deux sur ce téléphone</a><a class="alt" href="../index.html?mode=defi">Défis</a><a class="alt" href="../index.html?mode=coupe">Coupe</a></details><details><summary>Options de jeu</summary><a class="alt" href="../index.html?mode=reglages">Réglages</a><a class="alt" href="../index.html?mode=regles">Règles</a></details>'+
- '<section id="locker"><em>Vestiaire</em><h2>Finition des palets</h2>'+['Fonte brute','Acier bleuté','Bronze patiné'].map((k,i)=>item(k,'Effet visuel uniquement',i===c.skin?'✓ Équipé':btn('skin'+i,c.badges.includes(i)?'Équiper':40*i+' pièces'))).join('')+'</section>'+
  '<section><h2>Vitrine</h2>'+(c.archive.filter(x=>x.champ).reverse().map(x=>item(x.city+' · S'+x.season,stage(x.g),'★')).join('')||'Gagne une finale pour exposer ta première coupe.')+'</section>'+
  '<details><summary>Historique des rencontres</summary>'+c.history.slice().reverse().map(m=>item(nm(m.id),m.city+' · S'+m.season+' · '+m.label,'<b>'+m.s.join(' – ')+'</b>')).join('')+'</details>'+
  '<details><summary>Mes saisons</summary>'+c.archive.slice().reverse().map(m=>item(m.city+' · S'+m.season,stage(m.g),m.champ?'★':'')).join('')+'</details>'
@@ -179,7 +171,7 @@ function act(key){
  switch(key){
  case 'play':return mainPlay();
  case 'settings':visit(3);$('identity').open=true;return;
- case 'equipment':visit(3);$('locker').scrollIntoView();return;
+ case 'equipment':return visit(5);
  case 'table':return visit(2);
  case 'event':return visit(4);
  case 'online':location.assign('../index.html?mode=ligne');return;
@@ -206,16 +198,16 @@ $('backLobby').onclick=()=>visit(0);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')visit(0)});
 function draw(){
  document.body.classList.toggle('lobby',page===0);$('arena').hidden=page!==0;
- if(page===0){lobby();return}
+ if(page===0){$('root').innerHTML='';lobby();return}
  
- $('cash').textContent=c.coins+' pièces';$('nav').innerHTML=['Saison','Carte','Résultats','Profil'].map((k,i)=>btn('tab'+(i||4),'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+icon[i]+'"/></svg>'+k,(i||4)===page?'on':'')).join('');
- $('root').innerHTML=[home,map,results,profile,home][page]()+'<div id="offline">'+offline+'</div>';window.scrollTo(0,0)
+ $('cash').textContent=c.coins+' pièces';$('screen').textContent=['','Calendrier','Classement','Profil','Concours','Équipement'][page];
+ $('root').innerHTML=[null,calendar,results,profile,contest,equipment][page]()+'<div id="offline">'+offline+'</div>';window.scrollTo(0,0)
 }
 document.addEventListener('change',e=>{if(e.target.id==='region'){region=+e.target.value;draw()}});
 document.addEventListener('click',e=>{
  const a=e.target.closest('button')?.dataset.a;if(!a)return;
  if(a.startsWith('tab'))page=+a.slice(3);
- if(a.startsWith('r'))region=+a.slice(1);
+ 
  if(a.startsWith('pick')){selected=+a.slice(4);page=0}
  if(a==='enter'){if(enter(selected))page=0}
  if(a==='next'){page=0;season();selected=towns.findIndex(t=>t.r===c.home)}
