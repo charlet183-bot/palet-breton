@@ -71,5 +71,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.$NUMERO" sortie/* --latest --title "Palet breton 1.0.$NUMERO" \
-            --notes "**palet-breton.apk** : à ouvrir sur un téléphone Android pour essayer le jeu. **palet-breton-google-play.aab** : à envoyer dans la Play Console."
+          notes="**palet-breton.apk** : à ouvrir sur un téléphone Android pour essayer le jeu."
+          if [ -f sortie/palet-breton-google-play.aab ]; then
+            notes="$notes **palet-breton-google-play.aab** : à envoyer dans la Play Console."
+          else
+            notes="$notes Aucun fichier AAB signé n’a été généré : cette version ne peut pas être envoyée sur Google Play."
+          fi
+          gh release create "v1.0.$NUMERO" sortie/* --latest --title "Palet breton 1.0.$NUMERO" --notes "$notes"
