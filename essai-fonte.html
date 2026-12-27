@@ -210,8 +210,8 @@ let F=null;W.on=(m,j,b)=>{if(rec)rec.ev.push([rec.t,m,j,b.x,b.y,b.z]);snd(m,j);F
 
 if(!T||!P_){$('lt').textContent='La 3D ne charge pas. Vérifie ta connexion.'}else(async()=>{
 /* ---------- Chargement ---------- */
-const files={ciel:'ciel.jpg',lum:'lumiere.jpg',hc:'herbe_c.jpg',hn:'herbe_n.jpg',bc:'planche_c.jpg',bn:'planche_n.jpg',fi:'fibre.jpg',ch:'chant.jpg',pc:'palet_c.jpg',pn:'palet_n.jpg',pm:'palet_m.jpg',tc:'toile_c.jpg',tn:'toile_n.jpg',sn:'peau_n.jpg',ciel2:'ciel_soir.jpg',lum2:'lumiere_soir.jpg'},X={};
-if(location.hash!=='#lancer')for(const k in files)if(!['lum','lum2','pc','pn','pm'].includes(k))delete files[k];
+const files={ciel:'ciel.jpg',lum:'lumiere.jpg',hc:'herbe_c.jpg',hn:'herbe_n.jpg',bc:'planche_c.jpg',bn:'planche_n.jpg',fi:'fibre.jpg',ch:'chant.jpg',tc:'toile_c.jpg',tn:'toile_n.jpg',sn:'peau_n.jpg',ciel2:'ciel_soir.jpg',lum2:'lumiere_soir.jpg'},X={};
+if(location.hash!=='#lancer')for(const k in files)if(!['lum','lum2'].includes(k))delete files[k];
 let nl=0;const nf=Object.keys(files).length;
 try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src='tex/'+f})))}
 catch(f){$('lt').textContent='Une image n\'a pas chargé. Recharge la page.';return}
@@ -231,22 +231,69 @@ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,o=((h-1-y)*w+x)*4;for
 const t=new T.DataTexture(d,w,h,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;const pm=new T.PMREMGenerator(ren);const e=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();return e};
 const envJ=envDe(X.lum,2.1,9),envS=envDe(X.lum2,3.1,2,.62);sc.environment=envJ;
 /* ---------- Palets en fonte ---------- */
+// Fonte grise. Les empreintes modifient le relief, l'occlusion et le poli du métal.
+function fonderie(){
+ const L=384,W=5*L,H=6*L;
+ function surface(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
+ const al=surface(W,H),nr=surface(W,H),rm=surface(W,H),mask=surface(L,L);
+ const a=al.createImageData(L,L),n=nr.createImageData(L,L),m=rm.createImageData(L,L);
+ let seed=413;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const heights=new Float32Array(L*L);
+ const leaf=new Path2D('M-65 47 C-58 -19 -19 -54 65 -47 C58 19 19 54 -65 47 Z M-65 47 Q-16 8 -4 1 T65 -47 M-24 13 Q-15 -12 -22 -21 M15 -10 Q10 13 24 22');
+ for(let t=0;t<=26;t++){
+  mask.fillStyle='black';mask.fillRect(0,0,L,L);mask.save();mask.translate(L/2,L/2);
+  mask.fillStyle=mask.strokeStyle='white';mask.textAlign='center';mask.textBaseline='middle';
+  mask.lineJoin=mask.lineCap='round';mask.lineWidth=10;
+  if(t<12){
+   mask.scale(.76,1);mask.font='100px Arial, sans-serif';mask.fillText(String(t+1),0,4)
+  }else if(t<26){
+   mask.stroke(leaf);
+   if(t!==12){
+    mask.font='bold 34px Arial, sans-serif';mask.fillText(t===25?'M':String(t-12),0,112);
+    mask.font='bold 29px Arial, sans-serif';
+    for(let j=0;j<6;j++){mask.save();mask.rotate((j-2.5)*.165);mask.fillText('PALETS'[j],0,-137);mask.restore()}
+   }
+  }
+  mask.restore();
+  const raw=mask.getImageData(0,0,L,L).data;
+  for(let i=0;i<L*L;i++){
+   const k=i*4;
+   let d=0;
+   if(raw[k]||raw[k-8]||raw[k+8]||raw[k-8*L]||raw[k+8*L]){
+    for(let r=-2;r<=2;r++)for(let q=-2;q<=2;q++)d+=raw[k+4*(r*L+q)]*(3-Math.abs(q))*(3-Math.abs(r));
+   }
+   d/=20655;
+   const grit=(random()+random()-1)*.39-(random()<.009?.46:0);
+   heights[i]=grit*(1-.45*d)-d*3.1;
+   const grey=128+grit*72+(random()-.5)*17-39*d;
+   a.data[k]=grey+2;a.data[k+1]=grey+1;a.data[k+2]=grey;a.data[k+3]=255;
+   m.data[k]=255-117*d;m.data[k+1]=117+grit*53+30*d+random()*15;m.data[k+2]=213-26*d;m.data[k+3]=255;
+  }
+  for(let i=L+1;i<heights.length-L-1;i++){
+   const dx=(heights[i-1]-heights[i+1])*.68,dy=(heights[i+L]-heights[i-L])*.68;
+   const inv=127/Math.sqrt(1+dx*dx+dy*dy),k=i*4;
+   n.data[k]=128+dx*inv;n.data[k+1]=128+dy*inv;n.data[k+2]=128+inv;n.data[k+3]=255;
+  }
+  const x=t%5*L,y=Math.floor(t/5)*L;
+  al.putImageData(a,x,y);nr.putImageData(n,x,y);rm.putImageData(m,x,y)
+ }
+ return {pc:al.canvas,pn:nr.canvas,pm:rm.canvas}
+}
+Object.assign(X,fonderie());
 const fonte=mat({map:tx(X.pc,1),normalMap:tx(X.pn),normalScale:v2(1.15),roughnessMap:tx(X.pm),metalnessMap:tx(X.pm),aoMap:tx(X.pm),roughness:1,metalness:1,envMapIntensity:1.3});
 fonte.aoMap.channel=0;const geo={};
 function paletGeo(kind,tile){
  const key=kind+tile;
  if(geo[key])return geo[key];
- const {R,h}=P_.SIZE[kind],N=96,p=[],n=[],u=[],ix=[],colors=[],back=kind==='m'?15:tile<6?13:14;
- const uv=(t,x,z)=>[((t%4)+.5+x*.392)/4,1-((t>>2)+.5+z*.392)/4];
+ const {R,h}=P_.SIZE[kind],N=96,p=[],n=[],u=[],ix=[],colors=[],back=tile+13;
+ const uv=(t,x,z)=>[((t%5)+.5+x*.477)/5,1-(Math.floor(t/5)+.5+z*.477)/6];
  // Profil en millimètres depuis le bord extérieur. Face légèrement bombée et congé sur la tranche.
  const r=R*1000,H=h*500;
- const dessus=[[0,H],[r*.24,H-.012],[r*.46,H-.045],[r*.68,H-.11],
- [r*.79,H-.16],[r*.84,H-.195],[r*.87,H-.21],[r*.89,H-.22],
- [r*.91,H-.23],[r*.925,H-.24],[r*.94,H-.255],[r*.951,H-.27]];
- const chant=[[r-.91,H-.31],[r-.61,H-.44],[r-.34,H-.63],[r-.16,H-.83],
- [r-.064,H-1.11],[r-.03,H-1.4],[r,0],[r-.03,-H+1.4],
- [r-.064,-H+1.11],[r-.16,-H+.83],[r-.34,-H+.63],[r-.61,-H+.44],[r-.91,-H+.31]];
- const dessous=dessus.slice().reverse().map(([x,y])=>[x,-y]);
+ const dessus=[0,.24,.46,.68,.79,.84,.87,.89,.91,.925,.94,.951].map(t=>[r*t,H-.78*t*t]);
+ const chant=[[r-.91,H-.75],[r-.61,H-.84],[r-.34,H-.99],[r-.16,H-1.21],
+ [r-.064,H-1.48],[r-.03,H-1.7],[r,0],[r-.03,-H+1.35],
+ [r-.064,-H+1.08],[r-.16,-H+.81],[r-.34,-H+.59],[r-.61,-H+.44],[r-.91,-H+.32]];
+ const dessous=dessus.slice().reverse().map(([x])=>[x,-H+.30*(x/r)**2]);
  const profil=[...dessus,...chant,...dessous];
  function bande(a,b,face){
    let base=p.length/3;
@@ -261,10 +308,10 @@ function paletGeo(kind,tile){
       p.push(c*rayon,y*.001,s*rayon);
       n.push(j===0||j===profil.length-1?0:c*dy/len,j===0?1:j===profil.length-1?-1:dr/len,j===0||j===profil.length-1?0:s*dy/len);
       if(face)u.push(...uv(face>0?tile:back,face*c*rad/r,s*rad/r));
-      else u.push(...uv(back,.63*c*(1+y*.032),.63*s*(1+y*.032)));
-      const teinte=kind==='m'?.82:tile<6?.54:1.28;
-      const v=teinte*(1+bord*(.32+.76*patine)*(1+Math.abs(y/H)**3));
-      colors.push(v,kind==="m"?v*1.25:v,kind==="m"?v*1.52:v);
+      else u.push(...uv(26,c*(.78+y*.041),s*(.78+y*.041)));
+      const teinte=kind==='m'?.95:tile<6?1.12:.84;
+      const v=teinte*(1-bord*(.35+.14*patine))*(1+.09*patine*Math.abs(y/H));
+      colors.push(v,v,v);
       if(j<b&&i<N){
         const k=base+(j-a)*(N+1)+i,l=k+N+1;
         if(j>0)ix.push(k,k+1,l);
@@ -279,7 +326,7 @@ function paletGeo(kind,tile){
  g.setIndex(ix);return geo[key]=g
 }
 fonte.vertexColors=true;
-fonte.normalScale.setScalar(1.38);
+fonte.normalScale.setScalar(1.04);
 const mesh=(kind,tile)=>{const m=new T.Mesh(paletGeo(kind,tile),fonte);m.castShadow=m.receiveShadow=true;return m};
 if(location.hash!=='#lancer'){
  const stage=$('stage'),panel=document.createElement('main');
@@ -295,19 +342,19 @@ if(location.hash!=='#lancer'){
  main button{flex:1;background:#272e32;color:white;padding:8px 3px;border:1px solid #485153;font-size:18px}
  main button[aria-pressed=true]{color:#111;background:white}
  main a{background:#ffca33;text-decoration:none;color:#14171a;border-radius:12px;padding:12px;font-weight:800;font-size:21px}
- main label input{flex:1;accent-color:#ffca33}
+ main label button{flex:none;padding:7px 9px}main label input{flex:1.25;width:0;accent-color:#ffca33}
  main span{color:#c4cacc}
  @media(max-height:520px) and (orientation:landscape){main{padding-left:53%;justify-content:center}#stage{position:absolute;width:50%;height:100%}main small,main span{display:none}}
  </style><small>PALET BRETON &nbsp; / &nbsp; 360°</small><strong id="spec"></strong>
  <span id="hint">Glisse pour voir la tranche et le dos</span>
- <nav><button data-t="0">N° 1 · Brut</button><button data-t="9">N° 10 · Foncé</button><button data-t="12">Maître</button></nav>
- <label>Zoom <input type="range" min="1" max="2.6" value="1" step=".01" id="mag"><button id="light">Lumière</button></label>
+ <nav><button data-t="0">N° 1</button><button data-t="9">N° 10</button><button data-t="12">Maître</button></nav>
+ <label>Zoom <input type="range" min="1" max="2.6" value="1" step=".01" id="mag"><button id="flip">Retourner</button><button id="light">Lumière</button></label>
  <a href="?jeu=fonte#lancer" onclick="if(location.search===\u0027?jeu=fonte\u0027){location.hash=\u0027lancer\u0027;location.reload();return false}">Tester le lancer →</a>`;
  document.body.replaceChildren(panel);panel.insertBefore(stage,$('hint'));
  const scene=new T.Scene(),eye=new T.PerspectiveCamera(32,1,.001,1),pivot=new T.Group();
- scene.environment=envJ;scene.background=new T.Color('#121618');
+ scene.environment=envJ;scene.background=new T.Color('#171b1e');
  const key=new T.DirectionalLight('#fff1dd',3.3),edge=new T.DirectionalLight('#d8eaff',4);
- key.position.set(-2,3,2);edge.position.set(1,1,-1);scene.add(pivot,key,edge);
+ key.position.set(-.65,2,1.3);edge.position.set(1,1,-1);scene.add(pivot,key,edge);
  const canvas=ren.domElement;
  let piece,dragging=null,night=false;
  function draw(){
@@ -318,7 +365,7 @@ if(location.hash!=='#lancer'){
  function fit(){ren.setSize(stage.clientWidth||1,stage.clientHeight||1,false);draw()}
  function pick(i){
   if(piece)pivot.remove(piece);piece=mesh(i===12?'m':'p',i);pivot.add(piece);
-  pivot.rotation.x=1.04;piece.rotation.y=-.18;
+  pivot.rotation.x=1.01;piece.rotation.y=.27;
   $('spec').textContent=i===12?'Ø 45 mm · 6 mm · 75 g':'Ø 56 mm · 8 mm · 150 g';
   panel.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===i)));
   fit()
@@ -328,7 +375,8 @@ if(location.hash!=='#lancer'){
  canvas.onpointermove=e=>{if(!dragging)return;piece.rotation.y+=(e.clientX-dragging[0])*.014;pivot.rotation.x+=(e.clientY-dragging[1])*.014;dragging=[e.clientX,e.clientY];draw()};
  canvas.onlostpointercapture=()=>dragging=null;
  $('mag').oninput=draw;
- $('light').onclick=()=>{night=!night;scene.environment=night?envS:envJ;key.position.set(night?3:-2,night?.2:3,night?1:2);draw()};
+ $('flip').onclick=()=>{pivot.rotation.x=Math.sin(pivot.rotation.x)>0?-1.07:1.07;piece.rotation.y=pivot.rotation.x<0?Math.PI:0;draw()};
+ $('light').onclick=()=>{night=!night;scene.environment=night?envS:envJ;key.position.set(night?3:-.65,night?.2:2,night?1:1.3);draw()};
  new ResizeObserver(fit).observe(stage);pick(9);window.__ready=1;return
 }
 const sun=new T.DirectionalLight('#ffe9c4',4.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00012;sun.shadow.normalBias=.0004;sun.shadow.radius=2.2;sc.add(sun,sun.target);
