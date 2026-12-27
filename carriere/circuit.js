@@ -49,8 +49,17 @@ function event(id,step=c.done.length){
  return {...t,id,title:national?'Finale nationale':regional?'Coupe régionale':t.j===5?'Interclubs':'Open de '+t.city,
  team:!national&&!regional&&(t.team||t.j===5),place:national?5:t.place,night:national||t.night,level:Math.min(2,Math.floor(step/3))}
 }
-function enter(id){
+// Le premier tirage reste le même quand on consulte la carte ou son profil.
+const draws=new Map();
+function preview(id){
+ if(!available(id))return null;
+ const key=c.season+'-'+c.done.length+'-'+id;
+ if(draws.has(key))return draws.get(key);
+ const draft=enter(id,true);draws.set(key,draft);return draft
+}
+function enter(id,dry=false){
  if(!available(id))return;
+ if(!dry){c.active=preview(id);draws.clear();return save()}
  const e=event(id);
  const roster=shuffle(nine(500,i=>i+1)).sort((a,b)=>Math.abs(rival(a).lvl-e.level)-Math.abs(rival(b).lvl-e.level));
  // Quelques habitués reviennent à chaque étape.
@@ -59,7 +68,7 @@ function enter(id){
  const pool=roster.filter(x=>!ids.includes(x));
  c.active={e,ids,mates:e.team?Object.fromEntries(ids.map((x,i)=>[x,pool[i]])):{},wins:{},q:0,rounds:[],groups:null,mine:[],stamp:Date.now()};
  for(const id of ids)c.active.wins[id]=0;
- prepare();save()
+ prepare();const draft=c.active;c.active=null;return draft
 }
 function stage(n){return n===2?'Finale':n===4?'Demi-finale':n===8?'Quart de finale':n===16?'Huitième de finale':'Tour préliminaire'}
 function prepare(){
@@ -102,6 +111,17 @@ function resolve(userScore){
  if(a.groups&&Object.values(a.groups).every(v=>v.length===1))return true;
  prepare();return false
 }
+// Le circuit mondial de carrière est simulé. La cote évolue indépendamment des points de saison.
+function world(){
+ let score=0,previous=10000,rank=10000;
+ for(const m of c.history){
+  previous=rank;
+  const delta=m.s[0]-m.s[1],final=m.label==='Finale';
+  score=Math.max(0,score+(delta>0?32+Math.min(12,delta)+(final?24:0):-(10+Math.min(10,-delta))));
+  rank=Math.max(1,10000-Math.floor(10000*score/(score+2800))-Math.floor(score/2));
+ }
+ return {rank,change:previous-rank,level:Math.min(99,37+Math.floor(c.xp/14)),xp:c.xp%14}
+}
 function finish(s,stats){
  const a=c.active,p=current();if(!p||s[0]===s[1]||Math.max(...s)<p.goal)return;
  const won=s[0]>s[1],gain=won?(p.final?35:a.groups?12:8):0;
@@ -124,5 +144,5 @@ function season(){
  if(c.done.length!==8||c.active)return;
  c.runs.push([c.season,c.pts]);c.season++;c.done=[];c.pts=0;c.ratings.fill(0);c.last=null;save()
 }
-return {c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season}
+return {preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season}
 })();

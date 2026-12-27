@@ -24,8 +24,48 @@ summary{cursor:pointer;font:600 21px B}details p{font-size:14px}
 .map{position:relative;background:#bcdcd7;border-radius:16px;overflow:hidden}.map svg{width:100%;display:block}.map button{position:absolute;transform:translate(-50%,-50%);padding:4px 6px;font-size:15px;background:#143f45;color:white;border:1px solid white}.map .sel{background:#ffc752;color:#152e34}.map .lock{background:#eef0e6;color:#677475}
 table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}td{padding:9px 3px;border-top:1px solid #dfe6de}td:last-child{text-align:right}tr.me{background:#ffedb7;font-weight:bold}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.stats div{padding:10px 4px;background:#eef2e9;border-radius:12px;text-align:center}.stats b{font-size:27px}
 #offline{font-size:12px;text-align:center;margin:15px auto;color:#52666b}
+[hidden]{display:none!important}
+body.lobby{background:#03070c;overflow:hidden}
+.lobby header,.lobby nav,.lobby main{display:none}
+#arena{height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(ellipse,#172640,#030509 75%)}
+#arena svg{height:100%;width:100%;min-height:0;display:block;position:absolute;inset:0;touch-action:manipulation;user-select:none}
+#arena{position:relative;margin:0 auto;width:100%;max-width:calc(100dvh * .68)}
+#arena text{font-family:B,sans-serif;font-weight:800;font-style:italic}
+#keys path{cursor:pointer;transition:fill-opacity .1s}
+#keys path:active{fill-opacity:.19}#keys path:focus-visible{stroke:#efff00;stroke-width:4}
+#backLobby{padding:7px 12px;background:#efff00;color:#111;font-size:17px}
+@media(prefers-reduced-motion:no-preference){#arena:not([hidden]) svg{animation:reel .24s ease-out}@keyframes reel{from{opacity:.5;transform:scale(1.015)}}}
 </style></head>
-<body><header><div>◉ &nbsp;LA ROUTE DES PALETS <span id="cash"></span></div></header>
+<body class="lobby"><div id="arena" hidden>
+<svg viewBox="0 0 864 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Menu de carrière">
+<defs>
+<path id="hermine" d="M0-51L9-39 0-27-9-39ZM-9-24L-22-15-35-24-22-33ZM9-24L22-33 35-24 22-15ZM0-19Q-10 21-38 35L-16 30-18 40-6 35 0 52 6 35 18 40 16 30 38 35Q10 21 0-19Z"/>
+<path id="aigle" d="M-48-15Q0-60 51-38Q18-38 0-18Q22-32 48-22L9-6Q34-7 43 14Q20 4 10 5Q25 23 14 47Q2 12-29 12L-17-1-45 2-32-12ZM-20-15L-6-10-2-19Z" fill-rule="evenodd"/>
+<path id="eclair" d="M6-50L-42 9H-10L-24 54 46-12H13L32-50Z"/>
+<path id="sommet" d="M-55 27L-20-30-8-10 9-44 53 27H30L9-10-7 19-20 1-35 27Z"/>
+<path id="etoile" d="M0-50L12-15 49-15 19 6 30 43 0 21-30 43-19 6-49-15-12-15Z"/>
+<path id="voile" d="M-2-50V11H-45ZM5-28L42 11H5ZM-49 18H48L31 35H-30Z"/>
+</defs>
+<image href="stade.webp" width="864" height="1536"/>
+<g fill="#fff" text-anchor="middle">
+<text id="rating" x="125" y="49" font-size="42"></text><text x="235" y="46" font-size="30">MONDIAL</text>
+<path d="M316 13L297 55M480 12L461 56" stroke="white" stroke-width="2"/>
+<text id="jump" x="388" y="48" font-size="37" fill="#efff00"></text>
+<text id="gen" x="554" y="48" font-size="39"></text><g id="progress" transform="translate(623 25) skewX(-20)"></g>
+<path d="M210 277L752 223" stroke="#26282a" stroke-width="2"/>
+<path fill="#edff00" d="M224 273L254 219 265 218 235 272ZM708 224L742 164 730 165 696 225ZM201 512L222 534H201ZM732 516L755 488 756 515Z"/>
+<g transform="translate(479 230) rotate(-5.8)"><text id="venue" y="3" font-size="53"></text><path fill="#edff00" d="M-145 18H149L129 55H-165Z"/><text id="round" x="-7" y="47" font-size="32" fill="#090a0d"></text></g>
+<g id="mine" transform="translate(330 390) rotate(-3) scale(.86)"></g>
+<g id="theirs" transform="translate(626 373) rotate(-3) scale(.94)"></g>
+<path d="M498 309L480 346M477 432L459 466" stroke="#bbc1cc" stroke-width="2"/>
+<text id="vs" transform="translate(476 410)" font-size="68">VS</text>
+<g transform="translate(332 511) rotate(-2.2)"><text id="player" font-size="44"></text></g>
+<g transform="translate(626 502) rotate(-2.2)"><text id="other" font-size="44"></text></g>
+<g id="banner" transform="translate(662 672) skewX(-5)" opacity=".91"></g>
+<g id="statusStrip"><path d="M129 1113H750L732 1151H111Z" fill="#080c12" opacity=".91"/><text id="info" x="431" y="1141" font-size="27"></text></g>
+</g>
+<g id="keys" fill="#fff" fill-opacity="0" pointer-events="all"></g>
+</svg></div><header><div><button id="backLobby">‹ Menu</button> CARRIÈRE <span id="cash"></span></div></header>
 <main id="root"></main><nav><div id="nav"></div></nav>
 <script src="circuit.js"></script><script>
 const {c,regions,towns,venues,styles,rival,name,unlocked,event:meet,available,enter,current,save,season}=Circuit;
@@ -80,7 +120,8 @@ function results(){
  const rank=1+all.filter(i=>pts(i)>c.pts).length;
  const zone=field=>1+all.filter(i=>i&&towns[rival(i).base][field]===towns[c.base][field]&&pts(i)>c.pts).length;
  const rows=list=>'<table>'+list.slice().sort((x,y)=>Number(y.l===0)-Number(x.l===0)).map(p=>'<tr class="'+(p.l===0?'me':'')+'"><td>'+team(a,p.l)+'</td><td>'+(p.s?p.s.join('–'):'vs')+'</td><td>'+team(a,p.r)+'</td></tr>').join('')+'</table>';
- return (a?'<section><em>'+a.e.city+' · '+a.e.title+'</em><h2>Tableau du concours</h2>'+(c.active?item(current().label,stage(current().g),btn('tab0','Mon match')):'')+a.mine.map(p=>item(p.label,nm(p.r),'<b>'+p.s.join(' – ')+'</b>')).join('')+'</section>'+
+ const w=Circuit.world();
+ return '<section><em>Carrière · Monde simulé</em><h2>'+w.rank.toLocaleString('fr-FR')+' sur 10 000</h2>'+stat([w.change>0?'+'+w.change:w.change,'Places'],[w.level,'Général'],[c.xp,'XP'])+'<small>Estimation selon tes résultats en carrière. Le classement multijoueur est dans En ligne.</small></section>'+(a?'<section><em>'+a.e.city+' · '+a.e.title+'</em><h2>Tableau du concours</h2>'+(c.active?item(current().label,stage(current().g),btn('tab4','Mon match')):'')+a.mine.map(p=>item(p.label,nm(p.r),'<b>'+p.s.join(' – ')+'</b>')).join('')+'</section>'+
  (c.active?'<details><summary>Tirage en cours</summary>'+rows(a.pairs)+'</details>':'')+
  a.rounds.map((list,i)=>'<details><summary>'+(i<4?'Qualification '+(i+1):'Élimination · tour '+(i-3))+'</summary>'+rows(list)+'</details>').reverse().join(''):'')+
  '<section><em>Classement national · saison '+c.season+'</em><h2>'+(c.pts?'Rang '+rank+' sur 501':'Début de saison')+'</h2>'+(c.pts?stat([zone('dept'),'Dép. '+towns[c.base].dept],[zone('r'),'Région'],[rank,'France']):'')+'<small>Les points sont ceux du circuit fictif. Les ex æquo occupent le même rang.</small><table>'+all.filter((i,k)=>k<10||!i).map(i=>'<tr class="'+(i?'':'me')+'"><td>'+(1+all.filter(v=>pts(v)>pts(i)).length)+'</td><td>'+nm(i)+'</td><td>'+pts(i)+' pts</td></tr>').join('')+'</table></section>'
@@ -88,15 +129,86 @@ function results(){
 function profile(){
  const t=c.totals,w=c.history.filter(x=>x.s[0]>x.s[1]).length;
  return '<section><em>'+esc(c.club)+' · '+towns[c.base].city+'</em><h1>'+esc(c.name)+'</h1><p>'+['Amateur du dimanche','Joueur local','Joueur de club','Champion communal','Espoir départemental','Champion départemental','Joueur régional','Champion régional','Joueur national','Élite nationale','Légende du palet'][Math.min(10,Math.floor(Math.sqrt(c.xp/14)))]+' · '+c.xp+' XP</p>'+stat([c.history.length,'Parties'],[w,'Victoires'],[c.archive.filter(e=>e.champ).length,'Coupes'])+stat([t.lance?Math.round(t.pose/t.lance*100)+' %':'—','Posés'],[t.chasse,'Chassés'],[t.pose?Math.round(t.dist/t.pose*100)+' cm':'—','Écart moyen'])+'<small>En doublette, les statistiques sont celles de ton équipe.</small></section>'+
- '<details><summary>Mon identité</summary><label>Pseudo<input maxlength="14" id="pseudo" value="'+esc(c.name)+'"></label><label>Club<input maxlength="32" id="club" value="'+esc(c.club)+'"></label><label>Ville d’origine<select id="home">'+towns.map((r,i)=>'<option value="'+i+'" '+(c.base===i?'selected':'')+'>'+r.city+' ('+r.dept+')'+'</option>').join('')+'</select></label>'+btn('save','Enregistrer','go')+'</details>'+
- '<section><em>Vestiaire</em><h2>Finition des palets</h2>'+['Fonte brute','Acier bleuté','Bronze patiné'].map((k,i)=>item(k,'Effet visuel uniquement',i===c.skin?'✓ Équipé':btn('skin'+i,c.badges.includes(i)?'Équiper':40*i+' pièces'))).join('')+'</section>'+
+ '<details id="identity"><summary>Mon identité</summary><label>Blason<select id="emblem">'+['Hermines','Montagne','Éclair','Voilier','Étoile','Hermine','Aigle'].map((l,i)=>'<option value="'+[0,4,8,9,13,17,18][i]+'" '+((c.emblem||0)===[0,4,8,9,13,17,18][i]?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label>Pseudo<input maxlength="14" id="pseudo" value="'+esc(c.name)+'"></label><label>Club<input maxlength="32" id="club" value="'+esc(c.club)+'"></label><label>Ville d’origine<select id="home">'+towns.map((r,i)=>'<option value="'+i+'" '+(c.base===i?'selected':'')+'>'+r.city+' ('+r.dept+')'+'</option>').join('')+'</select></label>'+btn('save','Enregistrer','go')+'</details>'+
+ '<section id="locker"><em>Vestiaire</em><h2>Finition des palets</h2>'+['Fonte brute','Acier bleuté','Bronze patiné'].map((k,i)=>item(k,'Effet visuel uniquement',i===c.skin?'✓ Équipé':btn('skin'+i,c.badges.includes(i)?'Équiper':40*i+' pièces'))).join('')+'</section>'+
  '<section><h2>Vitrine</h2>'+(c.archive.filter(x=>x.champ).reverse().map(x=>item(x.city+' · S'+x.season,stage(x.g),'★')).join('')||'Gagne une finale pour exposer ta première coupe.')+'</section>'+
- '<details><summary>Historique des rencontres</summary>'+c.history.slice().reverse().map(m=>item(nm(m.id),m.city+' · S'+m.season+' · '+m.label,'<b>'+m.s.join(' – ')+'</b>')).join('')+'</details>'+
+ '<a class="alt" href="../index.html?mode=classique">Autres modes et réglages du jeu</a><details><summary>Historique des rencontres</summary>'+c.history.slice().reverse().map(m=>item(nm(m.id),m.city+' · S'+m.season+' · '+m.label,'<b>'+m.s.join(' – ')+'</b>')).join('')+'</details>'+
  '<details><summary>Mes saisons</summary>'+c.archive.slice().reverse().map(m=>item(m.city+' · S'+m.season,stage(m.g),m.champ?'★':'')).join('')+'</details>'
 }
+const colors=['#1549aa','#176450','#962333','#5f3294','#174568','#933201'];
+const sigils=['aigle','sommet','eclair','voile','etoile','hermine'];
+function crest(id){
+ const color=id===0?'#f0f3f5':colors[(id*7)%6];
+ const logo=id===0?[-28,28,0].map((x,i)=>'<use href="#hermine" fill="#141820" transform="translate('+x+' '+(i===2?27:-31)+') scale(.49)"/>').join(''):'<use href="#'+sigils[Math.floor(id/3)%6]+'" fill="#fff"/>';
+ return '<path d="M-76-74 Q0-95 76-74V-12Q76 52 0 94Q-76 52-76-12Z" fill="'+color+'" stroke="white" stroke-width="5"/><path d="M-68-66 Q0-85 68-66V-12Q68 46 0 83Q-68 46-68-12Z" fill="none" stroke="'+(id?'#ffffff65':'#16181a')+'" stroke-width="2"/>'+logo
+}
+function fitText(id,label,limit){
+ const t=$(id);t.textContent=String(label).toLocaleUpperCase('fr-FR');t.removeAttribute('textLength');const n=t.getComputedTextLength();
+ if(n>limit){t.setAttribute('lengthAdjust','spacingAndGlyphs');t.setAttribute('textLength',limit)}
+}
+function siteBanner(e){
+ if(e.r===1)return '<rect width="159" height="70" fill="white"/>'+[0,2,4,6,8].map(i=>'<rect y="'+i*7.77+'" width="159" height="7.8" fill="#111"/>').join('')+'<rect width="67" height="32" fill="#eee"/>'+Array.from({length:8},(_,i)=>'<use href="#hermine" fill="#15171b" transform="translate('+(8+i%4*16)+' '+(8+16*(i>>2))+') scale(.13)"/>').join('');
+ const b=colors[(e.r+2)%6];return '<path d="M0 0H160V70H0Z" fill="'+b+'"/><path d="M0 0H12V70H0Z" fill="#ffca42"/><text y="46" x="85" fill="white" font-size="30">'+['NORMANDIE','BRETAGNE','PAYS LOIRE','CENTRE','HDF','ÎLE-DE-FR.','GRAND EST','BFC','AQUITAINE','ARA','OCCITANIE','PACA','CORSE'][e.r]+'</text>'
+}
+function lobby(){
+ const end=c.done.length===8,a=c.active||(!end?Circuit.preview(selected):null),p=a?.pairs.find(pair=>pair.l===0),e=a?.e||meet(c.done[7].id,7),w=Circuit.world(),score=a?.check?.P.s;
+ const pairTitle=id=>a.e.team?name(id).split(' ')[0]+' & '+name(a.mates[id]).split(' ')[0]:name(id);
+ function paint(){
+ if(page!==0)return;
+ fitText('rating',w.rank.toLocaleString('fr-FR')+(w.rank===1?'er':'ᵉ'),103);
+ fitText('jump',w.change>0?'+'+w.change:w.change||'—',115);
+ fitText('gen','GEN '+w.level,106);
+ fitText('venue',end?'Fin de saison':e.title,409);
+ fitText('round',end?'Bilan · saison '+c.season:p.label.replace(' / ','/'),243);
+ fitText('player',end?c.name:pairTitle(0),218);fitText('other',end?c.pts+' pts':pairTitle(p.r),226);
+ fitText('vs',end?'★':score?score.join('–'):'VS',103);
+ fitText('info',end?'Voir le bilan de la saison':a.check?'Reprendre · '+e.city+' · '+p.goal+' points':'Saison '+c.season+'  /  '+e.city+'  /  '+(e.team?'Doublette':'Solo')+'  /  '+p.goal+' points',540);
+ }
+ $('progress').innerHTML=Array.from({length:7},(_,i)=>'<rect x="'+(i*22)+'" width="18" height="19" fill="'+(w.xp>i*2?'#efff00':'#424852')+'"/>').join('');
+ $('mine').innerHTML=crest(c.emblem||0);$('theirs').innerHTML=crest(end?13:p.r);
+ $('banner').innerHTML=siteBanner(e);paint();document.fonts.ready.then(paint);
+}
+function visit(n){page=n;draw()}
+function mainPlay(){
+ if(c.done.length===8)return visit(4);
+ if(!c.active&&!enter(selected))return;
+ location.assign('partie.html')
+}
+function act(key){
+ switch(key){
+ case 'play':return mainPlay();
+ case 'settings':visit(3);$('identity').open=true;return;
+ case 'equipment':visit(3);$('locker').scrollIntoView();return;
+ case 'table':return visit(2);
+ case 'event':return visit(4);
+ case 'online':location.assign('../index.html?mode=ligne');return;
+ case 'train':location.assign('../essai-fonte.html?jeu=carriere#lancer');return;
+ case 'calendar':region=c.active?.e.r??towns[selected]?.r??c.home;return visit(c.active||c.done.length===8?4:1);
+ }
+}
+const zones=[
+ ['settings','Mon profil et mes réglages','M790 0H864V80H790Z'],
+ ['table','Ma progression','M0 0H790V76H0Z'],
+ ['event','Affiche et tableau du concours','M206 211L752 155 769 522 194 539Z'],
+ ['calendar','Région du concours','M636 641H860V758H636Z'],
+ ['online','En ligne','M0 1170H230L160 1395H0Z'],
+ ['play','Jouer en carrière','M242 1155H680L602 1396H162Z'],
+ ['train','Entraînement','M685 1172H864V1390H613Z'],
+ ['equipment','Équipement','M0 1405H295V1536H0Z'],
+ ['table','Classement','M295 1405H585V1536H295Z'],
+ ['calendar','Calendrier','M585 1405H864V1536H585Z']
+];
+$('keys').innerHTML=zones.map(([key,title,d])=>'<path data-key="'+key+'" role="button" aria-label="'+title+'" tabindex="0" d="'+d+'"/>').join('');
+$('keys').onclick=e=>act(e.target.dataset.key);
+$('keys').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e.target.dataset.key)}};
+$('backLobby').onclick=()=>visit(0);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')visit(0)});
 function draw(){
- $('cash').textContent=c.coins+' pièces';$('nav').innerHTML=['Saison','Carte','Résultats','Profil'].map((k,i)=>btn('tab'+i,'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+icon[i]+'"/></svg>'+k,i===page?'on':'')).join('');
- $('root').innerHTML=[home,map,results,profile][page]()+'<div id="offline">'+offline+'</div>';window.scrollTo(0,0)
+ document.body.classList.toggle('lobby',page===0);$('arena').hidden=page!==0;
+ if(page===0){lobby();return}
+ 
+ $('cash').textContent=c.coins+' pièces';$('nav').innerHTML=['Saison','Carte','Résultats','Profil'].map((k,i)=>btn('tab'+(i||4),'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+icon[i]+'"/></svg>'+k,(i||4)===page?'on':'')).join('');
+ $('root').innerHTML=[home,map,results,profile,home][page]()+'<div id="offline">'+offline+'</div>';window.scrollTo(0,0)
 }
 document.addEventListener('change',e=>{if(e.target.id==='region'){region=+e.target.value;draw()}});
 document.addEventListener('click',e=>{
@@ -104,9 +216,9 @@ document.addEventListener('click',e=>{
  if(a.startsWith('tab'))page=+a.slice(3);
  if(a.startsWith('r'))region=+a.slice(1);
  if(a.startsWith('pick')){selected=+a.slice(4);page=0}
- if(a==='enter')enter(selected);
- if(a==='next'){season();selected=towns.findIndex(t=>t.r===c.home)}
- if(a==='save'){c.name=$('pseudo').value.trim()||'Joueur';c.club=$('club').value.trim()||'Indépendant';c.base=+$('home').value;c.home=region=towns[c.base].r;if(!c.active)selected=towns.findIndex((t,i)=>t.r===region&&available(i));if(selected<0)selected=towns.findIndex((t,i)=>available(i));save()}
+ if(a==='enter'){if(enter(selected))page=0}
+ if(a==='next'){page=0;season();selected=towns.findIndex(t=>t.r===c.home)}
+ if(a==='save'){c.emblem=+$('emblem').value;c.name=$('pseudo').value.trim()||'Joueur';c.club=$('club').value.trim()||'Indépendant';c.base=+$('home').value;c.home=region=towns[c.base].r;if(!c.active)selected=towns.findIndex((t,i)=>t.r===region&&available(i));if(selected<0)selected=towns.findIndex((t,i)=>available(i));save()}
  if(a.startsWith('skin')){
  const k=+a.slice(4);if(!c.badges.includes(k)){
  if(c.coins<40*k)return alert('Il te manque '+(40*k-c.coins)+' pièces.');
@@ -117,5 +229,5 @@ document.addEventListener('click',e=>{
 if(!c.active&&selected<0)selected=towns.findIndex((t,i)=>available(i));
 draw();
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline='Disponible hors connexion · Sauvegarde sur ce navigateur';$('offline').textContent=offline}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline='Disponible hors connexion · Sauvegarde sur ce navigateur';if($('offline'))$('offline').textContent=offline}).catch(()=>{});
 </script></body></html>

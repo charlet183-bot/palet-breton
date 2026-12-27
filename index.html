@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Palet breton</title>
+<script>if(location.hostname.endsWith('.github.io')&&!location.search&&!location.hash)location.replace('./carriere/')</script>
 <meta name="description" content="Le palet breton sur téléphone : vrais palets en fonte, vraies règles, matchs classés en ligne et tournoi chaque semaine.">
 <meta name="theme-color" content="#14171a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icone-192.png"><link rel="apple-touch-icon" href="img/icone-192.png">
 <meta property="og:title" content="Palet breton"><meta property="og:description" content="Vrais palets, vraies règles, matchs classés en ligne."><meta property="og:image" content="https://charlet183-bot.github.io/palet-breton/img/banniere.jpg">
@@ -98,6 +99,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <button id="vue" class="play" hidden>Planche</button>
 
 <div class="sheet" id="menu"><h1>Palet breton</h1><div>
+  <button class="go" id="camp" hidden onclick="location.assign('./carriere/')">Carrière</button>
   <button class="go" id="bmatch">Jouer contre Maël</button>
   <button class="noir" id="bligne">Compétition</button>
   <div class="row"><button id="bdefi">Défis</button><button id="bcoupe">Coupe</button></div>
@@ -681,5 +683,7 @@ const loop=n=>{const raw=(n-last)/1000||0,dt=Math.min(.05,raw);last=n;tick(dt);
   if(!window.__stop)requestAnimationFrame(loop)};
 if(location.port)window.__palet={PL,retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
 moment(S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title='Palet breton';window.__ready=1;requestAnimationFrame(loop);
+if(location.hostname.endsWith('.github.io'))$('camp').hidden=false;
+if(new URLSearchParams(location.search).get('mode')==='ligne'){hub();$('nret').textContent='Retour au menu';$('nret').onclick=()=>{fermeLigne();location.replace('./carriere/')}}
 })()}
 </script></body></html>
