@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>Palet breton</title>
+<title>Palet breton</title><script>if(location.hash!=='#lancer')location.replace('./carriere/index.html')</script>
 <meta name="description" content="Le palet breton sur téléphone : vrais palets en fonte, vraies règles, matchs classés en ligne et tournoi chaque semaine.">
 <meta name="theme-color" content="#14171a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icone-192.png"><link rel="apple-touch-icon" href="img/icone-192.png">
 <meta property="og:title" content="Palet breton"><meta property="og:description" content="Vrais palets, vraies règles, matchs classés en ligne."><meta property="og:image" content="https://charlet183-bot.github.io/palet-breton/img/banniere.jpg">
@@ -87,7 +87,7 @@ button:disabled{opacity:.4;cursor:default}
 a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-size:19px;line-height:1.1;color:var(--ink);border-radius:12px;min-height:48px;padding:10px 16px;background:#eceff1}a.bt:focus-visible{outline:3px solid var(--mer);outline-offset:2px}#rt{display:grid;gap:9px;line-height:1.3}
 </style></head><body>
 <style>#load{position:fixed;inset:0;z-index:9;background:#14171a;color:#fff;display:grid;place-content:center;justify-items:center;padding:24px;gap:16px;text-align:center;font-size:20px;transition:opacity .5s}#load b{font-size:44px;line-height:1;font-weight:800}#bar{width:min(70vw,280px);height:8px;border-radius:4px;background:#fff3;overflow:hidden}#bar i{display:block;height:100%;width:3%;background:var(--cire);transition:width .2s}</style>
-<div id="load"><b>Palet breton</b><div id="bar"><i></i></div><span id="lt">Installation de la planche</span></div>
+<div id="load"><a style="color:inherit;font-size:18px" href="./carriere/index.html">Retour au stade</a><b>Palet breton</b><div id="bar"><i></i></div><span id="lt">Installation de la planche</span></div>
 <div id="stage" aria-label="Terrain de palet. Glisse vers le haut pour lancer."></div>
 <div class="hud play" hidden><div id="score"><div id="sa"><em id="ma" hidden></em><span id="na">Toi</span><b id="pa">0</b></div><div id="sb"><b id="pb">0</b><span id="nb">Maël</span><em id="mb" hidden></em></div></div></div>
 <button id="pause" class="play" aria-label="Pause" hidden><i></i><i></i></button>
@@ -97,7 +97,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <div id="left" class="play" aria-hidden="true" hidden></div>
 <button id="vue" class="play" hidden>Planche</button>
 
-<div class="sheet" id="menu"><h1>Palet breton</h1><div>
+<div class="sheet" id="menu" hidden inert style="display:none!important"><h1>Palet breton</h1><div>
   <button class="go" id="bmatch">Jouer contre Maël</button>
   <button class="noir" id="bligne">Compétition</button>
   <div class="row"><button id="bdefi">Défis</button><button id="bcoupe">Coupe</button></div>
@@ -630,7 +630,7 @@ let revT=0,suite=null;function panel(t,p,b,f,fin){paused=true;drag=null;$('st').
 $('pause').onclick=()=>{$('bquit').textContent=lig()&&match?'Abandonner le match':'Menu';panel('Pause',lig()?'La partie continue pendant ce temps.':'','Reprendre')};
 $('bres').onclick=()=>{if(suite){const f=suite;suite=null;f()}else{show('sheet',0);paused=false;if(!mode)quitter()}};
 $('bregl').onclick=()=>{show('menu',0);amb(0);panel('Réglages','','Fermer');show('bquit',0);show('bapr',1)};$('bapr').onclick=()=>{show('sheet',0);paused=false;show('asheet',1)};$('aret').onclick=quitter;
-function quitter(){if(rep)finRalenti();cherche=null;$('bquit').textContent='Menu';if(match){clearInterval(match.tic);if(!match.fin)L_.rpc('forfait',{p_match:match.id,p_moi:true}).catch(()=>{});match=null}coupe_();mode=null;phase='menu';paused=false;timer=0;revT=0;idee=null;clearB();PL.neuve();demo();hand.visible=false;for(const k of['sheet','dsheet','asheet','nsheet','rsheet'])show(k,0);show('menu',1);amb(1);veille(0);if(soir!=S.soir)moment(S.soir);for(const e of document.querySelectorAll('.play'))e.hidden=true}
+function quitter(){location.replace('./carriere/index.html')}
 $('bquit').onclick=()=>mode=='defi'?listeDefis():quitter();$('dret').onclick=quitter;
 $('bamb').onclick=()=>{S.soir=!S.soir;save();moment(S.soir)};
 $('bdefi').onclick=()=>{show('menu',0);amb(0);show('dsheet',1)};$('bcoupe').onclick=()=>start('coupe',0);$('dl').onclick=e=>{const b=e.target.closest('button');if(b)start('defi',+b.dataset.i)};menuDefis();
