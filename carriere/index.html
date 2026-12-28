@@ -96,7 +96,7 @@ function contest(){
  '<section><em>Planche '+(a.pairs.indexOf(p)+1)+' · '+(e.team?'Doublette':'Tête-à-tête')+'</em><h2>'+team(a,0)+'<br><small>contre</small>'+team(a,p.r)+'</h2><p>'+v.city+' · '+v.age+' ans · '+styles[v.style]+'</p>'+
  (e.team?'<p>Tu lances les deux premiers palets de ton équipe. '+nm(a.mates[0])+' joue les deux suivants.</p>':'')+
  (pairs.length?'<small>'+pairs.filter(x=>x.s[0]>x.s[1]).length+' victoire(s) en '+pairs.length+' rencontre(s) contre cet adversaire</small>':'')+
- '<a class="go" href="partie.html">'+(cp?'Reprendre · '+cp.P.s.join(' – '):'Jouer la partie →')+'</a>'+btn('tab2','Tableau du concours','alt')+'</section>'+
+ '<a class="go" href="../index.html?mode=carriere">'+(cp?'Reprendre · '+cp.P.s.join(' – '):'Jouer la partie →')+'</a>'+btn('tab2','Tableau du concours','alt')+'</section>'+
  (prev?'<section>'+item('Dernier résultat',nm(prev.r),'<b>'+prev.s.join(' – ')+'</b>')+'</section>':'')+rules()
 }
 function rules(){return '<details><summary>Comment se déroule le concours ?</summary><p>Tu joues quatre parties en 12 points. Après le premier tirage, les adversaires ont autant de victoires que toi. Les autres résultats sont simulés.</p><p>Puis chaque catégorie joue son propre tableau à élimination directe. Les parties se jouent en 6 points pour 0 à 2 victoires, 8 pour 3 et 12 pour 4. Toutes les finales sont en 15 points.</p><p>Une victoire rapporte 8 points en qualification, 12 en élimination directe et 35 en finale. Les concours et les joueurs sont fictifs.</p></details>'}
@@ -165,7 +165,7 @@ function visit(n){page=n;draw()}
 function mainPlay(){
  if(c.done.length===8)return visit(4);
  if(!c.active&&!enter(selected))return;
- location.assign('partie.html')
+ location.assign('../index.html?mode=carriere')
 }
 function act(key){
  switch(key){
@@ -175,7 +175,7 @@ function act(key){
  case 'table':return visit(2);
  case 'event':return visit(4);
  case 'online':location.assign('../index.html?mode=ligne');return;
- case 'train':location.assign('../essai-fonte.html?jeu=carriere#lancer');return;
+ case 'train':location.assign('../index.html?mode=train');return;
  case 'calendar':region=c.active?.e.r??towns[selected]?.r??c.home;return visit(c.active||c.done.length===8?4:1);
  }
 }
@@ -222,5 +222,9 @@ document.addEventListener('click',e=>{
 if(!c.active&&selected<0)selected=towns.findIndex((t,i)=>available(i));
 draw();
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offline='Disponible hors connexion · Sauvegarde sur ce navigateur';if($('offline'))$('offline').textContent=offline}).catch(()=>{});
+{const C=window.Capacitor,appli=C&&C.isNativePlatform&&C.isNativePlatform(),dire=t=>{offline=t;if($('offline'))$('offline').textContent=t};
+ if(appli){dire('Sauvegarde sur ce téléphone');
+  // Bouton retour d'Android : d'abord le stade, puis on quitte.
+  if(C.nativeCallback)C.nativeCallback('App','addListener',{eventName:'backButton'},()=>{if(page)visit(0);else C.nativeCallback('App','exitApp',{})})}
+ else if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>dire('Disponible hors connexion · Sauvegarde sur ce navigateur')).catch(()=>{})}
 </script></body></html>

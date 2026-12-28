@@ -6,12 +6,14 @@ Jouer : https://charlet183-bot.github.io/palet-breton/
 
 ## Fichiers
 
-- `index.html` : le jeu
-- `phys.js` : la physique des palets
+- `index.html` : le jeu, pour tous les modes (`?mode=carriere`, `train`, `ligne`, `match`, `duo`, `defi`, `coupe`, `fonte`)
+- `carriere/` : le stade (menu), le concours, le calendrier et le vestiaire
+- `phys.js` : la physique des palets, la même partout
 - `main.js` : la main du joueur
 - `planche.js` : la planche en peuplier et ses entailles
 - `fete.js` : le décor vivant et les effets (points, confettis, ardoise)
 - `net.js`, `ligue.js` : les matchs en ligne et le classement
+- `sw.js` : le jeu hors connexion
 - `config.js` : l'adresse du serveur et sa clé publique (ne jamais y mettre la clé secrète)
 - `tex/`, `lib/` : textures, polices et bibliothèques (three.js, supabase-js)
 - `confidentialite.html`, `licences.html` : pages demandées par Google Play
