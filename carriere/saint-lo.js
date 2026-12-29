@@ -1,6 +1,23 @@
+/* Panorama d'une ville : deux vues fines, devant et derrière, posées sur le ciel complet et fondues sur leurs bords. */
+window.Panorama=(T,dome,avant,arriere)=>{
+ const rad=Math.PI/180;
+ for(const [photo,cap,lon,bas,haut] of [[avant,0,32,-12,36],[arriere,180,46,-12,42]]){
+  const N=32,M=20,p=[],u=[],k=[],ix=[];
+  for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
+   const s=i/N,t=j/M,a=(cap+(2*s-1)*lon)*rad,b=(bas+(haut-bas)*t)*rad;
+   p.push(118*Math.sin(a)*Math.cos(b),118*Math.sin(b),-118*Math.cos(a)*Math.cos(b));u.push(s,t);
+   k.push(1,1,1,Math.min(1,i/3,(N-i)/3,(M-j)/5,j));
+   if(i<N&&j<M){const q=j*(N+1)+i;ix.push(q,q+1,q+N+1,q+1,q+N+2,q+N+1)}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(k,4));g.setIndex(ix);
+  const tex=new T.Texture(photo);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;tex.needsUpdate=true;
+  const m=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,vertexColors:true,transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide}));
+  m.renderOrder=-4;m.frustumCulled=false;dome.add(m)
+ }
+};
 /* Le fond photographique reste derrière la piste. La table et les barrières
    sont hors du terrain et ne participent pas aux collisions. */
-window.SaintLo=(T,sc,photo,title,court)=>{
+window.SaintLo=(T,sc,photo,title,court,ville='Saint-Lô')=>{
  const root=new T.Group();root.name='Saint-Lô · remparts';sc.add(root);
  const navy='#102044',gold='#ffd028';
  const solid=color=>new T.MeshStandardMaterial({color,roughness:.8});
@@ -27,6 +44,7 @@ window.SaintLo=(T,sc,photo,title,court)=>{
    label(k,text,w/2,h*.54,116,720)
   })
  }
+ if(photo){
  const tex=new T.Texture(photo);tex.colorSpace=T.SRGBColorSpace;tex.needsUpdate=true;
  const back=new T.MeshBasicMaterial({map:tex,toneMapped:false,transparent:true,depthWrite:false});
  back.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
@@ -49,8 +67,9 @@ window.SaintLo=(T,sc,photo,title,court)=>{
  diffuseColor.a*=1.-smoothstep(.68,1.,vMapUv.y);`)};
  tour.customProgramCacheKey=()=>'allee';
  const dos=put(g,tour,0,0,0,sc);dos.renderOrder=-4}
+ }
  const rive=new T.Group();sc.add(rive);
- for(const [text,bx,bz,ry] of [['PALET BRETON',-1.25,3.6,Math.PI-.12],['SAINT-LÔ',2.55,3.6,Math.PI+.12]]){
+ for(const [text,bx,bz,ry] of [['PALET BRETON',-1.25,3.6,Math.PI-.12],[ville.toUpperCase(),2.55,3.6,Math.PI+.12]]){
   const g=new T.Group();g.position.set(bx,0,bz);g.rotation.y=ry;rive.add(g);
   put(new T.PlaneGeometry(2.76,.70),banner(text),0,.49,.024,g);
   for(const y of [.13,.88])box(0,y,0,2.82,.028,.03,metal,g);
@@ -85,7 +104,7 @@ window.SaintLo=(T,sc,photo,title,court)=>{
  put(new T.PlaneGeometry(.46,.66),number,-.60,.46,-9.16);
  for(const side of [-1,1]){
   const rail=new T.Group();root.add(rail);rail.position.set(side*1.68,0,-7.12);rail.rotation.y=-side*1.44;
-  const sign=banner(side>0?'SAINT-LÔ':'PALET BRETON');
+  const sign=banner(side>0?ville.toUpperCase():'PALET BRETON');
   put(new T.PlaneGeometry(2.76,.70),sign,0,.49,.024,rail);
   for(const y of [.13,.88])box(0,y,0,2.82,.028,.03,metal,rail);
   for(const a of [-1,1]){box(a*1.4,.445,0,.03,.89,.03,metal,rail);box(a*1.4,.02,0,.06,.04,.47,metal,rail)}

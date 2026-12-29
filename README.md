@@ -10,6 +10,7 @@ Jouer : https://charlet183-bot.github.io/palet-breton/
 - `carriere/` : le stade (menu), le concours, le calendrier et le vestiaire
 - `carriere/joueur.js` : les adversaires, leur visage, leur maillot et leurs gestes
 - `carriere/perso.js` : le générateur de personnage
+- `carriere/lieux/` : les panoramas de Carentan, Bayeux et Caen, calculés avec Blender (scènes dans `outils/decors/`)
 - `phys.js` : la physique des palets, la même partout
 - `main.js` : la main du joueur
 - `planche.js` : la planche en peuplier et ses entailles

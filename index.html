@@ -238,11 +238,16 @@ function restoreRound(cp){
 
 /* ---------- Chargement ---------- */
 const files={ciel:'ciel.jpg',lum:'lumiere.jpg',hc:'herbe_c.jpg',hn:'herbe_n.jpg',bc:'planche_c.jpg',bn:'planche_n.jpg',fi:'fibre.jpg',ch:'chant.jpg',tc:'toile_c.jpg',tn:'toile_n.jpg',sn:'peau_n.jpg',ciel2:'ciel_soir.jpg',lum2:'lumiere_soir.jpg'},X={};
-const remparts=route?route.e.city==='Saint-Lô'&&!route.e.night:entree==='match'&&new URLSearchParams(location.search).get('lieu')==='saint-lo';
-if(remparts)files.remparts='remparts.webp';
+// Les villes qui ont leur vrai décor. Caen se joue de nuit, les autres l'après-midi.
+const LIEUX={'saint-lo':['Saint-Lô',false],carentan:['Carentan',false],bayeux:['Bayeux',false],caen:['Caen',true]};
+const auSort=()=>{const q=new URLSearchParams(location.search).get('lieu');if(q)return q;const L=Object.keys(LIEUX).filter(k=>LIEUX[k][1]===!!S.soir&&(S.soir||k!==S.lieu));S.lieu=L[Math.floor(Math.random()*L.length)];save();return S.lieu}; // partie libre : un lieu différent à chaque fois
+const choix=!route&&entree==='match'?auSort():null,lieu=Object.keys(LIEUX).find(k=>route?LIEUX[k][0]===route.e.city&&LIEUX[k][1]===!!route.e.night:k===choix);
+const remparts=!!lieu,lieuNuit=remparts&&LIEUX[lieu][1],pano=remparts&&lieu!=='saint-lo'; // remparts : installation de concours complète
+if(lieu==='saint-lo')files.remparts='carriere/remparts.webp';
+if(pano){for(const v of['avant','arriere','tour'])files['p_'+v]=`carriere/lieux/${lieu}-${v}.webp`;delete files[lieuNuit?'ciel2':'ciel']}
 if(entree==='fonte')for(const k in files)if(!['lum','lum2'].includes(k))delete files[k];
 let nl=0;const nf=Object.keys(files).length;
-try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src=(k==='remparts'?'carriere/':'tex/')+f})))}
+try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src=(f.includes('/')?'':'tex/')+f})))}
 catch(f){$('lt').textContent='Une image n\'a pas chargé. Recharge la page.';return}
 
 let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('lt').textContent="Ce navigateur n'affiche pas la 3D. Essaie avec Chrome ou Safari à jour.";throw e}
@@ -326,9 +331,9 @@ const sun=new T.DirectionalLight('#ffe9c4',4.6);sun.castShadow=true;sun.shadow.m
 let sunWide=null;function sunFor(wide){if(sunWide===wide)return;sunWide=wide;const c=sun.shadow.camera,z=wide?-2.6:BZ;sun.target.position.set(0,.2*wide,z);soir?sun.position.set(1.7,5.6,z+1.3):sun.position.set(5.2,3.5+.2*wide,z-1.1);const a=wide?3.3:.75,b=wide?1.25:.55;Object.assign(c,{left:-a,right:a,top:b,bottom:-b,near:1,far:12});c.updateProjectionMatrix();sun.shadow.needsUpdate=true}sunFor(true);
 
 /* Ciel et horizon : la même photo */
-const domeJ=tx(X.ciel,1),domeS=tx(X.ciel2,1),prairie={value:new T.Vector3(.150,.215,.030)};
+const domeJ=tx(X.ciel||X.p_tour,1),domeS=tx(X.ciel2||X.p_tour,1),prairie={value:new T.Vector3(.150,.215,.030)};
 const dome=(()=>{const g=new T.BufferGeometry(),p=[],u=[],ix=[],N=96,M=36,V1=1180/2048;for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const a=(i/N-.5)*2*Math.PI,b=j/M*V1*Math.PI;p.push(Math.sin(b)*Math.cos(a)*120,Math.cos(b)*120,Math.sin(b)*Math.sin(a)*120);u.push(i/N,1-j/M);if(i<N&&j<M){const q=j*(N+1)+i;ix.push(q,q+1,q+N+1,q+1,q+N+2,q+N+1)}}
-g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);const m=add(g,new T.MeshBasicMaterial({map:domeJ,side:T.DoubleSide,toneMapped:false,depthWrite:false}));m.renderOrder=-2;m.frustumCulled=false;return m})();
+g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);const m=add(g,new T.MeshBasicMaterial({map:domeJ,side:T.DoubleSide,toneMapped:false,depthWrite:false}));m.renderOrder=-2;m.frustumCulled=false;if(pano)window.Panorama(T,m,X.p_avant,X.p_arriere);return m})();
 
 /* Pelouse : photo de gazon, cassée pour ne pas voir la répétition, qui se fond dans l'horizon */
 {const m=mat({map:tx(X.hc,1,30),normalMap:tx(X.hn,0,30),normalScale:v2(1.1),roughness:.95,envMapIntensity:.8,transparent:true});
@@ -354,7 +359,7 @@ const A=[-1.55,2.12,-7.4],B=[1.75,2.18,-7.6],C=[-3.2,2.5,-11.5],E=[3.2,2.45,-11.
 brin(A,B,.30,11);brin(C,E,.35,15);brin(A,F,.35,13);brin(B,H,.35,13);brin(A,C,.2,8);brin(B,E,.2,8);
 for(const[x,y,z]of[A,B,C,E])add(new T.CylinderGeometry(.022,.03,y+.04,8),bois,x,y/2,z,0,guir)}
 const vers=new T.PointLight('#ffc98c',0,9,1.6);vers.position.set(.1,2.0,BZ-1.2);sc.add(vers);
-function moment(v){soir=v;document.body.classList.toggle('soir',v);guir.visible=v;F.nuit(v);sc.environment=v?envS:envJ;dome.material.map=v?domeS:domeJ;sun.color.set(v?'#ffd9ae':'#ffe9c4');sun.intensity=v?1.9:4.6;vers.intensity=v?1.5:0;ren.toneMappingExposure=v?1.12:1;prairie.value.set(...(v?[.050,.070,.026]:[.150,.215,.030]));sunWide=null;sunFor(phase=='aim');$('bamb').lastChild.textContent=v?'Soir de fête':'Après-midi'}
+function moment(v){soir=v;document.body.classList.toggle('soir',v);guir.visible=v;F.nuit(v);sc.environment=v?envS:envJ;dome.material.map=v?domeS:domeJ;sun.color.set(v?'#ffd9ae':'#ffe9c4');sun.intensity=v?1.9:4.6;vers.intensity=v?1.5:0;ren.toneMappingExposure=v?1.12:1;prairie.value.set(...(v?[.050,.070,.026]:pano?[.128,.222,.040]:[.150,.215,.030]));sunWide=null;sunFor(phase=='aim');$('bamb').lastChild.textContent=v?'Soir de fête':'Après-midi'}
 
 /* Petit Gwenn-ha-du planté derrière la planche */
 const vent={value:0};
@@ -430,7 +435,7 @@ if(route&&!remparts){
  }
  if(e.place===5){for(let i=0;i<4;i++){box(0,4.1,z+2*i,10,.18,.16,dark);for(const x of [-4.6,4.6])box(x,2,z+2*i,.18,4,.18,dark)}box(0,4.3,z+2.6,10,.12,8,dark)}
 }
-const marque=remparts?window.SaintLo(T,sc,X.remparts,route?.e.title||'Open de Saint-Lô',route?route.pairs.indexOf(duel)+1:1):null;
+const marque=remparts?window.SaintLo(T,sc,X.remparts,route?.e.title||'Open de '+LIEUX[lieu][0],route?route.pairs.indexOf(duel)+1:1,LIEUX[lieu][0]):null;
 F=window.Fete(T,sc,cam,{BZ,BH,BT,remparts});
 /* Vibration : longue et sourde sur le bois, double coup sec entre palets, à peine sensible dans l'herbe */
 let vib_=[0,0];function vibre(m,j,b){if(S.vib===false||!navigator.vibrate||j<.5||(m!='fer'&&b!==shot))return;const n=clamp(m=='fer'?j/3.5:(j-1.5)/8,0,1),f=m=='fer'?n*1.4:m=='bois'?n:n*.3,t=performance.now();if(t-vib_[0]<110&&f<=vib_[1])return;vib_=[t,f];
@@ -526,7 +531,7 @@ const joueurDe=(id,maillot,club)=>{const v=Circuit.rival(id);return{nom:v.nom,id
 const tenue=()=>{if(lig())return{nom:adv(),graine:lien?graineSure(lien.persoAutre):null};if(!route)return{nom:opp.nom};
  if(partner())return joueurDe(route.mates[0],'equipe-joueur',Circuit.towns[Circuit.c.base]?.city);
  const ville=Circuit.rival(duel.r).city;return joueurDe(route.e.team&&P.n[1]<=2&&kindNow==='p'?route.mates[duel.r]:duel.r,'equipe-'+duel.r,ville)};
-function start(m,arg){mode=m;resetPaths();$('walkSpeed').hidden=!live();if(live())clearB();over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:nouveau(),lvl:S.lvl};const nuit=remparts?false:(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
+function start(m,arg){mode=m;resetPaths();$('walkSpeed').hidden=!live();if(live())clearB();over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:nouveau(),lvl:S.lvl};const nuit=remparts?lieuNuit:(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
   if(m=='coupe'){clearB();phase='count';hud();panel(opp.t,TOURS.map((t,i)=>(i<tour?'Gagné contre ':i==tour?'Maintenant : ':'Ensuite : ')+t.nom).join('. ')+`. Partie en ${cible_()} points.`,'Jouer',()=>{paused=false;show('sheet',0);round()});return}
   route&&m==='ia'?restoreRound(route.check):tr?train():m=='defi'?defi(arg):round();
   if(!S.vu&&m!='ligne'&&!window.__stop){S.vu=1;save();panel('Comment lancer','Pose le doigt en bas de l\'écran et glisse vers le haut d\'un seul geste vif. Plus le geste est long, plus le palet va loin. Le rond en bas à gauche incline le palet : vers le haut il se plante, à gauche il dévie à droite et inversement.','Compris',()=>{paused=false;show('sheet',0)})}}
@@ -965,7 +970,7 @@ const loop=n=>{const raw=(n-last)/1000||0,dt=Math.min(.05,raw);last=n;tick(dt);
   if(raw<1.5&&!document.hidden){slow+=raw>.2?18:raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else pr=.8;ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
   if(!window.__stop)requestAnimationFrame(loop)};
 if(location.port)window.__palet={PL,retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
-moment(remparts?false:S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title=route?route.e.city+' · '+duel.label:'Palet breton';window.__ready=1;requestAnimationFrame(loop);
+moment(remparts?lieuNuit:S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title=route?route.e.city+' · '+duel.label:'Palet breton';window.__ready=1;requestAnimationFrame(loop);
 {const b={match:'bmatch',regles:'breg',reglages:'bregl',duo:'bduo',defi:'bdefi',coupe:'bcoupe'}[entree];if(route)start('ia');else if(entree==='train')start('train');else if(entree==='ligne'){hub();$('nret').textContent='Retour au stade'}else if(b)$(b).onclick()}
 })()}
 </script></body></html>
