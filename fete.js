@@ -1,6 +1,6 @@
 /* Décor vivant et effets : éclats, traînée, cercles de mesure, ardoise, bolée, mouettes, lucioles, confettis.
    Rien ici ne touche aux règles ni à la physique : on peut tout couper sans changer une partie. */
-window.Fete=(T,sc,cam,{BZ,BH,BT})=>{
+window.Fete=(T,sc,cam,{BZ,BH,BT,remparts})=>{
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a),JAUNE='#ffc91f';
 /* ---------- Éclats (bois, étincelles, herbe) et lucioles : des points ---------- */
 const nuage=(N,add)=>{const g=new T.BufferGeometry(),p=new Float32Array(N*3).fill(-50),c=new Float32Array(N*4),t=new Float32Array(N);
@@ -34,7 +34,7 @@ function mesure(x,z,r){zt=r;if(r){zr=.02;zone.position.set(x,BT+.0012,z);zone.vi
 let ne=0;function eclat(b){const m=ecl[ne=(ne+1)%4];m.position.set(b.x,b.y+.004,b.z);m.userData.t=0;m.visible=true}
 /* ---------- Ardoise des points ---------- */
 const ac=document.createElement('canvas');ac.width=512;ac.height=560;const ax=ac.getContext('2d'),at=new T.CanvasTexture(ac);at.colorSpace=T.SRGBColorSpace;at.anisotropy=8;
-const ard=new T.Group();ard.position.set(.62,0,-6.15);ard.scale.setScalar(1.12);ard.rotation.set(-.10,-.16,0);sc.add(ard);
+const ard=new T.Group();ard.position.set(.62,0,-6.15);ard.scale.setScalar(1.12);ard.rotation.set(-.10,-.16,0);if(!remparts)sc.add(ard);
 {const bois=new T.MeshStandardMaterial({color:'#8a6238',roughness:.85}),b=(w,h,d,x,y,z,m=bois)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;ard.add(o);return o};
 b(.36,.40,.012,0,.40,0,[bois,bois,bois,bois,new T.MeshStandardMaterial({map:at,roughness:.9,envMapIntensity:.5}),bois]);b(.41,.026,.026,0,.612,0);b(.41,.026,.026,0,.188,0);b(.026,.62,.026,-.192,.31,0);b(.026,.62,.026,.192,.31,0)}
 let clef='';function ardoise(n,s,but){const k=[n,s,but].join();if(k==clef)return;clef=k;ax.fillStyle='#262b2d';ax.fillRect(0,0,512,560);
@@ -43,7 +43,7 @@ let clef='';function ardoise(n,s,but){const k=[n,s,but].join();if(k==clef)return
   const ligne=(a,b,c,d)=>{for(let i=0;i<3;i++){ax.strokeStyle='rgba(244,242,232,.55)';ax.lineWidth=5;ax.beginPath();ax.moveTo(a+rnd(-2,2),b);ax.lineTo(c+rnd(-2,2),d);ax.stroke()}};
   if(!n){craie('Palet',256,240,150);craie('breton',256,390,150)}else{craie(n[0],134,84,66,220);craie(n[1],378,84,66,220);ligne(256,30,256,440);ligne(30,112,482,112);craie(s[0],134,366,270,230);craie(s[1],378,366,270,230);craie(but,256,522,66,460)}at.needsUpdate=true}
 /* ---------- Bolée et bouteille de limonade, posées dans l'herbe ---------- */
-{const tour=(p,m,x,z)=>{const o=new T.Mesh(new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),36),m);o.position.set(x,0,z);o.castShadow=o.receiveShadow=true;sc.add(o);return o};
+if(!remparts){const tour=(p,m,x,z)=>{const o=new T.Mesh(new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),36),m);o.position.set(x,0,z);o.castShadow=o.receiveShadow=true;sc.add(o);return o};
 const M=o=>new T.MeshStandardMaterial(o);
 tour([[0,0],[.040,0],[.042,.01],[.042,.17],[.036,.20],[.016,.245],[.014,.285],[.017,.288],[.017,.30],[0,.30]],M({color:'#1d3a1c',roughness:.12,metalness:.1,envMapIntensity:1.6}),-.66,-5.95);
 const et_=document.createElement('canvas');et_.width=256;et_.height=128;const k=et_.getContext('2d');k.fillStyle='#f0e6cf';k.fillRect(0,0,256,128);k.fillStyle='#8f3d25';k.font='800 50px "Barlow Condensed",sans-serif';k.textAlign='center';k.fillText('LIMONADE',128,70,220);k.fillRect(30,90,196,6);const tx=new T.CanvasTexture(et_);tx.colorSpace=T.SRGBColorSpace;

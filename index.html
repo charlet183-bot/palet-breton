@@ -170,7 +170,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <script src="config.js"></script>
 <script src="net.js"></script>
 <script src="ligue.js"></script>
-<script src="fete.js"></script>
+<script src="fete.js"></script><script src="carriere/saint-lo.js"></script>
 <script src="planche.js"></script>
 <script>
 {
@@ -236,9 +236,11 @@ function restoreRound(cp){
 
 /* ---------- Chargement ---------- */
 const files={ciel:'ciel.jpg',lum:'lumiere.jpg',hc:'herbe_c.jpg',hn:'herbe_n.jpg',bc:'planche_c.jpg',bn:'planche_n.jpg',fi:'fibre.jpg',ch:'chant.jpg',tc:'toile_c.jpg',tn:'toile_n.jpg',sn:'peau_n.jpg',ciel2:'ciel_soir.jpg',lum2:'lumiere_soir.jpg'},X={};
+const remparts=route?route.e.city==='Saint-Lô'&&!route.e.night:entree==='match'&&new URLSearchParams(location.search).get('lieu')==='saint-lo';
+if(remparts)files.remparts='remparts.webp';
 if(entree==='fonte')for(const k in files)if(!['lum','lum2'].includes(k))delete files[k];
 let nl=0;const nf=Object.keys(files).length;
-try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src='tex/'+f})))}
+try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src=(k==='remparts'?'carriere/':'tex/')+f})))}
 catch(f){$('lt').textContent='Une image n\'a pas chargé. Recharge la page.';return}
 
 let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('lt').textContent="Ce navigateur n'affiche pas la 3D. Essaie avec Chrome ou Safari à jour.";throw e}
@@ -354,6 +356,7 @@ function moment(v){soir=v;document.body.classList.toggle('soir',v);guir.visible=
 
 /* Petit Gwenn-ha-du planté derrière la planche */
 const vent={value:0};
+if(!remparts)
 {const c=document.createElement('canvas');c.width=672;c.height=432;const k=c.getContext('2d');k.fillStyle='#f1efe8';k.fillRect(0,0,672,432);k.fillStyle='#17181a';for(let i=0;i<9;i+=2)k.fillRect(0,i*48,672,48);k.fillStyle='#f1efe8';k.fillRect(0,0,272,192);k.fillStyle='#17181a';
 const her=(x,y,q)=>{const P=a=>{k.beginPath();a.forEach(([u,v],i)=>k[i?'lineTo':'moveTo'](x+u*q,y+v*q));k.fill()};P([[0,-.1],[.06,.15],[.24,.5],[.09,.42],[0,.62],[-.09,.42],[-.24,.5],[-.06,.15]]);for(const[a,b]of[[0,-.36],[-.24,-.16],[.24,-.16]])P([[a,b-.13],[a+.09,b],[a,b+.13],[a-.09,b]])};
 for(const[y,n]of[[36,4],[96,3],[156,4]])for(let i=0;i<n;i++)her(136+(i-(n-1)/2)*64,y,40);
@@ -370,7 +373,7 @@ const g=new T.PlaneGeometry(.72,.463,36,10);g.translate(.36,0,0);const x=.60,z=-
 add(new T.CylinderGeometry(.008,.010,1.36,10),mat({color:'#b98d5a',roughness:.7}),x,.66,z);add(new T.SphereGeometry(.014,12,10),mat({color:'#d9b25a',metalness:.8,roughness:.3}),x,1.345,z)}
 
 // Scénographie hors des lignes de jeu. Matériaux partagés entre les objets.
-if(route){
+if(route&&!remparts){
  const e=route.e,z=-10.6,wood=mat({color:'#835438'}),cream=mat({color:'#fff1d2'}),dark=mat({color:'#26404a'}),paint=mat({color:['#974936','#195f77','#c16a42','#336146','#ba4423','#394757'][e.place]});
  const box=(x,y,d,w,h,l,m)=>add(new T.BoxGeometry(w,h,l),m,x,y,d);
  const rod=(x,y,d,r,h,m)=>add(new T.CylinderGeometry(r,r,h,10),m,x,y,d);
@@ -425,7 +428,8 @@ if(route){
  }
  if(e.place===5){for(let i=0;i<4;i++){box(0,4.1,z+2*i,10,.18,.16,dark);for(const x of [-4.6,4.6])box(x,2,z+2*i,.18,4,.18,dark)}box(0,4.3,z+2.6,10,.12,8,dark)}
 }
-F=window.Fete(T,sc,cam,{BZ,BH,BT});
+const marque=remparts?window.SaintLo(T,sc,X.remparts,route?.e.title||'Open de Saint-Lô',route?route.pairs.indexOf(duel)+1:1):null;
+F=window.Fete(T,sc,cam,{BZ,BH,BT,remparts});
 /* Vibration : longue et sourde sur le bois, double coup sec entre palets, à peine sensible dans l'herbe */
 let vib_=[0,0];function vibre(m,j,b){if(S.vib===false||!navigator.vibrate||j<.5||(m!='fer'&&b!==shot))return;const n=clamp(m=='fer'?j/3.5:(j-1.5)/8,0,1),f=m=='fer'?n*1.4:m=='bois'?n:n*.3,t=performance.now();if(t-vib_[0]<110&&f<=vib_[1])return;vib_=[t,f];
   try{navigator.vibrate(m=='fer'?[12+22*n|0,26,8+14*n|0]:m=='bois'?6+44*n*n|0:7)}catch(e){}}
@@ -496,7 +500,7 @@ const best=o=>Math.min(9,...palets(o).map(rang));
 const balayer=()=>{for(const b of palets(0).concat(palets(1)))if(!onBoard(b))rm(b)}; // un palet au sol est retiré
 const cm=d=>d<.0015?'collé au maître':d<.0095?`à ${Math.max(2,Math.round(d*1000))} mm du maître`:`à ${Math.round(d*100)} cm du maître`;
 const tileOf=(k,o)=>k=='m'?12:o*6+P.N[o]-P.n[o];
-function hud(){document.body.classList.toggle('inv',lig()&&moi===1);const[a,b]=names(),tr=mode=='train',df=mode=='defi',so=tr||df;$('na').textContent=tr?'Posés':df?'Défi':a;$('nb').textContent=tr?'cm, record':df?'palets restants':b;const s=aff||P.s;$('pa').textContent=df?def+1:s[0];$('pb').textContent=df?P.n[0]:s[1]??'–';if(so)F.ardoise(null);else F.ardoise([a,b],s,'en '+cible_());mene(so);$('sa').className=turn==0&&!so?'on':'';$('sb').className=turn==1&&!so?'on':'';
+function hud(){document.body.classList.toggle('inv',lig()&&moi===1);const[a,b]=names(),tr=mode=='train',df=mode=='defi',so=tr||df;$('na').textContent=tr?'Posés':df?'Défi':a;$('nb').textContent=tr?'cm, record':df?'palets restants':b;const s=aff||P.s;if(marque)marque(s);$('pa').textContent=df?def+1:s[0];$('pb').textContent=df?P.n[0]:s[1]??'–';if(so)F.ardoise(null);else F.ardoise([a,b],s,'en '+cible_());mene(so);$('sa').className=turn==0&&!so?'on':'';$('sb').className=turn==1&&!so?'on':'';
   $('left').replaceChildren(...(so?[0]:[0,1]).flatMap(o=>[...Array(P.N[o])].map((_,i)=>{const e=document.createElement('i');const nr=P.n[o];e.className=(o?'b':'')+(i>=nr?' x':!so&&kindNow=='p'&&o==turn&&/^(aim|ai|att)$/.test(phase)&&i>=nr-(nr%2||2)?' j':'');return e})))}
 /* Qui a le point, et avec combien de palets : cercles sur la planche et pastille à côté du score */
 let aff=null,chaud=[0,0];const cote_=()=>lig()?moi:0;
@@ -512,7 +516,7 @@ const cmc=d=>d>8?'–':d<.0015?'collé':d<.0095?Math.max(2,Math.round(d*1000))+'
 function bilan(){if(!P||!P.st||!mode)return;const[a,b]=P.st,n=names(),L=[['Meilleur palet',cmc(a.best),cmc(b.best),b.best-a.best],['Palets posés',`${a.pose}/${a.lance}`,`${b.pose}/${b.lance}`,a.pose/(a.lance||1)-b.pose/(b.lance||1)],['Palets chassés',a.chasse,b.chasse,a.chasse-b.chasse],['Mènes gagnées',a.menes,b.menes,a.menes-b.menes]];
   const c=(t,k)=>{const e=document.createElement(k&&k!='h'?'b':'span');e.textContent=t;if(k)e.className=k;return e};
   $('bil').replaceChildren(c(n[0],'h'),c(''),c(n[1],'h'),...L.flatMap(([t,x,y,d])=>[c(x,d>0?'g':'n'),c(t),c(y,d<0?'g':'n')]));show('bil',1)}
-function start(m,arg){mode=m;over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:'Maël',lvl:S.lvl};const nuit=(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
+function start(m,arg){mode=m;over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:'Maël',lvl:S.lvl};const nuit=remparts?false:(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
   if(m=='coupe'){clearB();phase='count';hud();panel(opp.t,TOURS.map((t,i)=>(i<tour?'Gagné contre ':i==tour?'Maintenant : ':'Ensuite : ')+t.nom).join('. ')+`. Partie en ${cible_()} points.`,'Jouer',()=>{paused=false;show('sheet',0);round()});return}
   route&&m==='ia'?restoreRound(route.check):tr?train():m=='defi'?defi(arg):round();
   if(!S.vu&&m!='ligne'&&!window.__stop){S.vu=1;save();panel('Comment lancer','Pose le doigt en bas de l\'écran et glisse vers le haut d\'un seul geste vif. Plus le geste est long, plus le palet va loin. Le rond en bas à gauche incline le palet : vers le haut il se plante, à gauche il dévie à droite et inversement.','Compris',()=>{paused=false;show('sheet',0)})}}
@@ -831,7 +835,7 @@ let fv=0;function camera(dt){let p,l,k=4;
   else if(phase=='fly'&&suit()&&!shot.sol){const b=shot,s=clamp((b.z-BZ-.4)/4,0,1);if(b.bois){p=V(b.x*.4,.88,BZ+.94);l=V(b.x*.45,-.01,BZ+.02);k=7}else{p=V(b.x*.55,clamp(b.y+.30,.88,2.4),Math.max(b.z+.34,BZ+.94));l=V(b.x*.7,b.y*.42*s,Math.max(b.z-2.3,BZ+.02));k=9}}
   else if(phase=='fly'){const b=shot;if(b.z>BZ+2&&!b.bois&&!b.sol){p=V(0,1.55,.25);l=V(b.x*.4,clamp(.4+(b.y-1.05)*.95,.4,1.4),BZ);k=5}else{p=V(b.x*.25,.98,BZ+1.05);l=V(b.x*.35,-.02,BZ+.03);k=6}}
   else if(phase=='rest'){const b=shot,x=clamp(b.x,-.4,.4),z=clamp(b.z,BZ-.5,BZ+.45);p=V(x*.8,.60,z+.46);l=V(x*.85,-.02,z-.02);k=3.2}
-  else{p=V(0,1.55,.35);l=V(0,.40,BZ);k=6}
+  else{p=V(0,1.55,.35);l=V(0,remparts?.61:.40,BZ);k=6}
   const a=1-Math.exp(-k*dt);cp.lerp(p,a);cl.lerp(l,a);
   if(phase=='fly'&&suit()&&!top_&&!shot.bois&&!shot.sol){const g=cp.z-cl.z,h=Math.atan2(shot.y-cp.y,Math.max(.2,cp.z-shot.z))-.24;if(h>Math.atan2(cl.y-cp.y,g))cl.y=cp.y+Math.tan(h)*g} // le palet reste dans le cadre
   cam.position.copy(cp);cam.lookAt(cl);
@@ -867,7 +871,7 @@ const loop=n=>{const raw=(n-last)/1000||0,dt=Math.min(.05,raw);last=n;tick(dt);
   if(raw<1.5&&!document.hidden){slow+=raw>.2?18:raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else pr=.8;ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
   if(!window.__stop)requestAnimationFrame(loop)};
 if(location.port)window.__palet={PL,retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
-moment(S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title=route?route.e.city+' · '+duel.label:'Palet breton';window.__ready=1;requestAnimationFrame(loop);
+moment(remparts?false:S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title=route?route.e.city+' · '+duel.label:'Palet breton';window.__ready=1;requestAnimationFrame(loop);
 {const b={match:'bmatch',regles:'breg',reglages:'bregl',duo:'bduo',defi:'bdefi',coupe:'bcoupe'}[entree];if(route)start('ia');else if(entree==='train')start('train');else if(entree==='ligne'){hub();$('nret').textContent='Retour au stade'}else if(b)$(b).onclick()}
 })()}
 </script></body></html>
