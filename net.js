@@ -26,6 +26,8 @@ class Lien{
   envoyer(t,d){const m={k:'m',n:++this.n,t,d};this.att.set(m.n,m);this.brut(m)}
   rx(m){if(!m||typeof m!='object'||m.id===this.id||typeof m.id!='string')return;
     if(m.k=='salut'){if(m.h===this.hote){if(!this.autre)this.on.conflit&&this.on.conflit();return}
+      // Avant le début, un ami qui ferme puis rouvre le lien reprend sa place.
+      if(this.autre&&m.id!==this.autre&&!this.joue&&Date.now()-this.vie>3500){this.autre=null;this.att.clear();this.vu.clear()}
       if(!this.autre){this.autre=m.id;this.nomAutre=String(m.nom||'Adversaire').slice(0,12);this.persoAutre=m.p;this.vie=Date.now();this.battre();this.on.pret&&this.on.pret()}}
     if(m.id!==this.autre)return;this.vie=Date.now();
     if(m.k=='ok')this.att.delete(m.n);

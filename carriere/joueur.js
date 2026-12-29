@@ -48,7 +48,7 @@ function photoJoueur(T,qui,w,h,joie=0,tour=.25){
  const c=new T.PerspectiveCamera(22,w/h,.1,30),H=joie?2.25:2.02,d=Math.max(H,.95*h/w)/2/Math.tan(11*Math.PI/180);c.position.set(0,H/2+.15,d+.2);c.lookAt(0,H/2-.05,0);r.render(s,c);
  const url=r.domElement.toDataURL('image/png');r.dispose();r.forceContextLoss();return url}
 function lumierePhoto(T,s){s.add(new T.HemisphereLight('#e4efff','#4a5a40',1.9));const a=new T.DirectionalLight('#ffe9c4',2.6),b=new T.DirectionalLight('#9fc0ff',1.4);a.position.set(2,3,3);b.position.set(-3,2,-2);s.add(a,b)}
-function joueurTerrain(T,sc){
+function joueurTerrain(T,sc,charger=()=>{}){
  const PI=Math.PI,lerp=(a,b,t)=>a+(b-a)*t,borne=(x,a,b)=>Math.max(a,Math.min(b,x));
  let restes=[];const garde=o=>(restes.push(o),o);
  /* Un volume = des anneaux empilés, arrondis entre eux. rangs : [hauteur, demi-largeur, demi-profondeur, décalage avant] */
@@ -119,15 +119,18 @@ function joueurTerrain(T,sc){
  const body=grp(actor,0,0,0),head=grp(body,0,.575,.004);
  const sides=[-1,1].map(a=>{const arm=grp(body,a*.192,.428,-.004),fore=grp(arm,0,-.29,0),thigh=grp(actor,.09*a,0,0),shin=grp(thigh,0,-.43,0),foot=grp(shin,0,-.43,0);return {a,arm,fore,thigh,shin,foot}});
  const arm=sides[1],palm=new T.Object3D();palm.position.set(0,-.325,.035);arm.fore.add(palm);
- let cle='',S=1,ouverts=null,fermes=null;
+ const tenues=new Map();let cle='',S=1,ouverts=null,fermes=null;
  function vide(g){for(const o of [...g.children])if(o.isMesh)g.remove(o)}
  function habille(qui){
-  const c=JSON.stringify([qui.graine,qui.nom,qui.id,qui.club,qui.maillot,qui.age]);if(c===cle)return;cle=c;
-  for(const g of [body,head,...sides.flatMap(s=>[s.arm,s.fore,s.thigh,s.shin,s.foot])])vide(g);
-  for(const o of restes)o.dispose();restes=[];
+  const c=JSON.stringify([qui.graine,qui.nom,qui.id,qui.club,qui.maillot,qui.age]);if(c===cle)return;const os=[body,head,...sides.flatMap(s=>[s.arm,s.fore,s.thigh,s.shin,s.foot])];
+  cle=c;for(const g of os)vide(g);
+  // Garde-robe : un joueur déjà vu se rhabille sans rien recalculer.
+  const vu=tenues.get(c);if(vu){tenues.delete(c);tenues.set(c,vu);S=vu.S;head.scale.setScalar(vu.crane);tissu.map=vu.maillot;ouverts=vu.ouverts;fermes=vu.fermes;visage.map=ouverts;sides.forEach((s,i)=>s.arm.position.x=vu.bras[i]);for(const [g,o] of vu.pieces)g.add(o);return}
+  while(tenues.size>=5){const [k,v]=tenues.entries().next().value;for(const o of v.restes)o.dispose();tenues.delete(k)}
+  restes=[];
   const L=allure(qui),{peau,femme,gros}=L,ep=femme?.90:1+.04*gros,v=.030*gros;S=L.taille;head.scale.setScalar(L.crane||1);
   // Tronc
-  tissu.map=maillot(L);tissu.needsUpdate=true;
+  if(!tissu.map)tissu.needsUpdate=true;tissu.map=maillot(L);
   let k=atelier(32);k.forme('#fff',[[.055,.152+v+(femme?.010:0),.112+v,v*.5],[.10,.153+v+(femme?.004:0),.116+v*1.4,v],[.19,(femme?.138:.153)+v,.112+v*1.5,v],[.30,(femme?.155:.171)+v*.6,.122+v*.6+(femme?.010:0),v*.4+(femme?.008:0)],[.38,.180*ep,.118,0],[.43,.180*ep,.106,-.004],[.468,.160*ep,.092,-.006],[.505,.112,.076,-.004],[.533,.074,.066,.002]],0,0,5);k.maille(body,tissu);
   k=atelier(24);k.forme(L.bas,[[-.115,0,0],[-.10,.070,.060],[-.05,.142,.100],[.01,.160+v*.6,.112+v*.5],[.075,.156+v*.8,.108+v]]);
   k.forme(nuance(peau,-.08),[[.47,.060,.058,-.006],[.54,.052,.054,-.002],[.60,.050,.054,.004],[.63,.050,.054,.006]]);
@@ -135,7 +138,7 @@ function joueurTerrain(T,sc){
   k.boule('#161c26',-.170-v,.015,.045,.034,.056,.056);k.boule('#4d5866',-.178-v,.035,.095,.026,.006,.016);k.maille(body,simple);
   // Tête
   k=atelier(40);{const s=FIN,h0=s[0][0],h1=s.at(-1)[0];k.grille('#fff',s.length-1,(j,a)=>[s[j][1]*Math.sin(a),s[j][0],s[j][3]+s[j][2]*Math.cos(a),(s[j][0]-h0)/(h1-h0)])}
-  ouverts=peindre(L,false);fermes=peindre(L,true);visage.map=ouverts;visage.needsUpdate=true;k.maille(head,visage);
+  ouverts=peindre(L,false);fermes=peindre(L,true);if(!visage.map)visage.needsUpdate=true;visage.map=ouverts;k.maille(head,visage);
   k=atelier(18);const nez=nuance(peau,-.03);k.forme(nez,[[.066,0,0,.090],[.069,.008,.009,.092],[.076,.0105,.0135,.092],[.086,.0075,.010,.091],[.102,.0065,.009,.090],[.118,.006,.004,.089],[.122,0,0,.088]]);
   for(const a of [-1,1]){k.boule(nez,a*.0085,.074,.090,.0055,.005,.0075);k.boule(peau,a*.076,.090,-.004,.008,.024,.015);k.boule(nuance(peau,-.25),a*.081,.091,-.002,.004,.014,.008)}if(L.nezRouge)k.boule('#e01f1f',0,.077,.110,.0175,.0175,.0175);k.maille(head,simple);
   // Cheveux, barbe : une coque posée sur le crâne, entre deux lignes
@@ -180,8 +183,9 @@ function joueurTerrain(T,sc){
    k=atelier(20);if(J){k.forme(peau,[[-.42,.033,.038],[-.36,.036,.042],[-.22,.050,.058,-.012],[-.12,.050,.058,-.010],[-.03,.050,.054],[.03,.046,.050]]);k.forme('#f1efe9',[[-.44,.036,.042],[-.36,.0385,.045],[-.30,.0435,.050,-.004],[-.298,.040,.046,-.004]])}
    else k.forme(L.bas,[[-.455,.054,.064],[-.41,.056,.066],[-.22,.061,.072,-.008],[-.08,.064,.070],[.02,.060,.064],[.04,.04,.045]]);k.maille(s.shin,simple);
    k=atelier(20);k.forme('#dcdcd8',[[-.078,0,0,.05],[-.078,.052,.134,.05],[-.066,.056,.139,.05],[-.056,.054,.136,.05]],0,0,2);k.forme(L.chaussure,[[-.058,.053,.133,.050],[-.030,.051,.122,.044],[-.005,.047,.092,.022],[.022,.043,.060,.002],[.040,.040,.050,0]]);for(const y of [0,1,2])k.boule(L.chaussure==='#24272d'?'#c9c9c9':'#4b4f57',0,-.004-y*.010,.078+y*.022,.022,.003,.004);k.maille(s.foot,simple)}
+  tenues.set(c,{S,crane:L.crane||1,maillot:tissu.map,ouverts,fermes,restes,bras:sides.map(s=>s.arm.position.x),pieces:os.flatMap(g=>g.children.filter(o=>o.isMesh).map(o=>[g,o]))});
+  for(const t of [tissu.map,ouverts,fermes])charger(t)
  }
- habille({nom:'Maël'});
  const shade=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x151109,transparent:true,opacity:.35,depthWrite:false}));
  shade.rotation.x=-PI/2;shade.scale.set(.32,.23,1);sc.add(shade);
  let time=0,steps=0,yaw=-1.57,disc=null;
@@ -201,7 +205,7 @@ function joueurTerrain(T,sc){
   actor.rotation.y=yaw;shade.position.set(x-.08,.008,z);
   body.rotation.y=weight*.11*Math.sin(phase);body.rotation.z=appui;body.rotation.x=.045+look*.07+.13*wind+.89*bendDown;
   head.rotation.x=look*.24+.04*Math.sin(time*1.3);head.rotation.y=.09*Math.sin(time*.8)+.05*Math.sin(time*1.9)-body.rotation.y*.7;head.rotation.z=-appui*.8+.025*Math.sin(time*.6);
-  const clin=time%3.7<.13||time%9.1<.12,m=clin?fermes:ouverts;if(visage.map!==m)visage.map=m;
+  const clin=time%3.7<.13||time%9.1<.12,m=clin?fermes:ouverts;if(m&&visage.map!==m)visage.map=m;
   for(const limb of sides){
    const {a,arm,fore,thigh,shin,foot}=limb;
    const q=phase+(a<0?PI:0),swing=Math.sin(q)*weight;

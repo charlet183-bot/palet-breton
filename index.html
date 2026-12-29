@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Palet breton</title>
-<script>const MODES=['ligne','duo','defi','coupe','match','regles','reglages','carriere','train','fonte'],entree=new URLSearchParams(location.search).get('mode');if(!MODES.includes(entree))location.replace('./carriere/index.html')</script>
+<script>const MODES=['ligne','duo','defi','coupe','match','regles','reglages','carriere','train','fonte'],PARAM=new URLSearchParams(location.search),DUEL=(PARAM.get('duel')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),entree=PARAM.get('mode')||(DUEL.length===4?'ligne':null);if(!MODES.includes(entree))location.replace('./carriere/index.html')</script>
 <meta name="description" content="Le palet breton sur téléphone : vrais palets en fonte, vraies règles, matchs classés en ligne et tournoi chaque semaine.">
 <meta name="theme-color" content="#14171a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icone-192.png"><link rel="apple-touch-icon" href="img/icone-192.png">
-<meta property="og:title" content="Palet breton"><meta property="og:description" content="Vrais palets, vraies règles, matchs classés en ligne."><meta property="og:image" content="https://charlet183-bot.github.io/palet-breton/img/banniere.jpg">
+<meta property="og:title" content="Viens me battre au palet breton"><meta property="og:description" content="Touche le lien et on joue, rien à installer."><meta property="og:image" content="https://charlet183-bot.github.io/palet-breton/img/banniere.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(lib/barlow-500.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(lib/barlow-600.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(lib/barlow-800.woff2) format("woff2")}</style>
 <style>
@@ -120,12 +120,14 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
     <div id="stats"></div>
     <button class="go" id="ncl">Chercher un match</button>
     <div id="tour"><div><b>Tournoi de la semaine</b><span id="tt"></span></div><button id="ntr">Jouer</button></div>
-    <div class="row"><button id="nclas">Classement</button><button id="npri">Partie privée</button></div></div>
+    <button id="ninv">Inviter un ami</button>
+    <div class="row"><button id="nclas">Classement</button><button id="npri">J'ai un code</button></div></div>
   <div id="nr" class="vue" hidden><h2 id="nrt">Recherche</h2><div id="tourne"></div><p id="nrp"></p><button id="nann">Annuler</button></div>
   <div id="nc" class="vue" hidden><h2>Classement</h2><div class="row seg" id="ncs"><button data-v="0">Général</button><button data-v="1">Tournoi</button></div><ol id="ncl2"></ol><button id="nsup">Supprimer mon profil</button><button class="retv">Retour</button></div>
-  <div id="np" class="vue" hidden><h2>Partie privée</h2><p>Sans points, avec un ami.</p><button class="go" id="ncree">Créer une partie</button><label class="lab" for="ncode">Ou entre son code</label>
+  <div id="np" class="vue" hidden><h2>Rejoindre un ami</h2><label class="lab" for="ncode">Son code à 4 lettres</label>
     <div class="row"><input class="ch" id="ncode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="nrej">Rejoindre</button></div><button class="retv">Retour</button></div>
-  <div id="na2" class="vue" hidden><h2>Donne ce code à ton ami</h2><div id="ncd"></div><p>Garde le jeu ouvert, la partie démarre dès qu'il arrive.</p></div>
+  <div id="na2" class="vue" hidden><h2>Invite ton ami</h2><p>Envoie-lui le lien, puis reviens ici. La partie démarre dès qu'il l'ouvre.</p><button class="go" id="nenv">Envoyer le lien</button><div class="row"><button id="nwa">WhatsApp</button><button id="ncop">Copier</button></div><p class="lab">Ou donne-lui ce code</p><div id="ncd"></div><button class="retv">Annuler</button></div>
+  <div id="ni" class="vue" hidden><h2 id="nit"></h2><p>Lance tes palets le plus près possible du petit, le maître. Glisse le doigt vers le haut pour lancer.</p><label class="lab" for="nin">Ton nom</label><input class="ch" id="nin" maxlength="12" autocomplete="nickname"><button class="go" id="nio">Jouer</button></div>
   <p id="nm" role="status" hidden></p><button id="nret">‹ Stade</button></div></div>
 <div class="sheet" id="rsheet" hidden><div><h2>Les règles</h2><div id="rt">
 <p><b>Le but.</b> Finir plus près du maître que l'adversaire. On lance à 5 mètres du bord d'une planche de 70 cm.</p>
@@ -192,7 +194,7 @@ const onBoard=b=>!b.nul&&Math.abs(b.x)<=BH&&Math.abs(b.z-BZ)<=BH&&b.y>BT*.8;
 const W=new P_.World();let shot=null,rec=null,rep=null;
 
 /* ---------- Son : bois sourd, fonte qui tinte ---------- */
-let ac;const audio=()=>{if(S.son&&!ac)try{ac=new(window.AudioContext||webkitAudioContext)()}catch(e){}ac&&ac.state=='suspended'&&ac.resume();ambiance()};
+let ac;const audio=()=>{if(S.son&&!ac)try{ac=new(window.AudioContext||webkitAudioContext)()}catch(e){}ac&&ac.state=='suspended'&&ac.resume();if(ac)clapsPrets();ambiance()};
 const lastS={};
 let ton=1,soir=false;function snd(m,j){if(!ac||!S.son||j<.06)return;const t=ac.currentTime;if(t-(lastS[m]||0)<.018)return;lastS[m]=t;const g=clamp(j/6,.03,1)**.8*.55;
   const noise=(dur,type,f,q,vol)=>{const n=ac.sampleRate*dur|0,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-6*i/n);const s=ac.createBufferSource(),F=ac.createBiquadFilter(),a=ac.createGain();s.buffer=bf;F.type=type;F.frequency.value=f*ton;s.playbackRate.value=ton;F.Q.value=q;a.gain.value=vol;s.connect(F).connect(a).connect(ac.destination);s.start()},
@@ -202,7 +204,12 @@ let ton=1,soir=false;function snd(m,j){if(!ac||!S.son||j<.06)return;const t=ac.c
   else{noise(.13,'lowpass',210,.7,g*2.2);noise(.09,'highpass',2600,.6,g*.10)}}
 function note(i){if(!ac||!S.son)return;const t=ac.currentTime,f=523*[1,1.125,1.25,1.5,1.667,2][Math.min(5,i||0)];for(const[k,v,d]of[[1,.11,.5],[2,.045,.35],[3.01,.02,.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}}
 /* Applaudissements : des dizaines de claquements de mains, plus ou moins nourris */
-function bravo(k){if(!ac||!S.son)return;const R=ac.sampleRate,du=.9+1.6*k,n=R*du|0,bf=ac.createBuffer(2,n,R);for(let c=0;c<2;c++){const d=bf.getChannelData(c);for(let i=0,N=30+190*k|0;i<N;i++){const u=Math.random(),a=(u*du*R)|0,L=R*(.006+Math.random()*.007)|0,v=(.25+.75*Math.random())*Math.min(1,u*7)*(1-u)**.8,f=.25+Math.random()*.5;let y=0;for(let q=0;q<L*4&&a+q<n;q++){y+=((Math.random()*2-1)-y)*f;d[a+q]+=y*v*Math.exp(-q/L)}}}
+// Trois applaudissements préparés par petits morceaux dès que le son s'allume : les calculer sur le moment figeait l'image.
+const claps=[];function clapsPrets(){if(claps.length)return;for(const k of[.35,.7,1]){const R=ac.sampleRate,du=.9+1.6*k,n=R*du|0,bf=ac.createBuffer(2,n,R),N=30+190*k|0;claps.push({k,bf,pret:false,i:0,N,n,R,du})}
+  const morceau=()=>{const b=claps.find(b=>!b.pret);if(!b)return;const{R,du,n,N,bf}=b,t0=performance.now();while(b.i<N*2&&performance.now()-t0<3){const d=bf.getChannelData(b.i%2);b.i++;
+    const u=Math.random(),a=(u*du*R)|0,L=R*(.006+Math.random()*.007)|0,v=(.25+.75*Math.random())*Math.min(1,u*7)*(1-u)**.8,f=.25+Math.random()*.5;let y=0;for(let q=0;q<L*4&&a+q<n;q++){y+=((Math.random()*2-1)-y)*f;d[a+q]+=y*v*Math.exp(-q/L)}}
+   if(b.i>=N*2)b.pret=true;setTimeout(morceau,40)};setTimeout(morceau,300)}
+function bravo(k){if(!ac||!S.son)return;const b=claps.filter(b=>b.pret).sort((a,b)=>Math.abs(a.k-k)-Math.abs(b.k-k))[0];if(!b)return;const bf=b.bf;
   const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();h.type='bandpass';h.frequency.value=1500;h.Q.value=.45;g.gain.value=.16+.2*k;s.buffer=bf;s.connect(h).connect(g).connect(ac.destination);s.start()}
 /* Ambiance : vent léger et oiseaux */
 let amb=null;function ambiance(){if(!ac)return;if(!amb){const n=ac.sampleRate*4,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=v*.985+(Math.random()*2-1)*.05;d[i]=v}for(let i=0;i<4000;i++)d[i]=d[i]*i/4000+d[n-4000+i]*(1-i/4000);
@@ -251,7 +258,7 @@ try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{c
 catch(f){$('lt').textContent='Une image n\'a pas chargé. Recharge la page.';return}
 
 let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('lt').textContent="Ce navigateur n'affiche pas la 3D. Essaie avec Chrome ou Safari à jour.";throw e}
-let pr=Math.min(devicePixelRatio||1,2);ren.setPixelRatio(pr);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.0;
+let pr=Math.min(devicePixelRatio||1,2);const jour_=Date.now()/864e5|0;if(S.qual&&S.qual.j===jour_)pr=Math.min(pr,S.qual.pr);ren.setPixelRatio(pr);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.0;
 $('stage').append(ren.domElement);const AN=Math.min(8,ren.capabilities.getMaxAnisotropy());
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.03,300);sc.add(cam);
 const tx=(i,srgb,rx,ry)=>{const t=new T.Texture(i);t.anisotropy=AN;if(srgb)t.colorSpace=T.SRGBColorSpace;if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry||rx)}t.needsUpdate=true;return t};
@@ -443,7 +450,7 @@ let vib_=[0,0];function vibre(m,j,b){if(S.vib===false||!navigator.vibrate||j<.5|
 /* Arrêt bref sur les gros chocs, puis la planche s'enfonce et les palets posés sursautent. Rien de tout ça ne touche à la physique. */
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,suit=()=>!calme&&S.suit!==false;let gel=0,gelT=0,coupF=0;const pl={A:0,rx:0,rz:0,t:9};
 function impact(m,j,b){if(m!='bois'&&m!='fer')return;const n=clamp(m=='fer'?(j-.5)/3:(j-1.5)/8,0,1);if(!n)return;
-  const g=Math.min(n*(m=='fer'?.10:.065),.15-gelT);if(g>.012&&g>gel){gelT+=g-gel;gel=g}
+  const g=Math.min(n*(m=='fer'?.10:.065),.05-gelT);if(g>.012&&g>gel){gelT+=g-gel;gel=g}
   if(calme)return;coupF=Math.max(coupF,n);const A=.004*n;if(A>pl.A*Math.exp(-13*pl.t)){pl.A=A;pl.t=0;pl.rx=.006*n*(b.z-BZ)/BH;pl.rz=-.006*n*b.x/BH;
     for(const o of W.b)if(o!==b&&o!==shot&&o.sleep&&o.y>BT*.8){const d=Math.hypot(o.x-b.x,o.z-b.z);o.hop=[-d*.07,.0025*n*Math.exp(-d*4)]}}}
 const enfonce=(x,z)=>pl.v?pl.v*(-pl.A-pl.rx*(z-BZ)+pl.rz*x):0;
@@ -608,11 +615,16 @@ function penser(){const M=master,d=.056,c=[],pl=(x,z)=>c.push({k:'place',l:50,n:
   if(opp.lvl>0||opp.style===1||opp.style===3){if(q&&dm(q)<.16){c.push({k:'tire',l:29,n:2,r:0,x:q.x,z:q.z-.16},{k:'tire',l:34,n:2,r:0,x:q.x,z:q.z-.13})}pl(d*.85,d*.6);pl(-d*.85,d*.6)}
   if(opp.lvl>1||opp.style===2||opp.style===3){for(const g of[1,-1])c.push({k:'roulette',l:48,n:0,r:50*g,x:M.x+.24*g,z:M.z+.16});pl(d,0);pl(-d,0);if(q&&dm(q)<.16)c.push({k:'tire',l:29,n:2,r:0,x:q.x+.008,z:q.z-.22})}
   idee={c,i:0,best:null,t:0}}
-function essai(c){const w=new P_.World(),cp_=o=>{const b=P_.body(o.kind,o.owner);b.x=o.x;b.y=o.y;b.z=o.z;b.q=[...o.q];b.n=P_.axis(b.q);b.bois=true;b.nul=o.nul;return b};w.b=W.b.map(cp_);const m=w.b.find(b=>b.kind=='m'),b=P_.body('p',1);w.b.push(b);
-  P_.launch(b,OP,vJuste(c.l)+(BZ-c.z)*.77,c.l,Math.atan2(c.x-OP[0],-(c.z-OP[2])),{nose:c.n,roll:c.r,spin:c.r?0:4.5});let t=0;while(w.busy()&&t<3.5){w.step(1/40);t+=1/40}
+function simule(c){const w=new P_.World(),cp_=o=>{const b=P_.body(o.kind,o.owner);b.x=o.x;b.y=o.y;b.z=o.z;b.q=[...o.q];b.n=P_.axis(b.q);b.bois=true;b.nul=o.nul;return b};w.b=W.b.map(cp_);const m=w.b.find(b=>b.kind=='m'),b=P_.body('p',1);w.b.push(b);
+  P_.launch(b,OP,vJuste(c.l)+(BZ-c.z)*.77,c.l,Math.atan2(c.x-OP[0],-(c.z-OP[2])),{nose:c.n,roll:c.r,spin:c.r?0:4.5});return{w,m,t:0}}
+const avance=s=>{if(!s.w.busy()||s.t>=3.5)return false;s.w.step(1/200);s.t+=1/200;return true};
+function note_(s){const{w,m}=s;
   if(!onBoard(m))return-.12;const D_=o=>w.b.filter(b=>b.kind=='p'&&b.owner==o&&onBoard(b)).map(b=>Math.max(0,Math.hypot(b.x-m.x,b.z-m.z)-b.R-m.R)).sort((a,b)=>a-b),A=D_(0),C=D_(1),a=A[0]??.5,k=C[0]??.5;
   return Math.min(.5,a)-Math.min(.5,k)+.07*(k<a?C.filter(v=>v<a).length:-A.filter(v=>v<k).length)}
-function reflechir(dt){const I=idee;I.t+=dt;if(I.i<I.c.length){const c=I.c[I.i++],v=I.c.length>1?essai(c)+(opp.style===0&&c.k==='place'||opp.style===1&&c.k==='tire'||opp.style===2&&c.k==='roulette'?.065:c.k==='place'?0:-.03):0;if(!I.best||v>I.v){I.v=v;I.best=c}return}
+const essai=c=>{const s=simule(c);while(avance(s));return note_(s)};
+// L'ordinateur réfléchit 5 ms par image au plus, pour ne jamais figer le jeu.
+function reflechir(dt){const I=idee;I.t+=dt;if(I.i<I.c.length&&(!I.best||I.t<1.7)){const c=I.c[I.i];if(I.c.length>1){I.s=I.s||simule(c);const fin=performance.now()+5;let suite=true;while((suite=avance(I.s))&&performance.now()<fin);if(suite)return}
+  const s=I.s;I.s=null;I.i++;const v=s?note_(s)+(opp.style===0&&c.k==='place'||opp.style===1&&c.k==='tire'||opp.style===2&&c.k==='roulette'?.065:c.k==='place'?0:-.03):0;if(!I.best||v>I.v){I.v=v;I.best=c}return}
   if(I.t<.8)return;idee=null;const c=I.best;if(c.k!='place')say(opp.nom+(c.k=='tire'?' tire':' tente la roulette'),'',1);later(()=>{const[nl,ns]=NOISE[opp.lvl];tirer('p',c,gauss()*nl*(c.k=='tire'?.7:1),gauss()*ns*(opp.style===4?.76:1))},c.k=='place'?250:1000)}
 /* ---------- En ligne ---------- */
 const nb=(v,a,b)=>clamp(Number.isFinite(+v)?+v:0,a,b);
@@ -621,7 +633,7 @@ function suivre(){if(!lig()||phase!='att'||!file.length)return;const L=file.shif
 const photo=()=>W.b.map(b=>[b.x,b.y,b.z,...b.q,b.nul?1:0].map(v=>+v.toFixed(5)));
 function recaler(e){if(!Array.isArray(e)||e.length!=W.b.length)return;W.b.forEach((b,i)=>{const a=e[i];if(!Array.isArray(a)||a.length<8)return;b.x=nb(a[0],-9,9);b.y=nb(a[1],-1,3);b.z=nb(a[2],-20,5);const q=[3,4,5,6].map(k=>nb(a[k],-1,1)),l=Math.hypot(...q)||1;b.q=q.map(v=>v/l);b.n=P_.axis(b.q);b.nul=!!a[7];b.sleep=true})}
 function recu(t,d){d=d||{};
-  if(t=='debut'&&moi==1){S_pts=d.pts==5&&!match?5:12;lancerLigne(d.st==1?1:0)}
+  if(t=='debut'&&moi==1){if(lien)lien.joue=true;S_pts=d.pts==5&&!match?5:12;lancerLigne(d.st==1?1:0)}
   if(t=='lance'){file.push(d);suivre()}
   if(t=='etat'){etats.set(d.g,d.b);if(phase=='attetat'&&etats.has(nl_)){settled()}}
   if(t=='revanche'){revanche|=2;revoir()}}
@@ -633,20 +645,23 @@ function fermeLigne(){show('nsheet',0);show('nm',0)}
 const nmsg=t=>{$('nm').textContent=t;show('nm',!!t)};
 function coupe_(){show('net',0);if(lien){const l=lien;lien=null;l.fermer()}}
 async function connecter(c,hote){S.nom=($('nnom').value.trim()||S.nom||'Joueur').slice(0,12);save();audio();coupe_();const l=lien=new Reseau.Lien();l.perso=MOI3||undefined;moi=hote?0:1;if(!match)nmsg('Connexion…');
-  l.on.pret=()=>{if(l!==lien)return;if(match)L_.rpc('battre',{p_match:match.id,p_lie:true}).catch(()=>{});if(hote){prem=match?Math.random()*2|0:0;S_pts=match?12:S.pts;l.envoyer('debut',{pts:S_pts,st:prem});lancerLigne(prem)}else if(!match)nmsg('Trouvé ! La partie commence…')};
+  l.on.pret=()=>{if(l!==lien)return;if(match)L_.rpc('battre',{p_match:match.id,p_lie:true}).catch(()=>{});if(hote){const go=()=>{if(l!==lien||l.joue)return;l.joue=true;document.title='Palet breton';if(!match){S.inv=null;save()}prem=match?Math.random()*2|0:0;S_pts=match?12:S.pts;l.envoyer('debut',{pts:S_pts,st:prem});lancerLigne(prem)};
+    // Encore dans sa messagerie : on l'attend, sinon il raterait le début.
+    if(!match&&document.hidden){document.title='● '+l.nomAutre+' est là !';const f=()=>{if(l!==lien)document.removeEventListener('visibilitychange',f);else if(!document.hidden){document.removeEventListener('visibilitychange',f);go()}};document.addEventListener('visibilitychange',f)}else go()}
+   else if(!match)nmsg('Trouvé ! '+l.nomAutre+' arrive…')};
   l.on.msg=(t,d)=>l===lien&&recu(t,d);l.on.reseau=(perdu,fin)=>{if(l!==lien||!lig())return;show('net',perdu&&!fin);if(fin)fini('Connexion perdue','La partie s\'arrête ici.')};
   l.on.parti=()=>l===lien&&lig()&&!match&&fini(adv()+' a quitté la partie','');
   l.on.refus=()=>{if(l===lien&&!l.autre)nmsg('La liaison a été refusée. Réessaie.')};
   l.on.conflit=()=>{if(l!==lien||hote)return;nmsg('Cette partie est déjà prise.')};
   let ok=false;try{ok=await l.ouvrir(c,hote,S.nom)}catch(e){}
-  if(l!==lien)return;if(match){if(!ok)conclure();return}if(!ok){coupe_();vueN('np');nmsg('Le jeu en ligne n\'est pas disponible ici pour le moment.');return}
-  if(hote){$('ncd').textContent=c;vueN('na2')}else{nmsg('Recherche de la partie '+c+'…');setTimeout(()=>{if(l===lien&&!l.autre)nmsg('Personne avec ce code pour l\'instant. Vérifie-le avec ton ami.')},9000)}}
+  if(l!==lien)return;if(match){if(!ok)conclure();return}if(!ok){coupe_();vueN(hote?'nh':DUEL?'ni':'np');nmsg('Le jeu en ligne n\'est pas disponible ici pour le moment.');return}
+  if(hote){$('ncd').textContent=c;vueN('na2')}else{nmsg('Recherche de la partie '+c+'…');setTimeout(()=>{if(l===lien&&!l.autre)nmsg(DUEL?'Ton ami n\'a pas le jeu ouvert. Dis-lui de revenir dessus, la partie démarrera toute seule.':'Personne avec ce code pour l\'instant. Vérifie-le avec ton ami.')},9000)}}
 function fini(t,d){if(match)return conclure();over=true;coupe_();panel(t,d,'Menu',quitter,1)}
 /* ---------- Compétition ---------- */
 let match=null,cherche=null,moiJ=null,tourT=0; // match = fiche du serveur
-const L_=window.Ligue,vueN=v=>{for(const k of['nh','nr','nc','np','na2'])show(k,k==v);nmsg('')};
+const L_=window.Ligue,vueN=v=>{for(const k of['nh','nr','nc','np','na2','ni'])show(k,k==v);nmsg('')};
 async function hub(){vueN('nh');show('menu',0);amb(0);show('nsheet',1);$('nnom').value=moiJ?moiJ.nom:S.nom||'';carte(moiJ);
-  if(!L_.dispo()){for(const k of['ncl','ntr','nclas','npri'])$(k).disabled=true;$('tt').textContent='Du vendredi 18 h au dimanche 22 h, 10 matchs maximum.';nmsg(L_.dansClaude()?'Les matchs en ligne marchent sur le site et dans l\'appli, pas dans Claude.':'Le serveur de compétition n\'est pas branché.');return}
+  if(!L_.dispo()){for(const k of['ncl','ntr','nclas','npri','ninv'])$(k).disabled=true;$('tt').textContent='Du vendredi 18 h au dimanche 22 h, 10 matchs maximum.';nmsg(L_.dansClaude()?'Les matchs en ligne marchent sur le site et dans l\'appli, pas dans Claude.':'Le serveur de compétition n\'est pas branché.');return}
   try{await profil(S.nom||null);$('nnom').value=moiJ.nom;carte(moiJ)}catch(e){nmsg(/nonymous/.test(e&&e.message||'')?'Les comptes joueurs ne sont pas encore activés sur le serveur.':'Connexion impossible. Vérifie ton réseau.')}}
 function carte(j){const p=j?j.points:1000,l=L_.de(p);$('emb').style.background=l.fond;$('emb').textContent=j&&j.titres?'★'+j.titres:'';$('lg').textContent=`${l.nom} · ${p} points`;$('bar2').firstElementChild.style.width=(l.haut?clamp((p-l.bas)/(l.haut-l.bas),.02,1)*100:100)+'%';$('lg2').textContent=l.haut?`${l.haut-p} points avant ${l.suite}`:'Tu es au sommet';
   const S3=[[j&&j.v+j.d?j.rang+(j.rang==1?'er':'e'):'–','Rang'],[j?`${j.v}–${j.d}`:'0–0','Victoires – défaites'],[j?j.record:1000,'Record']];$('stats').replaceChildren(...S3.map(([a,b])=>{const d=document.createElement('div'),q=document.createElement('b');q.textContent=a;d.append(q,b);return d}));
@@ -815,7 +830,9 @@ $('bgyro').onclick=async()=>{if(gyro.on){gyro.on=false;removeEventListener('devi
 const gyroUI=()=>{$('bgyro').textContent=gyro.on?"Ne plus incliner avec le téléphone":"Incliner le palet avec le téléphone";gn('')};
 
 /* ---------- Boutons ---------- */
-let revT=0,suite=null;function panel(t,p,b,f,fin){paused=true;drag=null;$('st').textContent=t;$('sp').textContent=p;show('sp',!!p);{const v=MOI3&&fin&&/^(Victoire|Tu gagnes|Gagné|Champion|Coupe)/.test(t)&&mode!=='duo';if(v)$('moi3').src=photoJoueur(T,{graine:MOI3,nom:Circuit.c.name},300,300,1);show('moi3',!!v)}$('bres').textContent=b;suite=f||null;show('opts',!f);show('bquit',1);show('bapr',0);show('bsig',0);show('bil',0);show('gain',0);show('sheet',1)}
+// La photo de victoire est prise pendant le chargement puis gardée : la prendre à la fin du match bloquait l'écran.
+function maPhoto(){const k=MOI3+'|'+Circuit.c.name;try{const p=JSON.parse(localStorage.getItem('palet.photo')||'null');if(p&&p.k===k)return p.u}catch(e){}const u=photoJoueur(T,{graine:MOI3,nom:Circuit.c.name},300,300,1);try{localStorage.setItem('palet.photo',JSON.stringify({k,u}))}catch(e){}return u}
+let revT=0,suite=null;function panel(t,p,b,f,fin){paused=true;drag=null;$('st').textContent=t;$('sp').textContent=p;show('sp',!!p);{const v=MOI3&&fin&&/^(Victoire|Tu gagnes|Gagné|Champion|Coupe)/.test(t)&&mode!=='duo';if(v)$('moi3').src=maPhoto();show('moi3',!!v)}$('bres').textContent=b;suite=f||null;show('opts',!f);show('bquit',1);show('bapr',0);show('bsig',0);show('bil',0);show('gain',0);show('sheet',1)}
 $('pause').onclick=()=>{$('bquit').textContent=lig()&&match?'Abandonner le match':'Retour au stade';panel('Pause',lig()?'La partie continue pendant ce temps.':route?'Tu peux quitter : la partie reprend au même palet.':'','Reprendre')};
 $('bres').onclick=()=>{if(suite){const f=suite;suite=null;f()}else{show('sheet',0);paused=false;if(!mode)quitter()}};
 $('bregl').onclick=()=>{show('menu',0);amb(0);panel('Réglages','','Fermer');show('bquit',0);show('bapr',1);show('freeOpts',1)};$('bapr').onclick=()=>{show('sheet',0);paused=false;show('asheet',1)};$('aret').onclick=quitter;
@@ -825,9 +842,25 @@ $('bamb').onclick=()=>{S.soir=!S.soir;save();moment(S.soir)};
 $('bdefi').onclick=()=>{show('menu',0);amb(0);show('dsheet',1)};$('bcoupe').onclick=()=>start('coupe',0);$('dl').onclick=e=>{const b=e.target.closest('button');if(b)start('defi',+b.dataset.i)};menuDefis();
 $('breg').onclick=()=>{show('menu',0);amb(0);show('rsheet',1)};$('rret').onclick=()=>{show('rsheet',0);quitter()};$('bligne').onclick=hub;$('ncl').onclick=()=>chercherMatch('classe');$('ntr').onclick=()=>chercherMatch('tournoi');$('nann').onclick=()=>{cherche=null;L_.rpc('annuler_recherche').catch(()=>{});if(match){quitter(true);hub()}else hub()};
 $('nclas').onclick=()=>classement(0);$('ncs').onclick=e=>e.target.dataset.v&&classement(+e.target.dataset.v);let sup=0;$('nsup').onclick=async()=>{if(!sup){sup=1;$('nsup').textContent='Confirmer : tout effacer';setTimeout(()=>{sup=0;$('nsup').textContent='Supprimer mon profil'},5000);return}try{await L_.rpc('supprimer_compte');moiJ=null;S.nom='';save();await hub();nmsg('Profil effacé. Un nouveau vient d\'être créé.')}catch(e){nmsg('La suppression a échoué. Réessaie.')}};
-$('npri').onclick=()=>vueN('np');for(const b of document.querySelectorAll('.retv'))b.onclick=hub;
+$('npri').onclick=()=>vueN('np');for(const b of document.querySelectorAll('.retv'))b.onclick=()=>{if(b.closest('#na2')){S.inv=null;save()}if(!match)coupe_();hub()};
 $('nnom').onchange=()=>{S.nom=$('nnom').value.trim().slice(0,12);save();if(L_.dispo())nommer().then(()=>{$('nnom').value=moiJ.nom}).catch(()=>{})};
-$('ncree').onclick=()=>connecter(Reseau.code(),true);$('nrej').onclick=()=>{const c=$('ncode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length<4){nmsg('Le code a 4 lettres.');return}connecter(c,false)};
+// ---------- Invitation par lien ----------
+const SITE='https://charlet183-bot.github.io/palet-breton/',natif=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()?C:null};
+const invite=()=>S.inv&&Date.now()-S.inv.t<36e5?S.inv.c:null; // la même invitation reste valable une heure
+const lienDuel=()=>SITE+'?duel='+S.inv.c+'&de='+encodeURIComponent(S.nom||''),motDuel=()=>'Je te défie au palet breton ! Touche le lien et on joue : ';
+const inviter=()=>{const c=invite()||Reseau.code();S.inv={c,t:Date.now()};save();$('nenv').hidden=!(navigator.share||natif());return connecter(c,true)};
+const copier=async()=>{try{await navigator.clipboard.writeText(lienDuel());nmsg('Lien copié. Colle-le dans un message.')}catch(e){nmsg(lienDuel())}};
+$('ninv').onclick=inviter;$('ncop').onclick=copier;
+$('nwa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(motDuel()+lienDuel()),'_blank');
+$('nenv').onclick=async()=>{const C=natif();try{if(C&&C.nativePromise)await C.nativePromise('Share','share',{title:'Palet breton',text:motDuel(),url:lienDuel(),dialogTitle:'Inviter un ami'});else await navigator.share({title:'Palet breton',text:motDuel(),url:lienDuel()})}catch(e){if(!/abort|cancel/i.test((e&&(e.name+' '+e.message))||''))copier()}};
+function accueilDuel(){ // l'ami arrive par le lien ; celui qui a invité et rouvre son propre lien reprend sa place
+ show('menu',0);amb(0);show('nsheet',1);$('nret').textContent='Aller au stade';
+ if(invite()===DUEL){inviter();return}
+ const de=(PARAM.get('de')||'').trim().slice(0,12);$('nit').textContent=(de||'Un ami')+' te défie !';$('nin').value=S.nom||'';vueN('ni')}
+$('nio').onclick=()=>{const n=$('nin').value.trim();if(n)$('nnom').value=n;else if(!S.nom)$('nnom').value='Invité';$('nio').disabled=true;connecter(DUEL,false).finally(()=>$('nio').disabled=false)};
+// Au retour de la messagerie, la liaison repart si le téléphone l'avait coupée.
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!lien||lien.autre)return;const r=window.__sb&&window.__sb.realtime;try{if(r&&r.isConnected&&!r.isConnected())r.connect()}catch(e){}lien.battre()});
+$('nrej').onclick=()=>{const c=$('ncode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length<4){nmsg('Le code a 4 lettres.');return}connecter(c,false)};
 $('nret').onclick=()=>{if(cherche)L_.rpc('annuler_recherche').catch(()=>{});fermeLigne();quitter()};addEventListener('pagehide',()=>lien&&!match&&lien.brut({k:'bye'}));
 let vl=null;function veille(on){if(on){if(!vl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(!mode)return w.release();vl=w;w.onrelease=()=>vl=null}).catch(()=>{})}else if(vl){vl.release().catch(()=>{});vl=null}} // l'écran reste allumé pendant une partie
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac)ac.suspend();if(mode&&!lig()&&!paused)$('pause').click()}else{if(ac&&S.son)ac.resume();if(mode)veille(1)}});
@@ -887,7 +920,7 @@ function tick(dt){
   {const q=I.r/70,w=I.n<0?I.n/45:I.n/30,R=$('rond').clientWidth/2-14;$('pal').style.transform=`translate(${q*R}px,${w*R}px) rotate(${Math.atan2(w,q)}rad) scaleX(${1-.45*Math.min(1,Math.hypot(q,w))}) rotate(${-Math.atan2(w,q)}rad)`;const c=nomCoup(I);if($('coup').textContent!=c)$('coup').textContent=c;$('pad').style.visibility=lo.style.visibility}
   const kn=$('knob');kn.style.top=clamp((65-L)/40,0,1)*100+'%';if(kn.dataset.v!=(kn.dataset.v=Math.round(L)))kn.textContent=Math.round(L)+'°',lo.setAttribute('aria-valuenow',Math.round(L));
   if(!window.__norender)ren.render(sc,cam)}
-const rival3=joueurTerrain(T,sc),live=()=>ia()||lig(),away=()=>lig()?turn!==moi:cpu();
+const rival3=joueurTerrain(T,sc,t=>ren.initTexture(t)),live=()=>ia()||lig(),away=()=>lig()?turn!==moi:cpu();
 let desiredX=-.025,offsetX=-.025,mePath=0,hisPath=1,journey=null,windup=0,release=null,crouch=0,manualYaw=0,manualPitch=0,pan=null;
 const easePath=t=>t*t*(3-2*t);
 const speedLabel=()=>$('walkSpeed').textContent='Déplacements ×'+(S.fastWalk!==false?2:1);
@@ -965,12 +998,29 @@ function watch(dt){
  cam.fov+=(target-cam.fov)*(1-Math.exp(-dt*6));cam.updateProjectionMatrix();sunFor(true)
 }
 
+function allege(){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+if(S.qual&&S.qual.j===jour_&&S.qual.leger){leger=S.qual.leger;allege()} // le réglage trouvé au match d'avant sert dès le départ
+/* Répétition générale sous l'écran de chargement : tout ce qui apparaîtra plus tard est dessiné une fois maintenant. */
+function repetition(){
+ const gens=route?[duel.r,...route.e.team?[route.mates[0],route.mates[duel.r]]:[]]:[];
+ if(gens.length){const ville=Circuit.rival(duel.r).city;gens.forEach((id,i)=>rival3.habille(i===1?joueurDe(id,'equipe-joueur',Circuit.towns[Circuit.c.base]?.city):joueurDe(id,'equipe-'+duel.r,ville)))}
+ rival3.habille(live()?tenue():{nom:'Maël'});
+ const tmp=[mesh('m',12),mesh('p',0),mesh('p',6)];for(const m of tmp){m.position.set(0,.3,-2);sc.add(m)}
+ const o_=blob({R:.03}),remis=[];sc.traverse(o=>{remis.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false;for(const m of [].concat(o.material||[]))for(const k in m)if(m[k]&&m[k].isTexture&&m[k].image)ren.initTexture(m[k])});
+ ren.render(sc,cam);for(const [o,v,f] of remis){o.visible=v;o.frustumCulled=f}
+ for(const m of tmp)sc.remove(m);sc.remove(o_);
+ if(MOI3)maPhoto();
+ // La physique tourne une fois à vide, le temps que le téléphone l'apprenne.
+ const w=new P_.World();for(const x of[-.03,.03]){const b=P_.body('p',0);b.x=x;b.y=.035;b.z=BZ;b.bois=true;w.b.push(b)}const b=P_.body('p',1);w.b.push(b);P_.launch(b,OP,vJuste(48),48,0,{nose:-10,roll:0,spin:4.5});const t0=performance.now();for(let t=0;w.busy()&&t<3&&performance.now()-t0<350;t+=1/60)w.step(1/60)
+}
 hand.visible=false;demo();cp.set(0,.50,BZ+.67);cl.set(0,-.115,BZ);
 const loop=n=>{const raw=(n-last)/1000||0,dt=Math.min(.05,raw);last=n;tick(dt);
-  if(raw<1.5&&!document.hidden){slow+=raw>.2?18:raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}else pr=.8;ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
+  if(raw<1.5&&!document.hidden){slow+=raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++)allege();else pr=.8;S.qual={pr,leger,j:jour_};save();ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
   if(!window.__stop)requestAnimationFrame(loop)};
 if(location.port)window.__palet={PL,retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
-moment(remparts?lieuNuit:S.soir);tick(.001);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);document.title=route?route.e.city+' · '+duel.label:'Palet breton';window.__ready=1;requestAnimationFrame(loop);
-{const b={match:'bmatch',regles:'breg',reglages:'bregl',duo:'bduo',defi:'bdefi',coupe:'bcoupe'}[entree];if(route)start('ia');else if(entree==='train')start('train');else if(entree==='ligne'){hub();$('nret').textContent='Retour au stade'}else if(b)$(b).onclick()}
+moment(remparts?lieuNuit:S.soir);tick(.001);document.title=route?route.e.city+' · '+duel.label:'Palet breton';
+{const b={match:'bmatch',regles:'breg',reglages:'bregl',duo:'bduo',defi:'bdefi',coupe:'bcoupe'}[entree];if(route)start('ia');else if(entree==='train')start('train');else if(entree==='ligne'&&DUEL.length===4)accueilDuel();else if(entree==='ligne'){hub();$('nret').textContent='Retour au stade'}else if(b)$(b).onclick()}
+try{repetition()}catch(e){console.warn(e)}
+$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);window.__ready=1;last=performance.now();requestAnimationFrame(loop);
 })()}
 </script></body></html>
