@@ -369,7 +369,7 @@ if(route&&route.e.r!==1){
 }
 const m=mat({map:new T.CanvasTexture(c),normalMap:tx(X.tn,0,3,2),normalScale:v2(1.2),roughness:.9,side:T.DoubleSide,envMapIntensity:.9});m.map.colorSpace=T.SRGBColorSpace;m.map.anisotropy=AN;
 m.onBeforeCompile=q=>{q.uniforms.uT=vent;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;float on(float x,float y){return x*(.10*sin(x*9.-uT*5.2+y*1.6)+.05*sin(x*17.-uT*8.3-y*3.));}').replace('#include <beginnormal_vertex>','float hx=position.x;float dz=(on(hx+.01,position.y)-on(hx-.01,position.y))/.02;vec3 objectNormal=normalize(vec3(-dz,0.,1.));').replace('#include <begin_vertex>','vec3 transformed=position;transformed.z+=on(hx,position.y);transformed.y-=hx*hx*.10+hx*.02*sin(uT*1.7);transformed.x*=.95;')};
-const g=new T.PlaneGeometry(.72,.463,36,10);g.translate(.36,0,0);const x=.60,z=-8.3,f=add(g,m,x+.008,1.06,z);f.rotation.y=.22;f.frustumCulled=false;
+const g=new T.PlaneGeometry(.72,.463,36,10);g.translate(.36,0,0);const x=-.20,z=-8.3,f=add(g,m,x+.008,1.06,z);f.rotation.y=.22;f.frustumCulled=false;
 add(new T.CylinderGeometry(.008,.010,1.36,10),mat({color:'#b98d5a',roughness:.7}),x,.66,z);add(new T.SphereGeometry(.014,12,10),mat({color:'#d9b25a',metalness:.8,roughness:.3}),x,1.345,z)}
 
 // Scénographie hors des lignes de jeu. Matériaux partagés entre les objets.
@@ -706,7 +706,7 @@ function settled(){const b=shot;if(b.sol&&b.kind=='p'&&Math.abs(b.x)<BH&&Math.ab
   {const o=b.owner,q=P.st&&P.st[o],bon=ok&&d<.08||cible.length;if(q){q.lance++;if(ok){q.dist=(q.dist||0)+d;q.pose++;q.best=Math.min(q.best,d)}q.chasse+=cible.length}chaud[o]=bon?chaud[o]+1:0;
     if(o==cote_()||mode=='duo'){const t=carreau?'Carreau !':cible.length?'Dehors !':!ok?'':dessus(b,master)?'Chapeau !':d<.0015?'Collé !':b.aRoule&&d<.08?'Quelle roulette !':shot.coup=='Planté'&&d<.05?'Bien planté !':d<.03?'Superbe !':chaud[o]>2?'En feu !':'';
       if(t){cri(t,chaud[o]>1?chaud[o]+' bons palets de suite':'');note(chaud[o]);if(carreau||dessus(b,master)){F.confettis(46,.5,.45,1);bravo(.6)}else if(d<.0015||cible.length)bravo(.35)}}}
-  revT=!live()&&beau&&S.ral?.9:0;
+  revT=beau&&S.ral?.9:0;
   if(mode=='defi')return finDefi(b);
   if(mode=='train'){P.s[0]=palets(0).filter(onBoard).length;const r=best(0);if(r<9){const c=Math.round(r*100);if(P.s[1]==null||c<P.s[1])P.s[1]=c}hud();later(()=>{balayer();P.n[0]?ready('p'):train()},P.n[0]?2100:3000);return}
   later(()=>{balayer();const a=best(0),c=best(1);if(!P.n[0]&&!P.n[1])return score(a,c);
@@ -730,7 +730,7 @@ function score(a,b){phase='count';top_=true;if(a>8&&b>8||a==b){say(a>8?'Aucun pa
     S.coupes++;save();menuDefis();panel('Tu gagnes la coupe !',sc_+' Trois matchs, trois victoires.','Remettre mon titre en jeu',()=>start('coupe',0),1);F.confettis(160)},2900+n*620)}
 
 /* ---------- Ralenti ---------- */
-function ralenti(){if(!rec||rec.tc==null||rep)return;const f=rec.f,a=rec.tc-.09,z=Math.min(f[f.length-1].t,rec.tc+1.25);rep={t:a,z,i:0,k:rec.ev.findIndex(e=>e[0]>=a),cut:1,s:W.b.indexOf(shot)};if(rep.s<0||f[0].s.length!=W.b.length){rep=null;return}document.body.classList.add('rep');show('ral',1);ton=.5}
+function ralenti(){if(!rec||rec.tc==null||rep)return;const f=rec.f,a=rec.tc-.09,z=Math.min(f[f.length-1].t,rec.tc+1.25);rep={t:a,z,i:0,k:rec.ev.findIndex(e=>e[0]>=a),cut:1,s:W.b.indexOf(shot)};if(rep.s<0||f[0].s.length!=W.b.length){rep=null;return}cam.fov=38;cam.updateProjectionMatrix();document.body.classList.add('rep');show('ral',1);ton=.5}
 function finRalenti(){rep=null;ton=1;document.body.classList.remove('rep');show('ral',0);timer=Math.max(timer,1.1)}
 function image(dt){const R=rep;R.t+=dt*(R.t<rec.tc+.32?.16:.42);const f=rec.f;while(R.i<f.length-2&&f[R.i+1].t<R.t)R.i++;const A=f[R.i],B=f[R.i+1]||A,u=clamp((R.t-A.t)/Math.max(1e-6,B.t-A.t),0,1);
   W.b.forEach((b,i)=>{const a=A.s[i],c=B.s[i],g=a[3]*c[3]+a[4]*c[4]+a[5]*c[5]+a[6]*c[6]<0?-1:1,m=b.mesh;m.position.set(a[0]+(c[0]-a[0])*u,a[1]+(c[1]-a[1])*u,a[2]+(c[2]-a[2])*u);m.quaternion.set(...[3,4,5,6].map(k=>a[k]+(c[k]*g-a[k])*u)).normalize();ombre(b,m.position)});
@@ -874,8 +874,8 @@ function tick(dt){
 const rival3=joueurTerrain(T,sc),live=()=>ia()||lig(),away=()=>lig()?turn!==moi:cpu();
 let desiredX=-.025,offsetX=-.025,mePath=0,hisPath=1,journey=null,windup=0,release=null,crouch=0,manualYaw=0,manualPitch=0,pan=null;
 const easePath=t=>t*t*(3-2*t);
-const speedLabel=()=>$('walkSpeed').textContent='Déplacements ×'+(S.fastWalk?2:1);
-$('walkSpeed').onclick=()=>{S.fastWalk=!S.fastWalk;save();speedLabel()};speedLabel();
+const speedLabel=()=>$('walkSpeed').textContent='Déplacements ×'+(S.fastWalk!==false?2:1);
+$('walkSpeed').onclick=()=>{S.fastWalk=S.fastWalk===false;save();speedLabel()};speedLabel();
 function resetPaths(){
  desiredX=offsetX=-.025;mePath=0;hisPath=1;journey=release=pan=null;windup=crouch=manualPitch=manualYaw=0;rival3.carry(null);rival3.show(live())
 }
@@ -890,7 +890,7 @@ function exchange(dt){
  if(!live())return;
  let speed=0,dir=0;
  if(journey){
-  const j=journey;j.t+=dt*(S.fastWalk?2:1);
+  const j=journey;j.t+=dt*(S.fastWalk!==false?2:1);
   const u=easePath(Math.min(1,j.t/(j.walk||1))),old=hisPath;
   mePath=j.fromMe+(j.my-j.fromMe)*u;hisPath=j.fromHis+(j.his-j.fromHis)*u;
   dir=hisPath-old;speed=Math.abs(dir)*5.45/Math.max(.001,dt);

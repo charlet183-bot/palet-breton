@@ -34,7 +34,7 @@ function mesure(x,z,r){zt=r;if(r){zr=.02;zone.position.set(x,BT+.0012,z);zone.vi
 let ne=0;function eclat(b){const m=ecl[ne=(ne+1)%4];m.position.set(b.x,b.y+.004,b.z);m.userData.t=0;m.visible=true}
 /* ---------- Ardoise des points ---------- */
 const ac=document.createElement('canvas');ac.width=512;ac.height=560;const ax=ac.getContext('2d'),at=new T.CanvasTexture(ac);at.colorSpace=T.SRGBColorSpace;at.anisotropy=8;
-const ard=new T.Group();ard.position.set(.62,0,-6.15);ard.scale.setScalar(1.12);ard.rotation.set(-.10,-.16,0);if(!remparts)sc.add(ard);
+const ard=new T.Group();ard.position.set(.16,0,-6.95);ard.scale.setScalar(1.12);ard.rotation.set(-.10,-.04,0);if(!remparts)sc.add(ard);
 {const bois=new T.MeshStandardMaterial({color:'#8a6238',roughness:.85}),b=(w,h,d,x,y,z,m=bois)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;ard.add(o);return o};
 b(.36,.40,.012,0,.40,0,[bois,bois,bois,bois,new T.MeshStandardMaterial({map:at,roughness:.9,envMapIntensity:.5}),bois]);b(.41,.026,.026,0,.612,0);b(.41,.026,.026,0,.188,0);b(.026,.62,.026,-.192,.31,0);b(.026,.62,.026,.192,.31,0)}
 let clef='';function ardoise(n,s,but){const k=[n,s,but].join();if(k==clef)return;clef=k;ax.fillStyle='#262b2d';ax.fillRect(0,0,512,560);

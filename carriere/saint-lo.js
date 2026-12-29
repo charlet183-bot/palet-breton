@@ -34,6 +34,28 @@ window.SaintLo=(T,sc,photo,title,court)=>{
  const landscape=put(new T.PlaneGeometry(12.3,8.2),back,-.58,1.92,-17);
  landscape.renderOrder=-3;
  sc.add(landscape);
+ // Côté lanceur : l'allée et la porte de la même photo, en miroir, tout autour du joueur.
+ // u va de la porte (.348) aux arbres (.045), puis repart en miroir ; les deux bouts s'effacent.
+ {const R=22.5,pas=7.2/R,axe=.142,H=15.6,y0=3.8-H/2,p=[],u=[],k=[],ix=[];
+ const U=[.25,.045,.25,.045,.25,.045,.25,.045,.348,.045,.25,.045,.25,.045,.25,.045,.25],D=4;
+ for(let i=0;i<=(U.length-1)*D;i++){
+  const j=Math.min(U.length-2,Math.floor(i/D)),f=i/D-j,o=axe+(i/D-8)*pas,bout=Math.min(1,i/D,(U.length-1)-i/D);
+  for(const v of [0,1]){p.push(R*Math.sin(o),y0+H*v,-5.5+R*Math.cos(o));u.push(U[j]+(U[j+1]-U[j])*f,v);k.push(1,1,1,bout)}
+  if(i){const n=i*2;ix.push(n-2,n-1,n,n,n-1,n+1)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(k,4));g.setIndex(ix);
+ const tour=new T.MeshBasicMaterial({map:tex,toneMapped:false,transparent:true,depthWrite:false,vertexColors:true,side:T.DoubleSide});
+ tour.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ diffuseColor.a*=1.-smoothstep(.68,1.,vMapUv.y);`)};
+ tour.customProgramCacheKey=()=>'allee';
+ const dos=put(g,tour,0,0,0,sc);dos.renderOrder=-4}
+ const rive=new T.Group();sc.add(rive);
+ for(const [text,bx,bz,ry] of [['PALET BRETON',-1.25,3.6,Math.PI-.12],['SAINT-LÔ',2.55,3.6,Math.PI+.12]]){
+  const g=new T.Group();g.position.set(bx,0,bz);g.rotation.y=ry;rive.add(g);
+  put(new T.PlaneGeometry(2.76,.70),banner(text),0,.49,.024,g);
+  for(const y of [.13,.88])box(0,y,0,2.82,.028,.03,metal,g);
+  for(const a of [-1.4,1.4]){box(a,.445,0,.03,.89,.03,metal,g);box(a,.02,0,.06,.04,.47,metal,g)}
+ }
  const frame=()=>{root.scale.x=Math.max(.56,Math.min(1,innerWidth/innerHeight*1.25))};
  frame();window.addEventListener('resize',frame);
  // Tente de marque, côté gauche
