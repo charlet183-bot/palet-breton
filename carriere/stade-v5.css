@@ -1,0 +1,56 @@
+/* Habillage commun au stade et aux parties */
+@font-face{font-family:B;src:url(../lib/barlow-800.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:B;src:url(../lib/barlow-600.woff2);font-weight:600;font-display:swap}
+:root{color-scheme:dark;--acid:#efff00;--cire:var(--acid);--carbon:#040811;--ice:#d3dff5;--rim:#41567e;--field:linear-gradient(112deg,#183361,#0b172e 65%,#080f20);--cut:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);--display:B,"Arial Narrow",sans-serif;--stadium:linear-gradient(#0509138c,#040810eb),url(stade.webp) center 40%/max(100vw,93vh) auto,#050911}
+body:not(.lobby):has(#arena)::before{background:var(--stadium);filter:blur(3px);inset:-6px}
+header{background:#03060cf7;border-bottom:1px solid var(--rim);box-shadow:0 6px 24px #02050b80}
+header>div{padding:12px;gap:4px}header strong{font:italic 800 clamp(18px,5.6vw,26px)/1 var(--display)}
+header span{font:italic 800 clamp(15px,4.4vw,20px) var(--display);min-width:65px;text-align:right}
+#backLobby{font:italic 800 18px var(--display);text-transform:uppercase;padding:10px 16px}
+#root{padding-top:clamp(24px,6vh,60px)}
+main section,main details,main .hero,.sheet>div,dialog{
+ background:linear-gradient(125deg,#20396038,transparent 55%),linear-gradient(165deg,#0d1930fa,#050a14fa);
+ color:#fff;border:1px solid var(--rim);border-top:3px solid var(--acid);border-radius:0;box-shadow:0 12px 30px #0006;position:relative
+}
+main section:before,main details:before,.sheet>div:before,dialog:before{content:"";position:absolute;top:0;right:13px;width:7px;height:13px;transform:skew(-27deg);background:var(--acid);box-shadow:-11px 0 var(--acid);pointer-events:none}
+main em,.sheet .lab,#lg,#ncd,#rt b{color:var(--acid);font:italic 800 17px/1.2 var(--display);text-transform:uppercase;letter-spacing:.03em}
+#ncd{font-size:52px}
+main h1,main h2,main summary,.sheet h2,body #load b,dialog h2{color:white;font-family:var(--display);font-style:italic;text-transform:uppercase;font-weight:800;letter-spacing:.01em;overflow-wrap:anywhere;padding-right:14px}
+main summary{font-size:22px;list-style:none;display:flex;align-items:center;gap:12px}
+main summary::-webkit-details-marker{display:none}main summary:before{content:"+";font:800 25px/1 var(--display);color:var(--acid)}main details[open] summary:before{content:"−"}
+main .stats div,#stats div,#tour,#bil{background:var(--field);border-radius:0;border-bottom:2px solid #536e9a;color:white}
+main .stats b,#stats b,#gain b{font-style:italic;color:var(--acid)}
+main .item b{font-style:italic}main .item{border-color:#324467}main .item small,main small,#offline,.sheet small,#dnote,#gnote,#dl small{color:var(--ice)}
+main .item button{max-width:45%;padding-inline:15px}
+main table{font:600 17px var(--display);font-variant-numeric:tabular-nums}main tr:not(.me):nth-child(odd),#ncl2 li:nth-child(odd):not(.moi){background:#152442}main td{padding:10px 5px}main td:nth-child(2){min-width:48px}main .me,#ncl2 li.moi{background:var(--acid);color:var(--carbon)}
+main button,main a,#backLobby,.sheet button,.sheet a.bt,dialog button,#load a,#brev,#vue{
+ border:0;border-radius:0;clip-path:var(--cut);font-family:var(--display);font-weight:800;font-style:italic;min-height:44px;cursor:pointer
+}
+main a.alt,.sheet button,.sheet a.bt,dialog button,#vue{background:var(--field);box-shadow:inset 0 1px #6386be,inset 0 -1px #395485;color:white}
+main .go,main button,#backLobby,.sheet .go,.sheet .seg button[aria-pressed=true],#tour button,dialog .go,#load a,#brev{
+ color:var(--carbon);background:var(--acid);box-shadow:inset 0 2px #ffff9699
+}
+main .go,.sheet .go,dialog .go{font-size:clamp(21px,6.1vw,27px);text-transform:uppercase;min-height:54px}
+main label,.sheet label{font:600 18px var(--display)}main input,main select,.sheet input.ch,.sheet input.nomj{border-radius:0;color:white;background:#060d1c;border:1px solid #56719b;border-bottom:2px solid var(--acid);padding:10px}
+.sheet input.nomj{font-size:22px}input::placeholder{color:#becde5;opacity:1}input[type=range]{accent-color:var(--acid)}
+:where(main,.sheet,dialog,header) :is(button,a,summary,input,select):focus-visible{outline:2px solid white;outline-offset:-4px;box-shadow:inset 0 0 0 3px #356aff}
+.sheet{align-items:center;background:linear-gradient(#0207168a,#020611c9);padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+#nsheet,#rsheet,#asheet,#dsheet,body #load,#sheet:has(#freeOpts:not([hidden])){background:var(--stadium)}
+.sheet>div{max-width:480px;padding:20px 16px;grid-auto-rows:max-content;overscroll-behavior:contain}
+.sheet h2{font-size:32px}.sheet .row button{padding-inline:10px}.sheet .seg button{font-size:17px}
+#dl .et i{background:#63718c}#dl .et i.o{background:var(--acid)}
+#bar2,#gbar,body #bar{border-radius:0;background:#34466a}body #load b{font-size:clamp(38px,11vw,56px);padding:0}#load a{padding:10px 24px;text-decoration:none;order:5;color:var(--carbon)!important;font-size:19px!important}
+#nret,#aret,#rret,#dret,#bquit,.sheet .retv{background:#050912;color:white;border-block:1px solid var(--rim);box-shadow:none}
+#nsup{color:white;background:#652331}#ncl2 li{border-radius:0}#ncl2 li span{overflow-wrap:anywhere}
+#pause,#score,#vue,#msg span{background:#071124f5;color:#fff;border-radius:2px;border-bottom:2px solid var(--acid)}
+#pause i{background:var(--acid)}#score #sa,#score #sb,#score em,#bil .g{border-radius:0}#score .on{background:var(--acid);color:var(--carbon)}#score .on em{color:white;background:var(--carbon)}
+#score div{padding:6px 9px;gap:5px}#score div span{overflow:hidden;text-overflow:ellipsis;max-width:19vw}#score{max-width:calc(100vw - 130px)}
+#knob{border-radius:2px}
+dialog{position:fixed;inset:0;margin:auto;padding:20px;width:min(92vw,410px);height:fit-content}
+dialog::backdrop{background:#020611cc}dialog form{display:grid;gap:10px}dialog p{margin:0 0 6px}
+#locker .item span:after{content:"5";position:absolute;left:14px;top:7px;transform:skew(-18deg) scaleY(.79);font:800 21px var(--display);color:#0a0c12;text-shadow:1px 1px #ffffff90}
+#locker .item{font:600 18px var(--display)}#locker .item small{font:14px system-ui}
+#freeOpts .lab{margin:8px 0}
+.sheet .seg button[aria-pressed=true]:before{content:"✓ ";font-size:13px}
+@media(max-width:365px){#locker .item span:after{display:none}#root{padding-inline:9px}main section,main details,.sheet>div{padding:16px 11px}.sheet .seg button{font-size:16px;padding-inline:5px}#score div{padding-inline:4px}#score div span{max-width:14vw}header>div{padding-inline:6px}#backLobby{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

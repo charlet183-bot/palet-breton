@@ -41,7 +41,7 @@ section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294
 #locker .item span:before{content:"";position:absolute;left:1px;top:5px;width:40px;height:29px;border-radius:50%;border:1px solid #ccd1d9;box-shadow:0 5px #24252b,0 8px 6px #000b;background:radial-gradient(ellipse,#61626b 55%,#a7aaba 60%,#333746 64%,#8a8c97)}
 #locker .item:nth-of-type(2) span:before{filter:sepia(1) hue-rotate(170deg) saturate(3)}#locker .item:nth-of-type(3) span:before{filter:sepia(1) saturate(2)}
 @media(max-width:365px){header strong{font-size:18px}header>div{padding:10px 7px}#locker .item span{padding:0}#locker .item span:before{display:none}}
-</style></head>
+</style><link rel="stylesheet" href="stade-v5.css"></head>
 <body class="lobby"><div id="arena" hidden>
 <svg viewBox="0 0 864 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Menu de carrière">
 <defs>
@@ -72,7 +72,7 @@ section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294
 </g>
 <g id="keys" fill="#fff" fill-opacity="0" pointer-events="all"></g>
 </svg></div><header><div><button id="backLobby">‹ Stade</button> <strong id="screen"></strong> <span id="cash"></span></div></header>
-<main id="root"></main>
+<main id="root"></main><dialog id="purchase" aria-labelledby="purchaseTitle"><form method="dialog"><h2 id="purchaseTitle">Équipement</h2><p id="cost"></p><button class="go" value="buy" id="buy">Acheter et équiper</button><button autofocus value="cancel" id="cancel">Annuler</button></form></dialog>
 <script src="circuit.js"></script><script>
 const {c,regions,towns,venues,styles,rival,name,unlocked,event:meet,available,enter,current,save,season}=Circuit;
 const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -118,7 +118,7 @@ function results(){
  a.rounds.map((list,i)=>'<details><summary>'+(i<4?'Qualification '+(i+1):'Élimination · tour '+(i-3))+'</summary>'+rows(list)+'</details>').reverse().join(''):'')+
  '<section><em>Classement national · saison '+c.season+'</em><h2>'+(c.pts?'Rang '+rank+' sur 501':'Début de saison')+'</h2>'+(c.pts?stat([zone('dept'),'Dép. '+towns[c.base].dept],[zone('r'),'Région'],[rank,'France']):'')+'<small>Les points sont ceux du circuit fictif. Les ex æquo occupent le même rang.</small><table>'+all.filter((i,k)=>k<10||!i).map(i=>'<tr class="'+(i?'':'me')+'"><td>'+(1+all.filter(v=>pts(v)>pts(i)).length)+'</td><td>'+nm(i)+'</td><td>'+pts(i)+' pts</td></tr>').join('')+'</table></section>'
 }
-function equipment(){return '<section id="locker"><em>Vestiaire</em><h2>Finition des palets</h2>'+['Fonte brute','Acier bleuté','Bronze patiné'].map((k,i)=>item(k,'Effet visuel uniquement',i===c.skin?'✓ Équipé':btn('skin'+i,c.badges.includes(i)?'Équiper':40*i+' pièces'))).join('')+'</section>'}
+function equipment(){return '<section id="locker"><em>Vestiaire</em><h2>Finition des palets</h2>'+['Fonte brute','Acier bleuté','Bronze patiné'].map((k,i)=>item(k,['Fonte sombre','Reflets bleus','Reflets cuivrés'][i],i===c.skin?'✓ Équipé':btn('skin'+i,c.badges.includes(i)?'Équiper':40*i+' pièces'))).join('')+'<small>La finition change uniquement l’apparence des palets.</small></section>'}
 function profile(){
  const t=c.totals,w=c.history.filter(x=>x.s[0]>x.s[1]).length;
  return '<section><em>'+esc(c.club)+' · '+towns[c.base].city+'</em><h1>'+esc(c.name)+'</h1><p>'+['Amateur du dimanche','Joueur local','Joueur de club','Champion communal','Espoir départemental','Champion départemental','Joueur régional','Champion régional','Joueur national','Élite nationale','Légende du palet'][Math.min(10,Math.floor(Math.sqrt(c.xp/14)))]+' · '+c.xp+' XP</p>'+stat([c.history.length,'Parties'],[w,'Victoires'],[c.archive.filter(e=>e.champ).length,'Coupes'])+stat([t.lance?Math.round(t.pose/t.lance*100)+' %':'—','Posés'],[t.chasse,'Chassés'],[t.pose?Math.round(t.dist/t.pose*100)+' cm':'—','Écart moyen'])+'<small>En doublette, les statistiques sont celles de ton équipe.</small></section>'+
@@ -195,7 +195,7 @@ $('keys').innerHTML=zones.map(([key,title,d])=>'<path data-key="'+key+'" role="b
 $('keys').onclick=e=>act(e.target.dataset.key);
 $('keys').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e.target.dataset.key)}};
 $('backLobby').onclick=()=>visit(0);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')visit(0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('purchase').open)visit(0)});
 function draw(){
  document.body.classList.toggle('lobby',page===0);$('arena').hidden=page!==0;
  if(page===0){$('root').innerHTML='';lobby();return}
@@ -214,9 +214,13 @@ document.addEventListener('click',e=>{
  if(a==='save'){c.emblem=+$('emblem').value;c.name=$('pseudo').value.trim()||'Joueur';c.club=$('club').value.trim()||'Indépendant';c.base=+$('home').value;c.home=region=towns[c.base].r;if(!c.active)selected=towns.findIndex((t,i)=>t.r===region&&available(i));if(selected<0)selected=towns.findIndex((t,i)=>available(i));save()}
  if(a.startsWith('skin')){
  const k=+a.slice(4);if(!c.badges.includes(k)){
- if(c.coins<40*k)return alert('Il te manque '+(40*k-c.coins)+' pièces.');
- if(!confirm('Dépenser '+40*k+' pièces pour cette finition ?'))return;
- c.coins-=40*k;c.badges.push(k)}c.skin=k;save()}
+ const d=$('purchase'),price=40*k,short=c.coins<price;
+ $('purchaseTitle').textContent=['Fonte brute','Acier bleuté','Bronze patiné'][k];
+ $('cost').textContent=short?'Il te manque '+(price-c.coins)+' pièces.':'Dépenser '+price+' pièces pour cette finition ?';
+ $('buy').hidden=short;$('cancel').textContent=short?'Fermer':'Annuler';
+ d.returnValue='';d.onclose=()=>{if(d.returnValue==='buy'&&!short&&c.coins>=price&&!c.badges.includes(k)){
+ c.coins-=price;c.badges.push(k);c.skin=k;save();draw()
+ }};d.showModal();return}c.skin=k;save()}
  draw()
 });
 if(!c.active&&selected<0)selected=towns.findIndex((t,i)=>available(i));
@@ -225,6 +229,6 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 {const C=window.Capacitor,appli=C&&C.isNativePlatform&&C.isNativePlatform(),dire=t=>{offline=t;if($('offline'))$('offline').textContent=t};
  if(appli){dire('Sauvegarde sur ce téléphone');
   // Bouton retour d'Android : d'abord le stade, puis on quitte.
-  if(C.nativeCallback)C.nativeCallback('App','addListener',{eventName:'backButton'},()=>{if(page)visit(0);else C.nativeCallback('App','exitApp',{})})}
+  if(C.nativeCallback)C.nativeCallback('App','addListener',{eventName:'backButton'},()=>{if($('purchase').open)$('purchase').close('cancel');else if(page)visit(0);else C.nativeCallback('App','exitApp',{})})}
  else if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>dire('Disponible hors connexion · Sauvegarde sur ce navigateur')).catch(()=>{})}
 </script></body></html>

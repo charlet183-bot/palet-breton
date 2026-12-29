@@ -86,7 +86,7 @@ button:disabled{opacity:.4;cursor:default}
 #ncl2{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto;display:grid;gap:4px}#ncl2 li{display:grid;grid-template-columns:34px 22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 12px 8px 4px;border-radius:10px;font-weight:600}#ncl2 li.moi{background:#fff0bd}#ncl2 li>span:first-child{text-align:right;font-variant-numeric:tabular-nums}#ncl2 i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff6,0 1px 2px #0005}#ncl2 b{font-weight:800;font-size:20px}
 #tourne{width:92px;height:92px;margin:10px auto;border-radius:50%;background:conic-gradient(from 20deg,#6f6d69,#b7b4ae,#76736f,#c9c6bf,#6f6d69);box-shadow:inset 0 0 0 7px #0002,inset 0 0 0 10px #fff4,0 6px 14px #0004;animation:rot 1.4s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}#nr{text-align:center}
 a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-size:19px;line-height:1.1;color:var(--ink);border-radius:12px;min-height:48px;padding:10px 16px;background:#eceff1}a.bt:focus-visible{outline:3px solid var(--mer);outline-offset:2px}#rt{display:grid;gap:9px;line-height:1.3}
-</style></head><body>
+</style><link rel="stylesheet" href="carriere/stade-v5.css"></head><body>
 <style>#load{position:fixed;inset:0;z-index:9;background:#14171a;color:#fff;display:grid;place-content:center;justify-items:center;padding:24px;gap:16px;text-align:center;font-size:20px;transition:opacity .5s}#load b{font-size:44px;line-height:1;font-weight:800}#bar{width:min(70vw,280px);height:8px;border-radius:4px;background:#fff3;overflow:hidden}#bar i{display:block;height:100%;width:3%;background:var(--cire);transition:width .2s}</style>
 <div id="load"><a style="color:inherit;font-size:18px" href="./carriere/index.html">Retour au stade</a><b>Palet breton</b><div id="bar"><i></i></div><span id="lt">Installation de la planche</span></div>
 <div id="stage" aria-label="Terrain de palet. Glisse vers le haut pour lancer."></div>
@@ -115,7 +115,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <div id="net" role="status" hidden>Connexion perdue. On attend ton adversaire…</div>
 <div id="ral" hidden>Ralenti<small>Touche pour passer</small></div>
 <div class="sheet" id="nsheet" hidden><div>
-  <div id="nh" class="vue"><div id="carte"><div id="emb"></div><div><input class="nomj" id="nnom" maxlength="12" autocomplete="nickname" placeholder="Ton nom" aria-label="Ton nom"><div id="lg"></div><div id="bar2"><i></i></div><small id="lg2"></small></div></div>
+  <div id="nh" class="vue"><h2>En ligne</h2><div id="carte"><div id="emb"></div><div><input class="nomj" id="nnom" maxlength="12" autocomplete="nickname" placeholder="Ton nom" aria-label="Ton nom"><div id="lg"></div><div id="bar2"><i></i></div><small id="lg2"></small></div></div>
     <div id="stats"></div>
     <button class="go" id="ncl">Chercher un match</button>
     <div id="tour"><div><b>Tournoi de la semaine</b><span id="tt"></span></div><button id="ntr">Jouer</button></div>
@@ -125,7 +125,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
   <div id="np" class="vue" hidden><h2>Partie privée</h2><p>Sans points, avec un ami.</p><button class="go" id="ncree">Créer une partie</button><label class="lab" for="ncode">Ou entre son code</label>
     <div class="row"><input class="ch" id="ncode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="nrej">Rejoindre</button></div><button class="retv">Retour</button></div>
   <div id="na2" class="vue" hidden><h2>Donne ce code à ton ami</h2><div id="ncd"></div><p>Garde le jeu ouvert, la partie démarre dès qu'il arrive.</p></div>
-  <p id="nm" role="status" hidden></p><button id="nret">Menu</button></div></div>
+  <p id="nm" role="status" hidden></p><button id="nret">‹ Stade</button></div></div>
 <div class="sheet" id="rsheet" hidden><div><h2>Les règles</h2><div id="rt">
 <p><b>Le but.</b> Finir plus près du maître que l'adversaire. On lance à 5 mètres du bord d'une planche de 70 cm.</p>
 <p><b>Le maître.</b> Un tirage au sort désigne qui le lance. Il a 3 essais pour le poser sur la planche, puis c'est à l'autre.</p>
@@ -135,8 +135,8 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <p><b>Chapeau.</b> Un palet posé sur le maître bat un palet qui le touche. Si deux palets se recouvrent, seul celui du dessus peut marquer.</p>
 <p><b>Égalité.</b> Si les deux joueurs touchent le maître, personne ne marque.</p>
 <p><b>Maître sorti.</b> Si le maître quitte la planche, la mène est annulée et rejouée.</p>
-<p><b>La victoire.</b> 12 points. La finale de la coupe se joue en 15.</p></div><button id="rret">Menu</button></div></div>
-<div class="sheet" id="dsheet" hidden><div><h2>Défis</h2><p>Trois étoiles si tu réussis du premier coup.</p><div id="dl"></div><button id="dret">Menu</button></div></div>
+<p><b>La victoire.</b> 12 points. La finale de la coupe se joue en 15.</p></div><button id="rret">‹ Stade</button></div></div>
+<div class="sheet" id="dsheet" hidden><div><h2>Défis</h2><p>Trois étoiles si tu réussis du premier coup.</p><div id="dl"></div><button id="dret">‹ Stade</button></div></div>
 <div class="sheet" id="sheet" hidden><div>
   <h2 id="st">Pause</h2><p id="sp"></p>
   <div id="gain" hidden><div id="gmed"></div><div><b id="gpt"></b> points<div id="gbar"><i></i></div><span id="glig"></span></div></div>
@@ -162,7 +162,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
   <p>Images : Poly Haven et ambientCG. Main : WebXR Input Profiles. Moteur 3D : three.js. Police : Barlow.</p>
   <a class="bt" href="https://charlet183-bot.github.io/palet-breton/confidentialite.html" target="_blank" rel="noopener">Confidentialité</a>
   <a class="bt" href="https://charlet183-bot.github.io/palet-breton/licences.html" target="_blank" rel="noopener">Licences</a>
-  <button id="aret">Menu</button></div></div>
+  <button id="aret">‹ Stade</button></div></div>
 
 <script src="carriere/circuit.js"></script><script src="lib/three.min.js"></script>
 <script src="phys.js"></script>
@@ -365,13 +365,13 @@ if(entree==='fonte'){
  body{background:#121618;color:#faf8f3}
  main{height:100%;display:flex;flex-direction:column;align-items:center;padding: max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center}
  #stage{position:relative;width:100%;flex:1;min-height:0;cursor:grab}
- main small{color:#ffd052;font-weight:600;letter-spacing:.18em;font-size:14px}
+ main small{color:var(--acid);font-weight:600;letter-spacing:.18em;font-size:14px}
  main strong{font-size:clamp(28px,5vh,48px);line-height:1.15}
  main nav,main label,main a{width:min(100%,390px);display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px}
- main button{flex:1;background:#272e32;color:white;padding:8px 3px;border:1px solid #485153;font-size:18px}
- main button[aria-pressed=true]{color:#111;background:white}
- main a{background:#ffca33;text-decoration:none;color:#14171a;border-radius:12px;padding:12px;font-weight:800;font-size:21px}
- main label button{flex:none;padding:7px 9px}main label input{flex:1.25;width:0;accent-color:#ffca33}
+ main button{flex:1;background:var(--field);color:white;padding:8px 3px;border:1px solid #485153;font-size:18px}
+ main button[aria-pressed=true]{color:#111;background:var(--acid)}
+ main a{background:var(--acid);text-decoration:none;color:#14171a;border-radius:12px;padding:12px;font-weight:800;font-size:21px}
+ main label button{flex:none;padding:7px 9px}main label input{flex:1.25;width:0;accent-color:var(--acid)}
  main span{color:#c4cacc}
  @media(max-height:520px) and (orientation:landscape){main{padding-left:53%;justify-content:center}#stage{position:absolute;width:50%;height:100%}main small,main span{display:none}}
  </style><small>PALET BRETON &nbsp; / &nbsp; 360°</small><strong id="spec"></strong>

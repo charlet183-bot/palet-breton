@@ -1,8 +1,8 @@
 /* Hors connexion : le stade, la carrière, l'entraînement et les parties libres s'ouvrent sans réseau.
    Avec du réseau, les pages et le code viennent toujours du site ; les images et les polices sont gardées.
    Une image change ? Augmente VERSION. */
-const VERSION='palet-1';
-const PAGES=['index.html','carriere/index.html','carriere/circuit.js','phys.js','main.js','fete.js','net.js','config.js','ligue.js','planche.js','manifest.webmanifest'];
+const VERSION='palet-2';
+const PAGES=['index.html','carriere/stade-v5.css','carriere/index.html','carriere/circuit.js','phys.js','main.js','fete.js','net.js','config.js','ligue.js','planche.js','manifest.webmanifest'];
 const FIXES=['lib/three.min.js','carriere/stade.webp','img/icone-192.png',...[500,600,800].map(v=>`lib/barlow-${v}.woff2`),...'ciel lumiere herbe_c herbe_n planche_c planche_n fibre chant toile_c toile_n peau_n ciel_soir lumiere_soir'.split(' ').map(v=>`tex/${v}.jpg`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll([...PAGES,...FIXES].map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('palet-')&&k!==VERSION)await caches.delete(k);await self.clients.claim()})()));
