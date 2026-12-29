@@ -21,12 +21,12 @@ class Lien{
   async ouvrir(c,hote,nom){this.code=c;this.hote=hote;this.nom=nom;this.t=await transport(c,m=>this.rx(m));if(!this.t)return false;
     this.vie=Date.now();this.tic=setInterval(()=>this.battre(),900);this.battre();return true}
   brut(m){try{const r=this.t.tx({...m,id:this.id});if(r&&r.catch)r.catch(e=>this.on.refus&&this.on.refus(e))}catch(e){this.on.refus&&this.on.refus(e)}}
-  battre(){if(!this.t)return;this.brut({k:'salut',h:this.hote,nom:this.nom});for(const m of this.att.values())this.brut(m);
+  battre(){if(!this.t)return;this.brut({k:'salut',h:this.hote,nom:this.nom,p:this.perso});for(const m of this.att.values())this.brut(m);
     if(this.autre){const s=Date.now()-this.vie;this.on.reseau&&this.on.reseau(s>6000,s>45000)}}
   envoyer(t,d){const m={k:'m',n:++this.n,t,d};this.att.set(m.n,m);this.brut(m)}
   rx(m){if(!m||typeof m!='object'||m.id===this.id||typeof m.id!='string')return;
     if(m.k=='salut'){if(m.h===this.hote){if(!this.autre)this.on.conflit&&this.on.conflit();return}
-      if(!this.autre){this.autre=m.id;this.nomAutre=String(m.nom||'Adversaire').slice(0,12);this.vie=Date.now();this.battre();this.on.pret&&this.on.pret()}}
+      if(!this.autre){this.autre=m.id;this.nomAutre=String(m.nom||'Adversaire').slice(0,12);this.persoAutre=m.p;this.vie=Date.now();this.battre();this.on.pret&&this.on.pret()}}
     if(m.id!==this.autre)return;this.vie=Date.now();
     if(m.k=='ok')this.att.delete(m.n);
     if(m.k=='m'){this.brut({k:'ok',n:m.n});if(this.vu.has(m.n))return;this.vu.add(m.n);this.on.msg&&this.on.msg(m.t,m.d)}

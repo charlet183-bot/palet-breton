@@ -41,7 +41,7 @@ section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294
 #locker .item span:before{content:"";position:absolute;left:1px;top:5px;width:40px;height:29px;border-radius:50%;border:1px solid #ccd1d9;box-shadow:0 5px #24252b,0 8px 6px #000b;background:radial-gradient(ellipse,#61626b 55%,#a7aaba 60%,#333746 64%,#8a8c97)}
 #locker .item:nth-of-type(2) span:before{filter:sepia(1) hue-rotate(170deg) saturate(3)}#locker .item:nth-of-type(3) span:before{filter:sepia(1) saturate(2)}
 @media(max-width:365px){header strong{font-size:18px}header>div{padding:10px 7px}#locker .item span{padding:0}#locker .item span:before{display:none}}
-</style><link rel="stylesheet" href="stade-v5.css"><link rel="stylesheet" href="atelier.css"></head>
+</style><link rel="stylesheet" href="stade-v5.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="perso.css"></head>
 <body class="lobby"><div id="arena" hidden>
 <svg viewBox="0 0 864 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Menu de carrière">
 <defs>
@@ -67,13 +67,14 @@ section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294
 <text id="vs" transform="translate(476 410)" font-size="68">VS</text>
 <g transform="translate(332 511) rotate(-2.2)"><text id="player" font-size="44"></text></g>
 <g transform="translate(626 502) rotate(-2.2)"><text id="other" font-size="44"></text></g>
+<g id="avatar"></g>
 <g id="banner" transform="translate(662 672) skewX(-5)" opacity=".91"></g>
 <g id="statusStrip"><path d="M129 1113H750L732 1151H111Z" fill="#080c12" opacity=".91"/><text id="info" x="431" y="1141" font-size="27"></text></g>
 </g>
 <g id="keys" fill="#fff" fill-opacity="0" pointer-events="all"></g>
 </svg></div><header><div><button id="backLobby">‹ Stade</button> <strong id="screen"></strong> <span id="cash"></span></div></header>
 <main id="root"></main><dialog id="purchase" aria-labelledby="purchaseTitle"><form method="dialog"><h2 id="purchaseTitle">Équipement</h2><p id="cost"></p><button class="go" value="buy" id="buy">Acheter et équiper</button><button autofocus value="cancel" id="cancel">Annuler</button></form></dialog>
-<script defer src="../lib/three.min.js"></script><script defer src="../phys.js"></script><script defer src="fonte.js"></script><script defer src="atelier.js"></script><script src="circuit.js"></script><script>
+<script defer src="../lib/three.min.js"></script><script defer src="../phys.js"></script><script defer src="fonte.js"></script><script defer src="atelier.js"></script><script defer src="joueur.js"></script><script defer src="perso.js"></script><script src="circuit.js"></script><script>
 const {c,regions,towns,venues,styles,rival,name,unlocked,event:meet,available,enter,current,save,season}=Circuit;
 const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let page=0,region=c.home,selected=c.active?.e.id??towns.findIndex((t,i)=>t.r===region&&available(i)),offline='Sauvegarde locale sur ce navigateur';
@@ -121,7 +122,7 @@ function results(){
 function equipment(){return '<div id="atelier"></div>'}
 function profile(){
  const t=c.totals,w=c.history.filter(x=>x.s[0]>x.s[1]).length;
- return '<section><em>'+esc(c.club)+' · '+towns[c.base].city+'</em><h1>'+esc(c.name)+'</h1><p>'+['Amateur du dimanche','Joueur local','Joueur de club','Champion communal','Espoir départemental','Champion départemental','Joueur régional','Champion régional','Joueur national','Élite nationale','Légende du palet'][Math.min(10,Math.floor(Math.sqrt(c.xp/14)))]+' · '+c.xp+' XP</p>'+stat([c.history.length,'Parties'],[w,'Victoires'],[c.archive.filter(e=>e.champ).length,'Coupes'])+stat([t.lance?Math.round(t.pose/t.lance*100)+' %':'—','Posés'],[t.chasse,'Chassés'],[t.pose?Math.round(t.dist/t.pose*100)+' cm':'—','Écart moyen'])+'<small>En doublette, les statistiques sont celles de ton équipe.</small></section>'+
+ return '<section><em>'+esc(c.club)+' · '+towns[c.base].city+'</em><h1>'+esc(c.name)+'</h1><p>'+['Amateur du dimanche','Joueur local','Joueur de club','Champion communal','Espoir départemental','Champion départemental','Joueur régional','Champion régional','Joueur national','Élite nationale','Légende du palet'][Math.min(10,Math.floor(Math.sqrt(c.xp/14)))]+' · '+c.xp+' XP</p>'+stat([c.history.length,'Parties'],[w,'Victoires'],[c.archive.filter(e=>e.champ).length,'Coupes'])+stat([t.lance?Math.round(t.pose/t.lance*100)+' %':'—','Posés'],[t.chasse,'Chassés'],[t.pose?Math.round(t.dist/t.pose*100)+' cm':'—','Écart moyen'])+'<small>En doublette, les statistiques sont celles de ton équipe.</small>'+btn('tab6',c.perso?'Changer de personnage':'Créer mon personnage','go')+'</section>'+
  '<details id="identity"><summary>Mon identité</summary><label>Blason<select id="emblem">'+['Hermines','Montagne','Éclair','Voilier','Étoile','Hermine','Aigle'].map((l,i)=>'<option value="'+[0,4,8,9,13,17,18][i]+'" '+((c.emblem||0)===[0,4,8,9,13,17,18][i]?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label>Pseudo<input maxlength="14" id="pseudo" value="'+esc(c.name)+'"></label><label>Club<input maxlength="32" id="club" value="'+esc(c.club)+'"></label><label>Ville d’origine<select id="home">'+towns.map((r,i)=>'<option value="'+i+'" '+(c.base===i?'selected':'')+'>'+r.city+' ('+r.dept+')'+'</option>').join('')+'</select></label>'+btn('save','Enregistrer','go')+'</details>'+
  '<details><summary>Parties libres</summary><a class="alt" href="../index.html?mode=match">Duel contre l’ordinateur</a><a class="alt" href="../index.html?mode=duo">À deux sur ce téléphone</a><a class="alt" href="../index.html?mode=defi">Défis</a><a class="alt" href="../index.html?mode=coupe">Coupe</a></details><details><summary>Options de jeu</summary><a class="alt" href="../index.html?mode=reglages">Réglages</a><a class="alt" href="../index.html?mode=regles">Règles</a></details>'+
  '<section><h2>Vitrine</h2>'+(c.archive.filter(x=>x.champ).reverse().map(x=>item(x.city+' · S'+x.season,stage(x.g),'★')).join('')||'Gagne une finale pour exposer ta première coupe.')+'</section>'+
@@ -159,7 +160,15 @@ function lobby(){
  }
  $('progress').innerHTML=Array.from({length:7},(_,i)=>'<rect x="'+(i*22)+'" width="18" height="19" fill="'+(w.xp>i*2?'#efff00':'#424852')+'"/>').join('');
  $('mine').innerHTML=crest(c.emblem||0);$('theirs').innerHTML=crest(end?13:p.r);
- $('banner').innerHTML=siteBanner(e);paint();document.fonts.ready.then(paint);
+ $('banner').innerHTML=siteBanner(e);avatar();paint();document.fonts.ready.then(paint);
+}
+/* Ton personnage, debout au bord de la planche. Avant d'en avoir un : une invitation. */
+let photo=['',''];
+function avatar(){
+ const g=$('avatar'),s=c.perso;
+ if(!s){g.innerHTML='<g transform="translate(16 668)"><path d="M12 0H206L194 96H0Z" fill="#efff00"/><text x="103" y="42" font-size="33" fill="#060918" text-anchor="middle">CRÉE TON</text><text x="99" y="80" font-size="33" fill="#060918" text-anchor="middle">PERSO</text></g>';return}
+ const pose=()=>{const k=s+c.name+c.base;if(photo[0]!==k)photo=[k,photoJoueur(THREE,{graine:s,nom:c.name,club:towns[c.base].city},360,760,0,.38)];if(c.perso===s)g.innerHTML='<ellipse cx="122" cy="1066" rx="88" ry="17" fill="#000" opacity=".5"/><image x="-8" y="545" width="256" height="540" href="'+photo[1]+'"/>'};
+ if(window.photoJoueur&&window.THREE)pose();else window.addEventListener('load',pose,{once:true})
 }
 function visit(n){page=n;draw()}
 function mainPlay(){
@@ -172,6 +181,7 @@ function act(key){
  case 'play':return mainPlay();
  case 'settings':visit(3);$('identity').open=true;return;
  case 'equipment':return visit(5);
+ case 'perso':return visit(6);
  case 'table':return visit(2);
  case 'event':return visit(4);
  case 'online':location.assign('../index.html?mode=ligne');return;
@@ -183,6 +193,7 @@ const zones=[
  ['settings','Mon profil et mes réglages','M790 0H864V80H790Z'],
  ['table','Ma progression','M0 0H790V76H0Z'],
  ['event','Affiche et tableau du concours','M206 211L752 155 769 522 194 539Z'],
+ ['perso','Mon personnage','M0 560H232V1100H0Z'],
  ['calendar','Région du concours','M636 641H860V758H636Z'],
  ['online','En ligne','M0 1170H230L160 1395H0Z'],
  ['play','Jouer en carrière','M242 1155H680L602 1396H162Z'],
@@ -197,13 +208,22 @@ $('keys').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(
 $('backLobby').onclick=()=>visit(0);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('purchase').open)visit(0)});
 function draw(){
- document.body.classList.toggle('vestiaire',page===5);
+ document.body.classList.toggle('vestiaire',page===5);document.body.classList.toggle('generateur',page===6);
+ if(page!==6)window.Perso?.fermer();
  if(page===5){
  $('arena').hidden=true;document.body.classList.remove('lobby');
  $('screen').textContent='Équipement';$('cash').textContent=c.coins+' pièces';
  if(!$('atelier'))$('root').innerHTML=equipment();
  const mount=()=>{if(page===5)window.Atelier($('atelier'),c)};
  if(window.Atelier)mount();else window.addEventListener('load',mount,{once:true});
+ return
+ }
+
+ if(page===6){
+ $('arena').hidden=true;document.body.classList.remove('lobby');$('screen').textContent='Mon personnage';$('cash').textContent='';
+ $('root').innerHTML='<div id="perso"></div>';
+ const mount=()=>{if(page===6&&$('perso'))window.Perso.ouvrir($('perso'),c,towns[c.base].city,()=>{save();visit(0)})};
+ if(window.Perso)mount();else window.addEventListener('load',mount,{once:true});
  return
  }
 

@@ -54,6 +54,7 @@ button{transition:transform .09s}button:active{transform:scale(.965)}
 .plus{position:fixed;left:0;top:0;pointer-events:none;color:var(--cire);font-weight:800;font-size:50px;line-height:1;text-shadow:0 3px 0 #14171a;z-index:3}
 #score div{position:relative}#score em{font-style:normal;font-weight:800;font-size:17px;line-height:1;background:var(--cire);color:var(--ink);border-radius:8px;padding:4px 7px}#score{overflow:visible}#score #sa{border-radius:12px 0 0 12px}#score #sb{border-radius:0 12px 12px 0}
 #left i.j{border-color:var(--cire);box-shadow:0 0 0 2px var(--cire),0 1px 3px #0006;animation:bat 1s ease-in-out infinite alternate}@keyframes bat{to{transform:scale(1.16)}}
+#moi3{height:min(32vh,270px);width:auto;justify-self:center;margin:-6px auto -4px;display:block}#moi3[hidden]{display:none}
 #bil{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 12px;background:#eceff1;border-radius:14px;padding:11px 16px;text-align:center;font-size:17px;line-height:1.2;align-items:center}#bil b{font-weight:800;font-size:21px;min-width:52px}#bil .h{font-size:18px;min-width:52px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:96px}#bil .g{color:var(--ink);background:var(--cire);border-radius:8px}
 #gain{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}#gmed{width:72px;height:72px;border-radius:50%;box-shadow:inset 0 0 0 4px #fff5,inset 0 0 0 7px #0002,0 3px 8px #0004}#gain b{font-weight:800;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}#gbar{height:10px;border-radius:5px;background:#e1e5e8;overflow:hidden;margin:6px 0 3px}#gbar i{display:block;height:100%;background:var(--cire)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -138,7 +139,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <p><b>La victoire.</b> 12 points. La finale de la coupe se joue en 15.</p></div><button id="rret">‹ Stade</button></div></div>
 <div class="sheet" id="dsheet" hidden><div><h2>Défis</h2><p>Trois étoiles si tu réussis du premier coup.</p><div id="dl"></div><button id="dret">‹ Stade</button></div></div>
 <div class="sheet" id="sheet" hidden><div>
-  <h2 id="st">Pause</h2><p id="sp"></p>
+  <img id="moi3" alt="Ton personnage" hidden><h2 id="st">Pause</h2><p id="sp"></p>
   <div id="gain" hidden><div id="gmed"></div><div><b id="gpt"></b> points<div id="gbar"><i></i></div><span id="glig"></span></div></div>
   <div id="bil" hidden></div>
   <button class="go" id="bres">Reprendre</button>
@@ -164,18 +165,19 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
   <a class="bt" href="https://charlet183-bot.github.io/palet-breton/licences.html" target="_blank" rel="noopener">Licences</a>
   <button id="aret">‹ Stade</button></div></div>
 
-<script src="carriere/circuit.js"></script><script src="lib/three.min.js"></script>
+<script src="carriere/circuit.js"></script><script src="carriere/joueur.js"></script><script src="lib/three.min.js"></script>
 <script src="phys.js"></script><script src="carriere/fonte.js"></script>
 <script src="main.js"></script>
 <script src="config.js"></script>
 <script src="net.js"></script>
 <script src="ligue.js"></script>
-<script src="fete.js"></script><script src="carriere/saint-lo.js"></script><script src="carriere/joueur.js"></script>
+<script src="fete.js"></script><script src="carriere/saint-lo.js"></script>
 <script src="planche.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),T=window.THREE,P_=window.Phys,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),D=Math.PI/180;
 /* ---------- Réglages ---------- */
+const MOI3=graineSure(Circuit.c.perso); // ton personnage, créé au stade
 const S=Object.assign({lvl:1,pts:12,sens:1,son:true,loft:48,ral:true,def:{},coupes:0,dos:0,soir:false},(()=>{try{for(const k of['palet2','paletCampagneOptions','paletFonteTest']){const n=JSON.parse(localStorage.getItem(k));if(n)return n}const o=JSON.parse(localStorage.getItem('palet'));if(o){delete o.loft;return o}}catch(e){}})());
 if(!S.r12){S.r12=1;S.pts=12} // vraies règles : 12 points par défaut
 const save=()=>{try{localStorage.setItem('palet2',JSON.stringify(S))}catch(e){}};
@@ -466,15 +468,16 @@ const tip=[[0,.012,-.002]];for(let i=0;i<n;i++){const x=v[i*3],y=v[i*3+1],z=v[i*
 g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(col,3));
 const skin=new T.MeshPhysicalMaterial({color:'#d3a489',vertexColors:true,roughness:.58,normalMap:tx(X.sn,0,1),normalScale:v2(.2),envMapIntensity:.72,sheen:.25,sheenRoughness:.5,sheenColor:new T.Color('#b9684a')});
 skin.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.5);outgoingLight+=vec3(.09,.03,.015)*fr;\n#include <opaque_fragment>')};
+if(MOI3){const a=allure({graine:MOI3});skin.color.set(a.peau)}
 add(g,skin,0,0,0,3,bras);
-const nm=new T.MeshPhysicalMaterial({color:'#e3b39c',roughness:.28,clearcoat:.35,clearcoatRoughness:.3});
+const nm=new T.MeshPhysicalMaterial({color:'#e3b39c',roughness:.28,clearcoat:.35,clearcoatRoughness:.3});if(MOI3)nm.color.set(skin.color).lerp(new T.Color('#f3c9b8'),.35);
 H.nail.forEach(([px,py,pz,ux,uy,uz,fx,fy,fz],i)=>{const g=new T.SphereGeometry(1,20,14,0,6.283,0,1.25),m=add(g,nm,px+ux*(i?.0031:.0040)+fx*.002,py+uy*(i?.0031:.0040)+fy*.002,pz+uz*(i?.0031:.0040)+fz*.002,2,bras),Y=new T.Vector3(ux,uy,uz),Z=new T.Vector3(fx,fy,fz),X_=new T.Vector3().crossVectors(Y,Z).normalize();Z.crossVectors(X_,Y);m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X_,Y,Z));m.scale.set(i?.0052:.0064,i?.0043:.0048,i?.0062:.0078)});
 // manche de vareuse
 const w=H.wrist,ax=new T.Vector3(.10,-.40,1).normalize(),e1=new T.Vector3().crossVectors(new T.Vector3(0,1,0),ax).normalize(),e2=new T.Vector3().crossVectors(ax,e1),N=64,M=46,p=[],u=[],ix=[],L=.34;
 const o0=new T.Vector3(...w).addScaledVector(ax,-.004);
 for(let j=0;j<=M;j++){const t=j/M,cuff=j<3;for(let i=0;i<=N;i++){const a=i/N*6.2832,fold=cuff?0:.0026*Math.sin(t*46+2.2*Math.sin(a+t*5))+.0016*Math.sin(t*88+a*2),in_=j==0?-.0035:0,r1=.0375+t*.030+fold+in_,r2=.0335+t*.032+fold+in_,q=o0.clone().addScaledVector(ax,(j==0?.004:j==1?0:t*L)).addScaledVector(e1,Math.cos(a)*r1).addScaledVector(e2,Math.sin(a)*r2);p.push(q.x,q.y,q.z);u.push(i/N*3,t*4.2);if(j<M&&i<N){const k=j*(N+1)+i,l=k+N+1;ix.push(k,k+1,l,k+1,l+1,l)}}}
 const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(p,3));sg.setAttribute('uv',new T.Float32BufferAttribute(u,2));sg.setIndex(ix);sg.computeVertexNormals();
-add(sg,mat({map:tx(X.tc,1,2),normalMap:tx(X.tn,0,2),normalScale:v2(1.6),roughness:.93,envMapIntensity:.8,side:T.DoubleSide}),0,0,0,3,bras)}
+add(sg,mat({map:tx(X.tc,1,2),normalMap:tx(X.tn,0,2),normalScale:v2(1.6),roughness:.93,envMapIntensity:.8,side:T.DoubleSide,...(MOI3?{map:null,color:allure({graine:MOI3}).fond}:{})}),0,0,0,3,bras)}
 let held=null,heldKey='';function setHeld(kind,tile){const k=kind+tile;if(k==heldKey)return;heldKey=k;if(held)grip.remove(held);held=mesh(kind,tile);if(kind=='m')held.position.set(.003,.0006,.002);grip.add(held)}
 const HX=.022,HY=-.098,HZ=-.41;hand.position.set(HX,HY,HZ);
 
@@ -520,7 +523,7 @@ function bilan(){if(!P||!P.st||!mode)return;const[a,b]=P.st,n=names(),L=[['Meill
 const LIBRES='Maël Yann Nolwenn Hugo Léna Paul Inès Jules Louis Emma Tom Noah Enora Loïc Marie Gaël Zoé Erwan Alice Bruno Manon Titouan Rose Ronan'.split(' ');
 const nouveau=()=>{const L=LIBRES.filter(n=>n!==S.der);S.der=L[Math.floor(Math.random()*L.length)];save();return S.der};
 const joueurDe=(id,maillot,club)=>{const v=Circuit.rival(id);return{nom:v.nom,id,age:v.age,club:club||v.city,maillot}};
-const tenue=()=>{if(lig())return{nom:adv()};if(!route)return{nom:opp.nom};
+const tenue=()=>{if(lig())return{nom:adv(),graine:lien?graineSure(lien.persoAutre):null};if(!route)return{nom:opp.nom};
  if(partner())return joueurDe(route.mates[0],'equipe-joueur',Circuit.towns[Circuit.c.base]?.city);
  const ville=Circuit.rival(duel.r).city;return joueurDe(route.e.team&&P.n[1]<=2&&kindNow==='p'?route.mates[duel.r]:duel.r,'equipe-'+duel.r,ville)};
 function start(m,arg){mode=m;resetPaths();$('walkSpeed').hidden=!live();if(live())clearB();over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:nouveau(),lvl:S.lvl};const nuit=remparts?false:(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
@@ -624,7 +627,7 @@ const cible_=()=>route?duel.goal:lig()?S_pts:mode=='coupe'&&tour==2&&S.pts==12?1
 function fermeLigne(){show('nsheet',0);show('nm',0)}
 const nmsg=t=>{$('nm').textContent=t;show('nm',!!t)};
 function coupe_(){show('net',0);if(lien){const l=lien;lien=null;l.fermer()}}
-async function connecter(c,hote){S.nom=($('nnom').value.trim()||S.nom||'Joueur').slice(0,12);save();audio();coupe_();const l=lien=new Reseau.Lien();moi=hote?0:1;if(!match)nmsg('Connexion…');
+async function connecter(c,hote){S.nom=($('nnom').value.trim()||S.nom||'Joueur').slice(0,12);save();audio();coupe_();const l=lien=new Reseau.Lien();l.perso=MOI3||undefined;moi=hote?0:1;if(!match)nmsg('Connexion…');
   l.on.pret=()=>{if(l!==lien)return;if(match)L_.rpc('battre',{p_match:match.id,p_lie:true}).catch(()=>{});if(hote){prem=match?Math.random()*2|0:0;S_pts=match?12:S.pts;l.envoyer('debut',{pts:S_pts,st:prem});lancerLigne(prem)}else if(!match)nmsg('Trouvé ! La partie commence…')};
   l.on.msg=(t,d)=>l===lien&&recu(t,d);l.on.reseau=(perdu,fin)=>{if(l!==lien||!lig())return;show('net',perdu&&!fin);if(fin)fini('Connexion perdue','La partie s\'arrête ici.')};
   l.on.parti=()=>l===lien&&lig()&&!match&&fini(adv()+' a quitté la partie','');
@@ -807,7 +810,7 @@ $('bgyro').onclick=async()=>{if(gyro.on){gyro.on=false;removeEventListener('devi
 const gyroUI=()=>{$('bgyro').textContent=gyro.on?"Ne plus incliner avec le téléphone":"Incliner le palet avec le téléphone";gn('')};
 
 /* ---------- Boutons ---------- */
-let revT=0,suite=null;function panel(t,p,b,f,fin){paused=true;drag=null;$('st').textContent=t;$('sp').textContent=p;show('sp',!!p);$('bres').textContent=b;suite=f||null;show('opts',!f);show('bquit',1);show('bapr',0);show('bsig',0);show('bil',0);show('gain',0);show('sheet',1)}
+let revT=0,suite=null;function panel(t,p,b,f,fin){paused=true;drag=null;$('st').textContent=t;$('sp').textContent=p;show('sp',!!p);{const v=MOI3&&fin&&/^(Victoire|Tu gagnes|Gagné|Champion|Coupe)/.test(t)&&mode!=='duo';if(v)$('moi3').src=photoJoueur(T,{graine:MOI3,nom:Circuit.c.name},300,300,1);show('moi3',!!v)}$('bres').textContent=b;suite=f||null;show('opts',!f);show('bquit',1);show('bapr',0);show('bsig',0);show('bil',0);show('gain',0);show('sheet',1)}
 $('pause').onclick=()=>{$('bquit').textContent=lig()&&match?'Abandonner le match':'Retour au stade';panel('Pause',lig()?'La partie continue pendant ce temps.':route?'Tu peux quitter : la partie reprend au même palet.':'','Reprendre')};
 $('bres').onclick=()=>{if(suite){const f=suite;suite=null;f()}else{show('sheet',0);paused=false;if(!mode)quitter()}};
 $('bregl').onclick=()=>{show('menu',0);amb(0);panel('Réglages','','Fermer');show('bquit',0);show('bapr',1);show('freeOpts',1)};$('bapr').onclick=()=>{show('sheet',0);paused=false;show('asheet',1)};$('aret').onclick=quitter;

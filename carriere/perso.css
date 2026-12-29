@@ -1,0 +1,15 @@
+/* Générateur de personnage */
+body.generateur{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+.generateur #root{flex:1;min-height:0;width:100%;max-width:620px;padding:0}
+#perso{height:100%;display:flex;flex-direction:column;position:relative}
+#perso .scene{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+#perso canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#perso .fiche{text-align:center;padding:0 12px 8px;min-height:74px}
+#perso .fiche strong{display:block;font:italic 800 clamp(26px,8vw,40px)/1 var(--display);text-transform:uppercase}
+#perso .fiche span{display:inline-block;margin-top:7px;font:italic 800 17px/1 var(--display);text-transform:uppercase;padding:5px 14px;clip-path:var(--cut);background:#33466b;color:#fff}
+#perso .fiche [data-r="2"]{background:#1f7ae0}#perso .fiche [data-r="3"]{background:#9a3be0}#perso .fiche [data-r="4"]{background:#ffb400;color:#120a00}
+#perso .bas{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px max(14px,env(safe-area-inset-bottom))}
+#perso .bas .go{grid-column:1/-1;margin:0;min-height:66px;font-size:clamp(28px,8.5vw,38px)}
+#perso .bas button:not(.go){background:var(--field);color:#fff;box-shadow:inset 0 1px #6386be,inset 0 -1px #395485;font-size:20px;min-height:52px}
+#perso .bas button:disabled{opacity:.4}
+@media(max-height:520px){#perso{flex-direction:row;flex-wrap:wrap}#perso .scene{flex:0 0 50%;height:100%}#perso .fiche{position:absolute;right:0;width:50%;top:8%}#perso .bas{position:absolute;right:0;width:50%;bottom:0}}
