@@ -77,10 +77,10 @@ window.SaintLo=(T,sc,photo,title,court)=>{
  }
  let last='';
  const score=s=>{if(s.join()!==last){last=s.join();counter.userData.update(s)}}
- score.tick=spectateurLo(T,sc);return score
+ return score
 };
-// Un spectateur du circuit. Sections elliptiques en mètres, un maillage par articulation.
-function spectateurLo(T,sc){
+// Adversaire du circuit. Sections elliptiques en mètres, un maillage par articulation.
+function joueurTerrain(T,sc){
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide});
  const bleu=0x203961,or=0xffcf44,jean=0x486684,chair=0xc58b68,brun=0x39271f,blanc=0xf5f3ed;
  function part(parent,x,y,z,build){
@@ -102,7 +102,7 @@ function spectateurLo(T,sc){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);g.computeVertexNormals();
   const o=new T.Mesh(g,mat);parent.add(o);o.position.set(x,y,z);return o
  }
- const actor=new T.Group();actor.name='Joueur en visite';sc.add(actor);
+ const actor=new T.Group();actor.name='Adversaire';sc.add(actor);
  const body=part(actor,0,0,0,(s,o)=>{
   o(jean,0,.005,0,.174,.126,.112);
   s(brun,[[.052,.17,.112],[.094,.17,.114]]);
@@ -141,29 +141,38 @@ function spectateurLo(T,sc){
  });
  const shade=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x151109,transparent:true,opacity:.35,depthWrite:false}));
  shade.rotation.x=-Math.PI/2;shade.scale.set(.32,.23,1);sc.add(shade);
- let time=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let time=0,steps=0,yaw=-1.57,disc=null;
+ const arm=sides[1],palm=new T.Object3D();palm.position.set(0,-.335,.035);arm.fore.add(palm);
  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
- return dt=>{
-  time=(time+dt)%22;
-  const t=still?6:time,walk=t<4?t: t>14?18-t:4;
-  actor.visible=shade.visible=walk>=0;if(!actor.visible)return;
-  const travel=3.36*smooth(walk/4),phase=(t>14?6.72-travel:travel)*Math.PI/.56;
-  const weight=smooth((3.36-travel)/.35),look=smooth((t-3.25)/1.1)-smooth((t-13)/1.6);
-  const turn=-Math.PI/2+1.40*smooth((t-3.3)/1.15)+1.74*smooth((t-13)/1.55);
-  const px=4.02-travel;
-  actor.position.set(px,.902+.022*weight*Math.cos(phase*2)+.003*Math.sin(t*3),-9.08);
-  actor.rotation.y=turn;shade.position.set(px-.08,.008,-9.11);
-  body.rotation.y=weight*.11*Math.sin(phase);body.rotation.x=.06+look*(.07+.025*Math.sin(t*2));
-  head.rotation.x=look*(.26+.04*Math.sin(t*2.7));head.rotation.y=look*(.08*Math.sin(t*1.7)+.09);
-  for(const {a,arm,fore,thigh,shin,foot} of sides){
+ function carry(piece){
+  if(disc)palm.remove(disc);disc=piece;
+  if(piece){palm.add(piece);piece.rotation.x=-1.12}
+ }
+ function update(dt,x,z,direction,pace,swingTime,bendDown){
+  time+=dt;steps+=pace*dt*Math.PI/.59;
+  yaw+=Math.atan2(Math.sin(direction-yaw),Math.cos(direction-yaw))*(1-Math.exp(-9*dt));
+  const weight=Math.min(1,pace/1.1),look=smooth((-z-3)/2),phase=steps;
+  const wind=smooth(swingTime/.52)-smooth((swingTime-.52)/.38);
+  const reachOut=smooth((swingTime-.52)/.38)+.23*smooth((swingTime-.90)/.18)-1.23*smooth((swingTime-1.08)/.65);
+  actor.position.set(x,.902+.022*weight*Math.cos(phase*2)+.003*Math.sin(time*3)-.44*bendDown,z);
+  actor.rotation.y=yaw;shade.position.set(x-.08,.008,z);
+  body.rotation.y=weight*.11*Math.sin(phase);body.rotation.x=.06+look*.07+.13*wind+.89*bendDown;
+  head.rotation.x=look*.24+.05*Math.sin(time*2.7);head.rotation.y=.065*Math.sin(time*1.7);
+  for(const limb of sides){
+   const {a,arm,fore,thigh,shin,foot}=limb;
    const q=phase+(a<0?Math.PI:0),swing=Math.sin(q)*weight;
    const lift=Math.max(0,Math.cos(q))*weight;
    const reach=.26*swing,h=actor.position.y-.078-.105*lift;
    const bend=Math.acos(Math.min(1,Math.hypot(reach,h)/.86));
    thigh.rotation.x=-Math.atan2(reach,h)-bend;shin.rotation.x=2*bend;
    foot.rotation.x=-thigh.rotation.x-shin.rotation.x;
-   arm.rotation.z=a*(.105+.06*look);arm.rotation.x=.34*swing+.09;
-   fore.rotation.x=-.26-.16*weight-.06*Math.sin(t*2+a)
+   arm.rotation.z=a*(.105+.06*look);arm.rotation.x=.34*swing+.09-.91*bendDown;
+   fore.rotation.x=-.26-.16*weight-.06*Math.sin(time*2+a);
+   if(a>0){arm.rotation.x+=.85*wind-.96*reachOut;fore.rotation.x-=.33*reachOut}
+   else arm.rotation.x+=.45*(reachOut-wind)
   }
+  if(disc)disc.rotation.x=-arm.arm.rotation.x-arm.fore.rotation.x-body.rotation.x
  }
+ actor.visible=shade.visible=false;
+ return {actor,carry,update,palm,show(v){actor.visible=shade.visible=v}}
 }
