@@ -76,5 +76,94 @@ window.SaintLo=(T,sc,photo,title,court)=>{
   put(new T.PlaneGeometry(.44,2.35),flag,side*2.16,1.81,-8.65)
  }
  let last='';
- return s=>{if(s.join()!==last){last=s.join();counter.userData.update(s)}}
+ const score=s=>{if(s.join()!==last){last=s.join();counter.userData.update(s)}}
+ score.tick=spectateurLo(T,sc);return score
 };
+// Un spectateur du circuit. Sections elliptiques en mètres, un maillage par articulation.
+function spectateurLo(T,sc){
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide});
+ const bleu=0x203961,or=0xffcf44,jean=0x486684,chair=0xc58b68,brun=0x39271f,blanc=0xf5f3ed;
+ function part(parent,x,y,z,build){
+  const pos=[],rgb=[],idx=[],N=12;
+  function shape(color,rows,x=0,z=0){
+   const col=new T.Color(color);
+   for(let j=0;j<rows.length;j++){
+    const [h,w,d,off=0]=rows[j],base=pos.length/3;
+    for(let i=0;i<N;i++){
+     const a=i*Math.PI*2/N;pos.push(x+w*Math.sin(a),h,z+off+d*Math.cos(a));rgb.push(col.r,col.g,col.b);
+     if(j){const k=base+i,l=base+(i+1)%N;idx.push(k-N,l-N,k,k,l-N,l)}
+    }
+   }
+  }
+  function oval(c,x,y,z,w,h,d){
+   shape(c,Array.from({length:7},(_,i)=>{const a=i*Math.PI/6;return [y-h*Math.cos(a),w*Math.sin(a),d*Math.sin(a)]}),x,z)
+  }
+  build(shape,oval);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);g.computeVertexNormals();
+  const o=new T.Mesh(g,mat);parent.add(o);o.position.set(x,y,z);return o
+ }
+ const actor=new T.Group();actor.name='Joueur en visite';sc.add(actor);
+ const body=part(actor,0,0,0,(s,o)=>{
+  o(jean,0,.005,0,.174,.126,.112);
+  s(brun,[[.052,.17,.112],[.094,.17,.114]]);
+  s(bleu,[[.085,.17,.118],[.12,.185,.127],[.22,.169,.118],[.39,.208,.135],[.49,.222,.115],[.54,.166,.096],[.55,.058,.06]]);
+  s(chair,[[.526,.065,.062],[.64,.058,.06]]);
+  s(bleu,[[.522,.101,.103],[.567,.074,.079]]);
+  s(or,[[.527,.102,.104],[.535,.1,.102]]);
+  o(or,-.092,.42,.121,.023,.013,.006);
+  o(0x161f2b,-.173,.027,.067,.054,.084,.085);
+  o(0x627082,-.18,.06,.134,.034,.006,.02)
+ });
+ const head=part(body,0,.59,0,(s,o)=>{
+  s(chair,[[-.015,0,0,.046],[0,.057,.063,.029],[.05,.082,.092,.01],[.12,.089,.104],[.185,.071,.085],[.205,0,0]]);
+  o(brun,0,.165,-.014,.096,.073,.113);o(brun,0,.105,-.061,.088,.085,.057);
+  o(chair,0,.077,.102,.015,.027,.019);
+  o(0x794b39,0,.033,.098,.024,.004,.004);
+  for(const a of [-1,1]){o(chair,a*.087,.077,0,.015,.026,.015);o(brun,a*.034,.095,.098,.012,.005,.006);o(brun,a*.035,.11,.096,.022,.005,.006)}
+ });
+ const sides=[-1,1].map(a=>{
+  const arm=part(body,a*.215,.47,0,(s,o)=>{
+   o(chair,0,-.214,0,.048,.125,.05);
+   s(bleu,[[-.176,.068,.071],[-.03,.075,.089],[.034,.059,.067],[.058,0,0]]);
+   s(or,[[-.17,.069,.073],[-.16,.07,.074]])
+  });
+  const fore=part(arm,0,-.305,0,(s,o)=>{
+   s(chair,[[-.27,.028,.029],[-.125,.042,.044],[-.056,.049,.05],[.02,.04,.04]]);
+   o(chair,0,-.297,0,.032,.07,.043);o(chair,-a*.019,-.281,.033,.016,.034,.024)
+  });
+  const thigh=part(actor,.092*a,0,0,s=>s(jean,[[-.45,.063,.067],[-.38,.074,.073],[-.12,.085,.099],[.034,.086,.093]]));
+  const shin=part(thigh,0,-.43,0,s=>s(jean,[[-.45,.057,.065],[-.4,.061,.071],[-.21,.062,.077,-.012],[-.08,.071,.078],[.018,.066,.072]]));
+  const foot=part(shin,0,-.43,0,(s,o)=>{
+   s(blanc,[[-.078,0,0,.05],[-.078,.062,.14,.05],[-.043,.061,.14,.05],[-.014,.056,.127,.046],[.035,.051,.07],[.04,0,0]]);
+   s(0xbfc6ce,[[-.072,.063,.141,.05],[-.062,.063,.141,.05]])
+  });
+  return {a,arm,fore,thigh,shin,foot}
+ });
+ const shade=new T.Mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x151109,transparent:true,opacity:.35,depthWrite:false}));
+ shade.rotation.x=-Math.PI/2;shade.scale.set(.32,.23,1);sc.add(shade);
+ let time=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ return dt=>{
+  time=(time+dt)%22;
+  const t=still?6:time,walk=t<4?t: t>14?18-t:4;
+  actor.visible=shade.visible=walk>=0;if(!actor.visible)return;
+  const travel=3.36*smooth(walk/4),phase=(t>14?6.72-travel:travel)*Math.PI/.56;
+  const weight=smooth((3.36-travel)/.35),look=smooth((t-3.25)/1.1)-smooth((t-13)/1.6);
+  const turn=-Math.PI/2+1.40*smooth((t-3.3)/1.15)+1.74*smooth((t-13)/1.55);
+  const px=4.02-travel;
+  actor.position.set(px,.902+.022*weight*Math.cos(phase*2)+.003*Math.sin(t*3),-9.08);
+  actor.rotation.y=turn;shade.position.set(px-.08,.008,-9.11);
+  body.rotation.y=weight*.11*Math.sin(phase);body.rotation.x=.06+look*(.07+.025*Math.sin(t*2));
+  head.rotation.x=look*(.26+.04*Math.sin(t*2.7));head.rotation.y=look*(.08*Math.sin(t*1.7)+.09);
+  for(const {a,arm,fore,thigh,shin,foot} of sides){
+   const q=phase+(a<0?Math.PI:0),swing=Math.sin(q)*weight;
+   const lift=Math.max(0,Math.cos(q))*weight;
+   const reach=.26*swing,h=actor.position.y-.078-.105*lift;
+   const bend=Math.acos(Math.min(1,Math.hypot(reach,h)/.86));
+   thigh.rotation.x=-Math.atan2(reach,h)-bend;shin.rotation.x=2*bend;
+   foot.rotation.x=-thigh.rotation.x-shin.rotation.x;
+   arm.rotation.z=a*(.105+.06*look);arm.rotation.x=.34*swing+.09;
+   fore.rotation.x=-.26-.16*weight-.06*Math.sin(t*2+a)
+  }
+ }
+}
