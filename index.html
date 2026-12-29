@@ -100,7 +100,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 
 <div class="sheet" id="menu" hidden inert style="display:none!important"><h1>Palet breton</h1><div>
   <button class="go" id="camp" hidden onclick="location.assign('./carriere/')">Carrière</button>
-  <button class="go" id="bmatch">Jouer contre Maël</button>
+  <button class="go" id="bmatch">Jouer contre l'ordinateur</button>
   <button class="noir" id="bligne">Compétition</button>
   <div class="row"><button id="bdefi">Défis</button><button id="bcoupe">Coupe</button></div>
   <div class="row"><button id="btrain">Entraînement</button><button id="bduo">À deux</button></div>
@@ -143,7 +143,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
   <div id="bil" hidden></div>
   <button class="go" id="bres">Reprendre</button>
   <div id="opts" style="display:grid;gap:10px">
-    <div id="freeOpts" hidden><div class="lab">Niveau de Maël</div>
+    <div id="freeOpts" hidden><div class="lab">Niveau de l'adversaire</div>
   <div class="row seg" id="lvl"><button data-v="0">Débutant</button><button data-v="1">Habitué</button><button data-v="2">Champion</button></div>
   <div class="lab">Partie en</div>
   <div class="row seg" id="pts"><button data-v="12">12 points</button><button data-v="5">Rapide, 5</button></div></div><div class="lab">Dosage du lancer</div>
@@ -170,7 +170,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <script src="config.js"></script>
 <script src="net.js"></script>
 <script src="ligue.js"></script>
-<script src="fete.js"></script><script src="carriere/saint-lo.js"></script>
+<script src="fete.js"></script><script src="carriere/saint-lo.js"></script><script src="carriere/joueur.js"></script>
 <script src="planche.js"></script>
 <script>
 {
@@ -516,7 +516,14 @@ const cmc=d=>d>8?'–':d<.0015?'collé':d<.0095?Math.max(2,Math.round(d*1000))+'
 function bilan(){if(!P||!P.st||!mode)return;const[a,b]=P.st,n=names(),L=[['Meilleur palet',cmc(a.best),cmc(b.best),b.best-a.best],['Palets posés',`${a.pose}/${a.lance}`,`${b.pose}/${b.lance}`,a.pose/(a.lance||1)-b.pose/(b.lance||1)],['Palets chassés',a.chasse,b.chasse,a.chasse-b.chasse],['Mènes gagnées',a.menes,b.menes,a.menes-b.menes]];
   const c=(t,k)=>{const e=document.createElement(k&&k!='h'?'b':'span');e.textContent=t;if(k)e.className=k;return e};
   $('bil').replaceChildren(c(n[0],'h'),c(''),c(n[1],'h'),...L.flatMap(([t,x,y,d])=>[c(x,d>0?'g':'n'),c(t),c(y,d<0?'g':'n')]));show('bil',1)}
-function start(m,arg){mode=m;resetPaths();$('walkSpeed').hidden=!live();if(live())clearB();over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:'Maël',lvl:S.lvl};const nuit=remparts?false:(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
+// En partie libre, un nouvel adversaire à chaque match, jamais deux fois le même de suite.
+const LIBRES='Maël Yann Nolwenn Hugo Léna Paul Inès Jules Louis Emma Tom Noah Enora Loïc Marie Gaël Zoé Erwan Alice Bruno Manon Titouan Rose Ronan'.split(' ');
+const nouveau=()=>{const L=LIBRES.filter(n=>n!==S.der);S.der=L[Math.floor(Math.random()*L.length)];save();return S.der};
+const joueurDe=(id,maillot,club)=>{const v=Circuit.rival(id);return{nom:v.nom,id,age:v.age,club:club||v.city,maillot}};
+const tenue=()=>{if(lig())return{nom:adv()};if(!route)return{nom:opp.nom};
+ if(partner())return joueurDe(route.mates[0],'equipe-joueur',Circuit.towns[Circuit.c.base]?.city);
+ const ville=Circuit.rival(duel.r).city;return joueurDe(route.e.team&&P.n[1]<=2&&kindNow==='p'?route.mates[duel.r]:duel.r,'equipe-'+duel.r,ville)};
+function start(m,arg){mode=m;resetPaths();$('walkSpeed').hidden=!live();if(live())clearB();over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:nouveau(),lvl:S.lvl};const nuit=remparts?false:(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
   if(m=='coupe'){clearB();phase='count';hud();panel(opp.t,TOURS.map((t,i)=>(i<tour?'Gagné contre ':i==tour?'Maintenant : ':'Ensuite : ')+t.nom).join('. ')+`. Partie en ${cible_()} points.`,'Jouer',()=>{paused=false;show('sheet',0);round()});return}
   route&&m==='ia'?restoreRound(route.check):tr?train():m=='defi'?defi(arg):round();
   if(!S.vu&&m!='ligne'&&!window.__stop){S.vu=1;save();panel('Comment lancer','Pose le doigt en bas de l\'écran et glisse vers le haut d\'un seul geste vif. Plus le geste est long, plus le palet va loin. Le rond en bas à gauche incline le palet : vers le haut il se plante, à gauche il dévie à droite et inversement.','Compris',()=>{paused=false;show('sheet',0)})}}
@@ -559,6 +566,7 @@ function drop(kind,tile,x,z){const b=P_.body(kind,tile>=6&&kind=='p'?1:0);b.x=x;
 let kindNow='p';
 const sort=k=>{if(k!='m'||!tirage)return'';tirage=0;return'Désigné par tirage au sort'};
 function ready(kind){kindNow=kind;
+ if(live()&&(away()||tirage))rival3.habille(tenue());
  if(live()){const remote=+away();if(mePath!==remote||hisPath!==1-remote)return walkTo(remote,1-remote,()=>prepareTurn(kind))}
  prepareTurn(kind)}
 function prepareTurn(kind){kindNow=kind;

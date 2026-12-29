@@ -8,6 +8,7 @@ Jouer : https://charlet183-bot.github.io/palet-breton/
 
 - `index.html` : le jeu, pour tous les modes (`?mode=carriere`, `train`, `ligne`, `match`, `duo`, `defi`, `coupe`, `fonte`)
 - `carriere/` : le stade (menu), le concours, le calendrier et le vestiaire
+- `carriere/joueur.js` : les adversaires, leur visage, leur maillot et leurs gestes
 - `phys.js` : la physique des palets, la même partout
 - `main.js` : la main du joueur
 - `planche.js` : la planche en peuplier et ses entailles
