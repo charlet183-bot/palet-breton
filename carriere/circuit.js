@@ -44,10 +44,12 @@ function shuffle(list){
 }
 function unlocked(r){return r===c.home||r<Math.min(13,2+2*c.done.length+11*(c.season-1))}
 function available(id){return !c.active&&c.done.length<8&&towns[id]&&unlocked(towns[id].r)&&!c.done.some(e=>e.id===id)}
+// La saison suit l'année : l'hiver en salle, la belle saison au stade. Les nocturnes et les finales se jouent en salle.
+const lieu=(night,step)=>night||step<2||step>5?'salle':'stade';
 function event(id,step=c.done.length){
  const t=towns[id],regional=step===6,national=step===7;
  return {...t,id,title:national?'Finale nationale':regional?'Coupe régionale':t.j===5?'Interclubs':'Open de '+t.city,
- team:!national&&!regional&&(t.team||t.j===5),place:national?5:t.place,night:national||t.night,level:Math.min(2,Math.floor(step/3))}
+ team:!national&&!regional&&(t.team||t.j===5),place:national?5:t.place,night:national||t.night,lieu:lieu(national||t.night,step),level:Math.min(2,Math.floor(step/3))}
 }
 // Le premier tirage reste le même quand on consulte la carte ou son profil.
 const draws=new Map();
@@ -128,7 +130,7 @@ function finish(s,stats){
  c.pts+=gain;c.xp+=gain+2;c.coins+=won?8:2;
  for(const k of Object.keys(c.totals))c.totals[k]+=stats[k]||0;
  c.history.push({season:c.season,city:a.e.city,id:p.r,s,label:p.label});
- a.check=null;a.direct=null;
+ a.check=null;a.direct=null;a.fait=null;
  let done=resolve([...s]);
  // Le tableau à 24 comporte 8 exemptions au premier tour.
  while(!done&&!current())done=resolve(null);
@@ -144,6 +146,8 @@ function season(){
  if(c.done.length!==8||c.active)return;
  c.runs.push([c.season,c.pts]);c.season++;c.done=[];c.pts=0;c.ratings.fill(0);c.last=null;save()
 }
-const api={direct:null,preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season};
+const api={direct:null,nomLieu:e=>e.lieu==='stade'?'Stade municipal':e.lieu==='salle'?'Salle omnisport':venues[e.place],preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season};
+// Ton match était fini mais l'appli a été fermée pendant que les autres jouaient : le résultat compte quand même.
+const f=c.active?.fait;if(f){const a=c.active,d=f.direct;api.direct=p=>{const x=d[a.pairs.indexOf(p)];return x&&Math.max(...x)>=p.goal?x:null};finish(f.s,f.st);api.direct=null;if(c.active?.fait){c.active.fait=null;save()}}
 return api
 })();

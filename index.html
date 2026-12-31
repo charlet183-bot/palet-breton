@@ -96,7 +96,7 @@ button:disabled{opacity:.4;cursor:default}
 a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-size:19px;line-height:1.1;color:var(--ink);border-radius:12px;min-height:48px;padding:10px 16px;background:#eceff1}a.bt:focus-visible{outline:3px solid var(--mer);outline-offset:2px}#rt{display:grid;gap:9px;line-height:1.3}
 </style><link rel="stylesheet" href="carriere/stade-v5.css"></head><body>
 <style>#load{position:fixed;inset:0;z-index:9;background:#14171a;color:#fff;display:grid;place-content:center;justify-items:center;padding:24px;gap:16px;text-align:center;font-size:20px;transition:opacity .5s}#load b{font-size:44px;line-height:1;font-weight:800}#bar{width:min(70vw,280px);height:8px;border-radius:4px;background:#fff3;overflow:hidden}#bar i{display:block;height:100%;width:3%;background:var(--cire);transition:width .2s}</style>
-<div id="load"><a style="color:inherit;font-size:18px" href="./carriere/index.html">Retour au stade</a><b>Palet breton</b><div id="bar"><i></i></div><span id="lt">Installation de la planche</span></div>
+<div id="load"><a style="color:inherit;font-size:18px" href="./carriere/index.html">Retour au menu</a><b>Palet breton</b><div id="bar"><i></i></div><span id="lt">Installation de la planche</span></div>
 <div id="stage" aria-label="Terrain de palet. Glisse vers le haut pour lancer."></div>
 <div class="hud play" hidden><div id="score"><div id="sa"><em id="ma" hidden></em><span id="na">Toi</span><b id="pa">0</b></div><div id="sb"><b id="pb">0</b><span id="nb">Maël</span><em id="mb" hidden></em></div></div></div>
 <button id="pause" class="play" aria-label="Pause" hidden><i></i><i></i></button>
@@ -166,7 +166,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
   </div>
   <button id="bsig" hidden></button>
   <button id="bapr" hidden>À propos</button>
-  <button id="bquit">Retour au stade</button>
+  <button id="bquit">Retour au menu</button>
 </div></div>
 <button id="btab" class="play" hidden>Scores</button>
 <div class="sheet" id="tsheet" hidden><div><h2 id="th">Les matchs en cours</h2><p id="tp"></p><ol id="tl"></ol><button class="go" id="tret">Reprendre</button></div></div>
@@ -245,13 +245,13 @@ let F=null;W.on=(m,j,b)=>{if(rec)rec.ev.push([rec.t,m,j,b.x,b.y,b.z]);snd(m,j);F
 if(!T||!P_){$('lt').textContent='La 3D ne charge pas. Vérifie ta connexion.'}else(async()=>{
 const auStade=()=>{if(window.ESSAI==='salle'){Circuit.c.active=null;Circuit.save();location.reload()}else location.replace('./carriere/index.html')};
 // Une partie de carrière lit le concours en cours. Dans les autres modes, route vaut null.
-const salle=entree==='carriere'&&(window.ESSAI==='salle'||['salle','stade'].includes(PARAM.get('lieu'))); // essai : tous les matchs du tour en direct
-if(salle&&!Circuit.c.active){// nouveau concours : en salle ou au stade
+if(window.ESSAI&&!Circuit.c.active){// nouveau concours : en salle ou au stade
  let ou=PARAM.get('lieu'),format=PARAM.get('format')||'duo';if(!ou){const demande=async(titre,choix)=>{$('lt').textContent=titre;$('load').insertAdjacentHTML('beforeend','<div id="ou">'+choix.map(([v,t])=>`<button class="go" data-l="${v}">${t}</button>`).join('')+'</div>');const v=await new Promise(ok=>$('ou').onclick=e=>e.target.dataset.l&&ok(e.target.dataset.l));$('ou').remove();return v};
  $('bar').hidden=true;format=await demande('Quel format ?',[['solo','Tête-à-tête'],['duo','Doublette']]);ou=await demande('Où se joue ton concours ?',[['stade','Au stade de foot'],['salle','En salle omnisport']]);$('bar').hidden=false;$('lt').textContent='Installation des planches'}
  if(window.ESSAI)Circuit.c.done=[];// l'essai ne s'épuise pas : toujours un concours disponible
- Circuit.enter(Circuit.towns.findIndex((t,i)=>!Circuit.event(i).team===(format==='solo')&&!t.night&&Circuit.available(i)));if(Circuit.c.active){Circuit.c.active.lieu=ou;Circuit.save()}}
-const couvert=salle&&(!Circuit.c.active||Circuit.c.active.lieu!=='stade');
+ Circuit.enter(Circuit.towns.findIndex((t,i)=>!Circuit.event(i).team===(format==='solo')&&!t.night&&Circuit.available(i)));if(Circuit.c.active){Circuit.c.active.e.lieu=ou;Circuit.save()}}
+// Concours en salle ou au stade : tous les matchs du tour en direct. Un concours commencé avant cette version garde son décor.
+const ouJoue=entree==='carriere'&&Circuit.c.active?Circuit.c.active.e.lieu||(window.ESSAI?'salle':''):'',salle=!!ouJoue,couvert=ouJoue==='salle';
 const route=entree==='carriere'?Circuit.c.active:null,duel=route&&Circuit.current();
 if(entree==='carriere'&&!duel){auStade();return}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -793,8 +793,8 @@ function score(a,b){phase='count';top_=true;if(a>8&&b>8||a==b){say(a>8?'Aucun pa
     S.coupes++;save();menuDefis();panel('Tu gagnes la coupe !',sc_+' Trois matchs, trois victoires.','Remettre mon titre en jeu',()=>start('coupe',0),1);F.confettis(160)},2900+n*620)}
 
 /* Fin de ton match en salle : les autres continuent, on attend le dernier avant le tour suivant. */
-function finSalle(w,sc_){salle_.finMoi(P.s);const fini_=()=>{salle_.maj=null;finVisite();const d=salle_.scores();Circuit.direct=p=>{const x=d[route.pairs.indexOf(p)];return x&&Math.max(...x)>=p.goal?x:null};Circuit.finish([...P.s],P.st[0]);Circuit.direct=null;const a=Circuit.c.active,s=Circuit.c.last&&Circuit.c.last.summary;
-  panel(w?'Défaite':'Victoire !',sc_+(a?` Tous les matchs sont finis. Prochain tour : ${Circuit.current().label}.`:s&&s.champ?' Tu gagnes le concours !':' Ton concours est terminé.'),a?'Tour suivant':'Nouveau concours',()=>location.reload(),1);show('bquit',0);$('bres').disabled=false};
+function finSalle(w,sc_){salle_.finMoi(P.s);route.fait={s:[...P.s],st:{...P.st[0]},direct:salle_.scores()};Circuit.save();const fini_=()=>{salle_.maj=null;finVisite();const d=salle_.scores();Circuit.direct=p=>{const x=d[route.pairs.indexOf(p)];return x&&Math.max(...x)>=p.goal?x:null};Circuit.finish([...P.s],P.st[0]);Circuit.direct=null;const a=Circuit.c.active,s=Circuit.c.last&&Circuit.c.last.summary;
+  panel(w?'Défaite':'Victoire !',sc_+(a?` Tous les matchs sont finis. Prochain tour : ${Circuit.current().label}.`:s&&s.champ?' Tu gagnes le concours !':' Ton concours est terminé.'),a?'Tour suivant':window.ESSAI?'Nouveau concours':'Voir les résultats',a||window.ESSAI?()=>location.reload():auStade,1);show('bquit',!!a&&!window.ESSAI);$('bquit').textContent='Retour au menu';$('bres').disabled=false};
  const n=salle_.reste();if(!n)return fini_();salle_.allure(1.6);let passe=false;
  panel(w?'Défaite':'Victoire !',sc_,'Finir les autres matchs',()=>{if(passe)return;passe=true;show('bvoir',0);$('bres').textContent='Calcul des derniers matchs…';salle_.tout=fini_;salle_.passe();if(salle_.panne)fini_()},1);show('bquit',0);show('bvoir',!salle_.panne);
  let vu=-1;const suit=()=>{if(!over)return;const r=salle_.reste();if(!r&&!passe)return fini_();if(!salle_.tout||r){if(r!==vu)$('sp').textContent=sc_+` ${r} match${r>1?'s':''} encore en cours.`;vu=r;setTimeout(suit,500)}};suit()}
@@ -872,7 +872,7 @@ const gyroUI=()=>{$('bgyro').textContent=gyro.on?"Ne plus incliner avec le tél�
 // La photo de victoire est prise pendant le chargement puis gardée : la prendre à la fin du match bloquait l'écran.
 function maPhoto(){const k='v2|'+MOI3+'|'+Circuit.c.name;try{const p=JSON.parse(localStorage.getItem('palet.photo')||'null');if(p&&p.k===k)return p.u}catch(e){}const u=photoJoueur(T,{graine:MOI3,nom:Circuit.c.name},300,300,1);try{localStorage.setItem('palet.photo',JSON.stringify({k,u}))}catch(e){}return u}
 let revT=0,suite=null;function panel(t,p,b,f,fin){paused=true;drag=null;$('st').textContent=t;$('sp').textContent=p;show('sp',!!p);{const v=MOI3&&fin&&/^(Victoire|Tu gagnes|Gagné|Champion|Coupe)/.test(t)&&mode!=='duo';if(v)$('moi3').src=maPhoto();show('moi3',!!v)}$('bres').textContent=b;suite=f||null;show('opts',!f);show('bvoir',0);show('bquit',1);show('bapr',0);show('bsig',0);show('bil',0);show('gain',0);show('sheet',1)}
-$('pause').onclick=()=>{$('bquit').textContent=lig()&&match?'Abandonner le match':window.ESSAI?'Recommencer le concours':'Retour au stade';panel('Pause',lig()?'La partie continue pendant ce temps.':route?'Tu peux quitter : la partie reprend au même palet.':'','Reprendre')};
+$('pause').onclick=()=>{$('bquit').textContent=lig()&&match?'Abandonner le match':window.ESSAI?'Recommencer le concours':'Retour au menu';panel('Pause',lig()?'La partie continue pendant ce temps.':route?'Tu peux quitter : la partie reprend au même palet.':'','Reprendre')};
 $('bres').onclick=()=>{if(suite){const f=suite;suite=null;f()}else{show('sheet',0);paused=false;if(!mode)quitter()}};
 $('bregl').onclick=()=>{show('menu',0);amb(0);panel('Réglages','','Fermer');show('bquit',0);show('bapr',1);show('freeOpts',1)};$('bapr').onclick=()=>{show('sheet',0);paused=false;show('asheet',1)};$('aret').onclick=quitter;
 function quitter(interne){journey=release=null;rival3.show(false);if(rep)finRalenti();cherche=null;$('bquit').textContent='Menu';if(match){clearInterval(match.tic);if(!match.fin)L_.rpc('forfait',{p_match:match.id,p_moi:true}).catch(()=>{});match=null}coupe_();mode=null;phase='menu';paused=false;timer=0;revT=0;idee=null;clearB();PL.neuve();demo();hand.visible=false;for(const k of['sheet','dsheet','asheet','nsheet','rsheet'])show(k,0);if(interne!==true){auStade();return}amb(0);veille(0);if(soir!=S.soir)moment(S.soir);for(const e of document.querySelectorAll('.play'))e.hidden=true}

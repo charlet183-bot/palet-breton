@@ -90,7 +90,7 @@ function contest(){
  const a=c.active,p=current(),e=a?.e||meet(selected<0?0:selected),cp=a?.check;
  let h='<section><em>Étape '+Math.min(c.done.length+1,8)+' / 8 · '+c.pts+' pts</em></section>';
  if(c.done.length===8)return h+'<section class="hero">'+'<div><em>Saison terminée</em><h1>'+c.pts+' points</h1><p>'+c.done.filter(x=>x.champ).length+' trophées. Tu conserves tes titres et tes pièces pour la suite.</p>'+btn('next','Passer à la saison '+(c.season+1),'go')+'</div></section>'+recap(c.last);
- const intro='<section class="hero">'+'<div><em>'+regions[e.r][0]+' &nbsp; / &nbsp; '+(e.night?'Nocturne':'Après-midi')+'</em><h1>'+e.city+'</h1><p>'+e.title+' · '+venues[e.place]+'<br>64 '+(e.team?'doublettes':'joueurs')+' · '+['Local','Confirmé','Élite'][e.level]+'</p>';
+ const intro='<section class="hero">'+'<div><em>'+regions[e.r][0]+' &nbsp; / &nbsp; '+(e.night?'Nocturne':'Après-midi')+'</em><h1>'+e.city+'</h1><p>'+e.title+' · '+Circuit.nomLieu(e)+'<br>64 '+(e.team?'doublettes':'joueurs')+' · '+['Local','Confirmé','Élite'][e.level]+'</p>';
  if(!a)return h+intro+btn('enter','S’inscrire au concours','go')+btn('tab1','Choisir une autre ville','alt')+'</div></section>'+(c.last?recap(c.last):'')+rules();
  const v=rival(p.r),prev=a.mine.at(-1),pairs=c.history.filter(x=>x.id===p.r);
  return h+intro+'<strong>'+p.label+' · '+p.goal+' points</strong><p>'+(a.groups?stage(p.g):a.wins[0]+' victoire(s) en qualifications')+'</p></div></section>'+
@@ -100,11 +100,11 @@ function contest(){
  '<a class="go" href="../index.html?mode=carriere">'+(cp?'Reprendre · '+cp.P.s.join(' – '):'Jouer la partie →')+'</a>'+btn('tab2','Tableau du concours','alt')+'</section>'+
  (prev?'<section>'+item('Dernier résultat',nm(prev.r),'<b>'+prev.s.join(' – ')+'</b>')+'</section>':'')+rules()
 }
-function rules(){return '<details><summary>Comment se déroule le concours ?</summary><p>Tu joues quatre parties en 12 points. Après le premier tirage, les adversaires ont autant de victoires que toi. Les autres résultats sont simulés.</p><p>Puis chaque catégorie joue son propre tableau à élimination directe. Les parties se jouent en 6 points pour 0 à 2 victoires, 8 pour 3 et 12 pour 4. Toutes les finales sont en 15 points.</p><p>Une victoire rapporte 8 points en qualification, 12 en élimination directe et 35 en finale. Les concours et les joueurs sont fictifs.</p></details>'}
+function rules(){return '<details><summary>Comment se déroule le concours ?</summary><p>Tu joues quatre parties en 12 points. Après le premier tirage, les adversaires ont autant de victoires que toi. Tous les autres matchs du tour se jouent en même temps, sur les autres planches : touche Scores pour les suivre ou aller les voir.</p><p>Puis chaque catégorie joue son propre tableau à élimination directe. Les parties se jouent en 6 points pour 0 à 2 victoires, 8 pour 3 et 12 pour 4. Toutes les finales sont en 15 points.</p><p>Une victoire rapporte 8 points en qualification, 12 en élimination directe et 35 en finale. Les concours et les joueurs sont fictifs.</p></details>'}
 
 function calendar(){
  return '<section><em>13 régions · 100 étapes</em><h2>Choisis ta destination</h2><select aria-label="Région" id="region">'+regions.map((r,i)=>'<option value="'+i+'" '+(region===i?'selected':'')+'>'+r[0]+(unlocked(i)?'':' · verrouillée')+'</option>').join('')+'</select><small>Deux régions supplémentaires après chaque concours, jusqu’à ouvrir toute la carte.</small></section><section><h2>'+regions[region][0]+'</h2>'+
- (c.active?'<p>Termine le concours en cours pour repartir.</p>':'')+towns.map((t,i)=>{if(t.r!==region)return '';const e=meet(i);return item(t.city,venues[e.place]+' · '+(e.team?'Doublette':'Solo'),available(i)?btn('pick'+i,'Choisir'):c.done.some(x=>x.id===i)?'✓ Joué':c.active?.e.id===i?btn('tab0','En cours'):'—')}).join('')+'</section>'
+ (c.active?'<p>Termine le concours en cours pour repartir.</p>':'')+towns.map((t,i)=>{if(t.r!==region)return '';const e=meet(i);return item(t.city,Circuit.nomLieu(e)+' · '+(e.team?'Doublette':'Solo'),available(i)?btn('pick'+i,'Choisir'):c.done.some(x=>x.id===i)?'✓ Joué':c.active?.e.id===i?btn('tab0','En cours'):'—')}).join('')+'</section>'
 }
 function results(){
  const a=c.active||c.last;

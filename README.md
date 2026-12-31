@@ -15,6 +15,7 @@ Jouer : https://charlet183-bot.github.io/palet-breton/
 - `phys.js` : la physique des palets, la même partout
 - `main.js` : la main du joueur
 - `planche.js` : la planche en peuplier et ses entailles
+- `carriere/salle.js` : les concours de carrière en salle ou au stade, avec tous les matchs du tour en direct (`stade.js` : décor du stade ; `salle-sim.js` : calcul des autres matchs dans un fil à part ; `foule.js` + `foule.bin` : les 128 joueurs, cuits par `outils/humain/foule/`)
 - `fete.js` : le décor vivant et les effets (points, confettis, ardoise)
 - `net.js`, `ligue.js` : les matchs en ligne et le classement
 - `sw.js` : le jeu hors connexion
