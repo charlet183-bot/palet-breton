@@ -795,7 +795,7 @@ function finSalle(w,sc_){salle_.finMoi(P.s);const fini_=()=>{salle_.maj=null;fin
   panel(w?'Défaite':'Victoire !',sc_+(a?` Tous les matchs sont finis. Prochain tour : ${Circuit.current().label}.`:s&&s.champ?' Tu gagnes le concours !':' Ton concours est terminé.'),a?'Tour suivant':'Nouveau concours',()=>location.reload(),1);show('bquit',0);$('bres').disabled=false};
  const n=salle_.reste();if(!n)return fini_();salle_.allure(1.6);let passe=false;
  panel(w?'Défaite':'Victoire !',sc_,'Finir les autres matchs',()=>{if(passe)return;passe=true;show('bvoir',0);$('bres').textContent='Calcul des derniers matchs…';salle_.tout=fini_;salle_.passe();if(salle_.panne)fini_()},1);show('bquit',0);show('bvoir',!salle_.panne);
- let vu=-1;const suit=()=>{if(!over)return;const r=salle_.reste();if(!r&&!passe)return fini_();if(!salle_.tout||r){if(r!==vu)$('sp').textContent=sc_+` ${r} match${r>1?'s':''} encore en cours dans la salle.`;vu=r;setTimeout(suit,500)}};suit()}
+ let vu=-1;const suit=()=>{if(!over)return;const r=salle_.reste();if(!r&&!passe)return fini_();if(!salle_.tout||r){if(r!==vu)$('sp').textContent=sc_+` ${r} match${r>1?'s':''} encore en cours.`;vu=r;setTimeout(suit,500)}};suit()}
 
 /* ---------- Ralenti ---------- */
 function ralenti(){if(!rec||rec.tc==null||rep)return;const f=rec.f,a=rec.tc-.09,z=Math.min(f[f.length-1].t,rec.tc+1.25);rep={t:a,z,i:0,k:rec.ev.findIndex(e=>e[0]>=a),cut:1,s:W.b.indexOf(shot)};if(rep.s<0||f[0].s.length!=W.b.length){rep=null;return}cam.fov=38;cam.updateProjectionMatrix();document.body.classList.add('rep');show('ral',1);ton=.5}
