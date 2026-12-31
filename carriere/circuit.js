@@ -147,6 +147,8 @@ function season(){
  c.runs.push([c.season,c.pts]);c.season++;c.done=[];c.pts=0;c.ratings.fill(0);c.last=null;save()
 }
 const api={direct:null,nomLieu:e=>e.lieu==='stade'?'Stade municipal':e.lieu==='salle'?'Salle omnisport':venues[e.place],preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season};
+// Un concours commencé avant l'arrivée de la salle et du stade y passe aussi, à la même étape.
+if(c.active&&!c.active.e.lieu){c.active.e.lieu=lieu(c.active.e.night,c.done.length);save()}
 // Ton match était fini mais l'appli a été fermée pendant que les autres jouaient : le résultat compte quand même.
 const f=c.active?.fait;if(f){const a=c.active,d=f.direct;api.direct=p=>{const x=d[a.pairs.indexOf(p)];return x&&Math.max(...x)>=p.goal?x:null};finish(f.s,f.st);api.direct=null;if(c.active?.fait){c.active.fait=null;save()}}
 return api

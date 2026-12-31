@@ -250,7 +250,7 @@ if(window.ESSAI&&!Circuit.c.active){// nouveau concours : en salle ou au stade
  $('bar').hidden=true;format=await demande('Quel format ?',[['solo','Tête-à-tête'],['duo','Doublette']]);ou=await demande('Où se joue ton concours ?',[['stade','Au stade de foot'],['salle','En salle omnisport']]);$('bar').hidden=false;$('lt').textContent='Installation des planches'}
  if(window.ESSAI)Circuit.c.done=[];// l'essai ne s'épuise pas : toujours un concours disponible
  Circuit.enter(Circuit.towns.findIndex((t,i)=>!Circuit.event(i).team===(format==='solo')&&!t.night&&Circuit.available(i)));if(Circuit.c.active){Circuit.c.active.e.lieu=ou;Circuit.save()}}
-// Concours en salle ou au stade : tous les matchs du tour en direct. Un concours commencé avant cette version garde son décor.
+// Concours en salle ou au stade : tous les matchs du tour en direct.
 const ouJoue=entree==='carriere'&&Circuit.c.active?Circuit.c.active.e.lieu||(window.ESSAI?'salle':''):'',salle=!!ouJoue,couvert=ouJoue==='salle';
 const route=entree==='carriere'?Circuit.c.active:null,duel=route&&Circuit.current();
 if(entree==='carriere'&&!duel){auStade();return}

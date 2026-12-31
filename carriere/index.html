@@ -260,5 +260,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  if(appli){dire('Sauvegarde sur ce téléphone');
   // Bouton retour d'Android : d'abord le stade, puis on quitte.
   if(C.nativeCallback)C.nativeCallback('App','addListener',{eventName:'backButton'},()=>{if($('purchase').open)$('purchase').close('cancel');else if(page)visit(0);else C.nativeCallback('App','exitApp',{})})}
- else if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(()=>dire('Disponible hors connexion · Sauvegarde sur ce navigateur')).catch(()=>{})}
+ else if('serviceWorker' in navigator){// nouvelle version installée : le menu se recharge une fois, tout seul
+ if(navigator.serviceWorker.controller){let fait=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!fait++)location.reload()})}
+ navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>dire('Disponible hors connexion · Sauvegarde sur ce navigateur')).catch(()=>{})}}
 </script></body></html>
