@@ -37,7 +37,7 @@ ET AUSSI
 À toi de jouer !
 
 ## Images
-- `icone.png` (512 x 512), `banniere.png` (1024 x 500), `capture-1.png` à `capture-6.png` (1080 x 1920)
+- `icone.png` (512 x 512), `banniere.png` (1024 x 500), `capture-1.png` à `capture-5.png` (1080 x 1920)
 
 ## Adresse de la politique de confidentialité
 https://charlet183-bot.github.io/palet-breton/confidentialite.html
