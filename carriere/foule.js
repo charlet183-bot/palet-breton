@@ -4,7 +4,7 @@ window.Foule=(()=>{
  const VS=`precision highp float;precision highp sampler2D;
  uniform sampler2D tP,tN;in float vid;in vec4 mat0;
  in vec4 iPos;in vec4 iPose;in vec3 iC1,iC2;in float iMotif;
- out vec3 vC,vN,vW;out vec4 vT;out vec2 vU;
+ out vec3 vC,vN,vW;out vec4 vT;out vec2 vU;out float vF;
  vec3 rgb(float f){return pow(vec3(floor(f/65536.),floor(mod(f,65536.)/256.),mod(f,256.))/255.,vec3(2.2));}
  void main(){int v=int(vid+.5);
   vec3 a=texelFetch(tP,ivec2(v,int(iPose.x+.5)),0).xyz,b=texelFetch(tP,ivec2(v,int(iPose.y+.5)),0).xyz;
@@ -12,20 +12,22 @@ window.Foule=(()=>{
   vec3 p=mix(a,b,iPose.z)*iPose.w,n=normalize(mix(na,nb,iPose.z));float c=cos(iPos.w),s=sin(iPos.w);
   p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);n=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);
   vT=vec4(0.);vU=mat0.zw/255.;float m=mat0.x*.5,ao=mat0.y/255.;vec3 k;
-  if(m<.4){k=rgb(iC1.x);k*=vec3(.42+.58*ao,.27+.73*ao,.22+.78*ao)*min(1.,ao*1.7);}
+  vF=0.;if(m<.4){vF=1.;vT.xyz=rgb(iC1.y);k=rgb(iC1.x);k*=vec3(.42+.58*ao,.27+.73*ao,.22+.78*ao)*min(1.,ao*1.7);}
   else if(m<1.2){k=rgb(iC1.z)*(.35+.65*ao);vT=vec4(rgb(iC2.x)*(.35+.65*ao),iMotif);}
   else if(m<1.8)k=rgb(iMotif>2.5&&iMotif<3.5?iC2.x:iC1.z)*ao;
-  else if(m<2.5)k=rgb(iC2.x)*ao;else if(m<3.5)k=rgb(iC1.y)*(.5+.6*ao);else if(m<4.5)k=rgb(iC2.y)*ao;else if(m<5.5)k=rgb(iC2.z)*ao;else k=vec3(.80,.79,.76)*ao;
+  else if(m<2.5)k=rgb(iC2.x)*ao;else if(m<3.5)k=rgb(iC1.y)*(.5+.6*ao);else if(m<4.5)k=rgb(iC2.y)*ao;else if(m<5.5)k=rgb(iC2.z)*ao;else if(m<6.5)k=vec3(.80,.79,.76)*ao;else{vF=2.;k=vec3(.78,.77,.74);}
   vC=k;vN=n;vW=p+iPos.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`;
- const FS=`precision highp float;in vec3 vC,vN,vW;in vec4 vT;in vec2 vU;uniform vec3 uSol,uHaut,uDir,uSoleil;
+ const FS=`precision highp float;in vec3 vC,vN,vW;in vec4 vT;in vec2 vU;in float vF;uniform sampler2D tM;uniform vec3 uSol,uHaut,uDir,uSoleil;
  void main(){vec3 n=normalize(vN);float h=n.y*.5+.5,pied=smoothstep(-.02,.55,vW.y)*.35+.65;
   vec3 l=mix(uSol,uHaut,h)*pied+uSoleil*max(0.,dot(n,uDir));float r=pow(1.-max(0.,dot(n,normalize(cameraPosition-vW))),3.);
   float f=vT.w,w=fwidth(vU.y)+.004,wx=fwidth(vU.x*4.)+.01,t=f<.5?0.:f<1.5?1.-smoothstep(.085-w,.085+w,abs(vU.y-.52)):f<2.5?smoothstep(.5-wx,.5+wx,abs(fract(vU.x*4.)-.5)*2.):f<3.5?smoothstep(.70-w,.70+w,vU.y):smoothstep(.55-w*7.,.55+w*7.,abs(fract(vU.y*7.)-.5)*2.);
-  gl_FragColor=vec4(mix(vC,vT.xyz,t)*l+uHaut*r*.05,1.);
+  vec3 k=mix(vC,vT.xyz,t);if(vF>1.5){float d=length(vec2((vU.x-.25)*2.,vU.y-.5));k=mix(vec3(.012),mix(vec3(.10,.13,.12),k,smoothstep(.155,.185,d)),smoothstep(.075,.10,d));}else if(vF>.6){vec3 a=texture2D(tM,vU).rgb;k=mix(k,k*vec3(.80,.42,.40),a.r*.8);k=mix(k,vT.xyz*.8,a.g*.9);k=mix(k,vec3(.03,.017,.012),a.b*.8);}
+  gl_FragColor=vec4(k*l+uHaut*r*.05,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`;
  return(T,sc,h,lum)=>{
+  const masque=new T.Texture(window.Humain.masques[0]);masque.needsUpdate=true;
   const NP=h.noms.length,poses=Object.fromEntries(h.noms.map((n,i)=>[n,i])),lots=[],MAX=210;
   for(const V of h.var)lots.push(V.map(l=>{
    const N=l.n,P=h.lire(Int16Array,l.pos),I=h.lire(Uint16Array,l.idx),C=h.lire(Uint8Array,l.cat),U=h.lire(Uint8Array,l.uv),tp=new Float32Array(N*NP*4),tn=new Uint8Array(N*NP*4),nn=new Float32Array(N*3);
@@ -36,7 +38,7 @@ window.Foule=(()=>{
    const g=new T.InstancedBufferGeometry(),vid=new Float32Array(N),mt=new Float32Array(N*4);for(let i=0;i<N;i++){vid[i]=i;mt.set([C[i*2],C[i*2+1],U[i*2],U[i*2+1]],i*4)}
    g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));g.setAttribute('vid',new T.BufferAttribute(vid,1));g.setAttribute('mat0',new T.BufferAttribute(mt,4));g.setIndex(new T.BufferAttribute(new Uint16Array(I),1));
    const at={};for(const[k,t]of[['iPos',4],['iPose',4],['iC1',3],['iC2',3],['iMotif',1]]){const a=at[k]=new T.InstancedBufferAttribute(new Float32Array(MAX*t),t);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a)}g.instanceCount=0;
-   const m=new T.Mesh(g,new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,uniforms:{tP:{value:tex(tp,T.FloatType)},tN:{value:tex(tn,T.UnsignedByteType)},...lum}}));
+   const m=new T.Mesh(g,new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,uniforms:{tP:{value:tex(tp,T.FloatType)},tN:{value:tex(tn,T.UnsignedByteType)},tM:{value:masque},...lum}}));
    m.frustumCulled=false;sc.add(m);return{m,g,at,n:0}}));
   // ombre douce sous les pieds
   const og=new T.CircleGeometry(1,16).rotateX(-Math.PI/2),c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d'),gr=k.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(20,14,8,.62)');gr.addColorStop(1,'rgba(20,14,8,0)');k.fillStyle=gr;k.fillRect(0,0,64,64);
