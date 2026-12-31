@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Palet breton</title>
-<script>const MODES=['ligne','duo','defi','coupe','match','regles','reglages','carriere','train','fonte'],PARAM=new URLSearchParams(location.search),DUEL=(PARAM.get('duel')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),entree=PARAM.get('mode')||(DUEL.length===4?'ligne':null);if(!MODES.includes(entree))location.replace('./carriere/index.html')</script>
+<script>const MODES=['ligne','duo','defi','coupe','match','regles','reglages','carriere','train','fonte'],PARAM=new URLSearchParams(location.search),DUEL=(PARAM.get('duel')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),entree=PARAM.get('mode')||(window.ESSAI==='salle'?'carriere':DUEL.length===4?'ligne':null);if(!MODES.includes(entree))location.replace('./carriere/index.html')</script>
 <meta name="description" content="Le palet breton sur téléphone : vrais palets en fonte, vraies règles, matchs classés en ligne et tournoi chaque semaine.">
 <meta name="theme-color" content="#14171a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/icone-192.png"><link rel="apple-touch-icon" href="img/icone-192.png">
 <meta property="og:title" content="Viens me battre au palet breton"><meta property="og:description" content="Touche le lien et on joue, rien à installer."><meta property="og:image" content="https://charlet183-bot.github.io/palet-breton/img/banniere.jpg">
@@ -65,6 +65,9 @@ button{transition:transform .09s}button:active{transform:scale(.965)}
 #coup{display:block;height:20px;white-space:nowrap;font-weight:800;font-size:17px;color:var(--cire)}
 #loft{top:calc(var(--safe-area-inset-top,env(safe-area-inset-top)) + 24%)!important;height:min(32vh,250px)!important}
 @media(max-height:640px){#loft{height:27vh!important}#rond{width:92px;height:92px}#pal{width:38px;height:38px;margin:-19px}}
+#btab{position:fixed;right:12px;top:calc(var(--safe-area-inset-top,env(safe-area-inset-top)) + 172px);padding:8px 14px;font-size:17px;background:var(--ink);color:#fff;box-shadow:0 2px 10px #0003}
+#tl{list-style:none;margin:0;padding:0;max-height:56vh;overflow:auto;display:grid;gap:3px}#tl li{display:grid;grid-template-columns:28px minmax(0,1fr) 74px minmax(0,1fr);gap:6px;align-items:center;padding:7px 10px 7px 4px;background:#ffffff14;color:#fff;font-weight:600;font-size:18px;line-height:1.1}#tl li.moi{background:#eeff0030;box-shadow:inset 3px 0 0 #eeff00}#tl li>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tl i{font-style:normal;text-align:right;color:#a9b6cf;font-size:16px}#tl span:first-of-type{text-align:right}#tl b{text-align:center;font-weight:800;font-size:21px;font-variant-numeric:tabular-nums}#tl .f b{color:#101a30;background:#eeff00}#tl .f span{color:#a9b6cf}#tl .f .g{font-weight:800;color:#fff}#tp{font-size:17px}
+#ips{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-area-inset-bottom,env(safe-area-inset-bottom)) + 6px);color:#fff;font-size:15px;font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none;z-index:4}
 #brev{position:fixed;right:12px;top:calc(var(--safe-area-inset-top,env(safe-area-inset-top)) + 118px);padding:8px 14px;font-size:17px;background:var(--cire);box-shadow:0 2px 10px #0003}
 #ral{position:fixed;left:16px;top:calc(var(--safe-area-inset-top,env(safe-area-inset-top)) + 16px);color:#fff;font-weight:800;font-size:30px;line-height:1;text-shadow:0 1px 4px #000a;pointer-events:none}#ral small{display:block;font-size:16px;font-weight:600;margin-top:4px}
 body.rep .play,body.rep .hud,body.rep #cri{visibility:hidden!important}body.rep #pad{visibility:hidden!important}
@@ -160,6 +163,8 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
   <button id="bapr" hidden>À propos</button>
   <button id="bquit">Retour au stade</button>
 </div></div>
+<button id="btab" class="play" hidden>Scores</button>
+<div class="sheet" id="tsheet" hidden><div><h2 id="th">Les matchs en cours</h2><p id="tp"></p><ol id="tl"></ol><button class="go" id="tret">Reprendre</button></div></div>
 <div class="sheet" id="asheet" hidden><div><h2>À propos</h2>
   <p>Palet breton, version 1.0. Un jeu gratuit, sans publicité et sans achat.</p>
   <p>Images : Poly Haven et ambientCG. Main : WebXR Input Profiles. Moteur 3D : three.js. Police : Barlow.</p>
@@ -174,7 +179,7 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
 <script src="net.js"></script>
 <script src="ligue.js"></script>
 <script src="fete.js"></script><script src="carriere/saint-lo.js"></script>
-<script src="planche.js"></script>
+<script src="planche.js"></script><script src="carriere/foule.js"></script><script src="carriere/salle.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),T=window.THREE,P_=window.Phys,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),D=Math.PI/180;
@@ -196,13 +201,22 @@ const W=new P_.World();let shot=null,rec=null,rep=null;
 /* ---------- Son : bois sourd, fonte qui tinte ---------- */
 let ac;const audio=()=>{if(S.son&&!ac)try{ac=new(window.AudioContext||webkitAudioContext)()}catch(e){}ac&&ac.state=='suspended'&&ac.resume();if(ac)clapsPrets();ambiance()};
 const lastS={};
-let ton=1,soir=false;function snd(m,j){if(!ac||!S.son||j<.06)return;const t=ac.currentTime;if(t-(lastS[m]||0)<.018)return;lastS[m]=t;const g=clamp(j/6,.03,1)**.8*.55;
-  const noise=(dur,type,f,q,vol)=>{const n=ac.sampleRate*dur|0,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-6*i/n);const s=ac.createBufferSource(),F=ac.createBiquadFilter(),a=ac.createGain();s.buffer=bf;F.type=type;F.frequency.value=f*ton;s.playbackRate.value=ton;F.Q.value=q;a.gain.value=vol;s.connect(F).connect(a).connect(ac.destination);s.start()},
-  tone=(f,dur,vol)=>{const o=ac.createOscillator(),a=ac.createGain();dur/=ton;o.frequency.value=f*ton*(1+(Math.random()-.5)*.03);a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(1e-4,t+dur);o.connect(a).connect(ac.destination);o.start();o.stop(t+dur)};
+let ton=1,soir=false,dedans=false,bus=null;
+/* Dans la salle, chaque son traîne un peu : un écho court fabriqué une fois. */
+function sortie(){if(!dedans)return ac.destination;if(!bus){bus=ac.createGain();bus.connect(ac.destination);const n=ac.sampleRate*1.3|0,b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*.45;d[i]=y*Math.exp(-5.5*i/n)}}const v=ac.createConvolver(),g=ac.createGain();v.buffer=b;g.gain.value=.30;bus.connect(v).connect(g).connect(ac.destination)}return bus}
+/* Un choc sur une autre planche : plus sourd et plus faible avec la distance */
+let loinT=0;function bruitLoin(m,d,pan){if(!ac||!S.son||ac.state!=='running')return;const t=ac.currentTime;if(m!=='bravo'&&t-loinT<.09)return;loinT=t;const v=.5/(1+(d/2.2)**1.5);if(v<.006)return;
+ const f=ac.createBiquadFilter(),g=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;f.type='lowpass';f.frequency.value=700+4200/(1+d/3);g.gain.value=v;if(p){p.pan.value=clamp(pan,-.8,.8);f.connect(g).connect(p).connect(sortie())}else f.connect(g).connect(sortie());
+ if(m==='bravo'){const b=claps.find(b=>b.pret);if(!b)return;const s=ac.createBufferSource();s.buffer=b.bf;g.gain.value=v*.8;s.connect(f);s.start();return}
+ const n=ac.sampleRate*.09|0,bf=ac.createBuffer(1,n,ac.sampleRate),q=bf.getChannelData(0),h=m==='herbe';for(let i=0;i<n;i++)q[i]=(Math.random()*2-1)*Math.exp(-7*i/n)*(h?.4:.7);const s=ac.createBufferSource();s.buffer=bf;s.connect(f);s.start();
+ if(!h)for(const[k,w,u]of[[150,.13,.8],[330,.08,.4],[8600,.07,.05]]){const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=k*(1+(Math.random()-.5)*.08);a.gain.setValueAtTime(u,t);a.gain.exponentialRampToValueAtTime(1e-4,t+w);o.connect(a).connect(f);o.start();o.stop(t+w)}}
+function snd(m,j){if(!ac||!S.son||j<.06)return;const t=ac.currentTime;if(t-(lastS[m]||0)<.018)return;lastS[m]=t;const g=clamp(j/6,.03,1)**.8*.55;
+  const noise=(dur,type,f,q,vol)=>{const n=ac.sampleRate*dur|0,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-6*i/n);const s=ac.createBufferSource(),F=ac.createBiquadFilter(),a=ac.createGain();s.buffer=bf;F.type=type;F.frequency.value=f*ton;s.playbackRate.value=ton;F.Q.value=q;a.gain.value=vol;s.connect(F).connect(a).connect(sortie());s.start()},
+  tone=(f,dur,vol)=>{const o=ac.createOscillator(),a=ac.createGain();dur/=ton;o.frequency.value=f*ton*(1+(Math.random()-.5)*.03);a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(1e-4,t+dur);o.connect(a).connect(sortie());o.start();o.stop(t+dur)};
   if(m=='bois'){noise(.05,'bandpass',900,.8,g*1.6);noise(.11,'lowpass',260,.7,g*2.4);tone(142,.13,g*.9);tone(318,.08,g*.5);tone(535,.05,g*.3);tone(9100,.1,g*.035)}
   else if(m=='fer'){noise(.02,'bandpass',3200,.9,g*1.6);tone(9100,.32,g*.16);tone(6150,.2,g*.12);tone(3400,.09,g*.16);tone(13800,.18,g*.06)}
   else{noise(.13,'lowpass',210,.7,g*2.2);noise(.09,'highpass',2600,.6,g*.10)}}
-function note(i){if(!ac||!S.son)return;const t=ac.currentTime,f=523*[1,1.125,1.25,1.5,1.667,2][Math.min(5,i||0)];for(const[k,v,d]of[[1,.11,.5],[2,.045,.35],[3.01,.02,.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}}
+function note(i){if(!ac||!S.son)return;const t=ac.currentTime,f=523*[1,1.125,1.25,1.5,1.667,2][Math.min(5,i||0)];for(const[k,v,d]of[[1,.11,.5],[2,.045,.35],[3.01,.02,.2]]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g).connect(sortie());o.start(t);o.stop(t+d)}}
 /* Applaudissements : des dizaines de claquements de mains, plus ou moins nourris */
 // Trois applaudissements préparés par petits morceaux dès que le son s'allume : les calculer sur le moment figeait l'image.
 const claps=[];function clapsPrets(){if(claps.length)return;for(const k of[.35,.7,1]){const R=ac.sampleRate,du=.9+1.6*k,n=R*du|0,bf=ac.createBuffer(2,n,R),N=30+190*k|0;claps.push({k,bf,pret:false,i:0,N,n,R,du})}
@@ -210,18 +224,23 @@ const claps=[];function clapsPrets(){if(claps.length)return;for(const k of[.35,.
     const u=Math.random(),a=(u*du*R)|0,L=R*(.006+Math.random()*.007)|0,v=(.25+.75*Math.random())*Math.min(1,u*7)*(1-u)**.8,f=.25+Math.random()*.5;let y=0;for(let q=0;q<L*4&&a+q<n;q++){y+=((Math.random()*2-1)-y)*f;d[a+q]+=y*v*Math.exp(-q/L)}}
    if(b.i>=N*2)b.pret=true;setTimeout(morceau,40)};setTimeout(morceau,300)}
 function bravo(k){if(!ac||!S.son)return;const b=claps.filter(b=>b.pret).sort((a,b)=>Math.abs(a.k-k)-Math.abs(b.k-k))[0];if(!b)return;const bf=b.bf;
-  const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();h.type='bandpass';h.frequency.value=1500;h.Q.value=.45;g.gain.value=.16+.2*k;s.buffer=bf;s.connect(h).connect(g).connect(ac.destination);s.start()}
+  const s=ac.createBufferSource(),h=ac.createBiquadFilter(),g=ac.createGain();h.type='bandpass';h.frequency.value=1500;h.Q.value=.45;g.gain.value=.16+.2*k;s.buffer=bf;s.connect(h).connect(g).connect(sortie());s.start()}
 /* Ambiance : vent léger et oiseaux */
 let amb=null;function ambiance(){if(!ac)return;if(!amb){const n=ac.sampleRate*4,bf=ac.createBuffer(1,n,ac.sampleRate),d=bf.getChannelData(0);let v=0;for(let i=0;i<n;i++){v=v*.985+(Math.random()*2-1)*.05;d[i]=v}for(let i=0;i<4000;i++)d[i]=d[i]*i/4000+d[n-4000+i]*(1-i/4000);
+  if(dedans){// brouhaha : des voix lointaines qui montent et descendent
+   amb=ac.createGain();const m=ac.sampleRate*6,vb=ac.createBuffer(1,m,ac.sampleRate),w=vb.getChannelData(0);for(let p=0;p<46;p++){const f0=95+Math.random()*150,f1=380+Math.random()*900,deb=Math.random()*m|0,lg=ac.sampleRate*(.5+Math.random()*1.4)|0,sy=3+Math.random()*2.5;for(let i=0;i<lg;i++){const t=i/ac.sampleRate,e=Math.sin(Math.PI*i/lg)*Math.max(0,Math.sin(6.283*sy*t))**1.5;w[(deb+i)%m]+=e*(Math.sin(6.283*f0*t)*.5+Math.sin(6.283*(f1+60*Math.sin(t*9))*t)*.26+(Math.random()-.5)*.18)*.10}}
+   const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=vb;s.loop=true;f.type='lowpass';f.frequency.value=1100;s.connect(f).connect(amb).connect(sortie());s.start();amb.gain.value=S.son?.22:0;return}
   const s=ac.createBufferSource(),f=ac.createBiquadFilter(),l=ac.createOscillator(),lg=ac.createGain();amb=ac.createGain();s.buffer=bf;s.loop=true;s.loopEnd=(n-4000)/ac.sampleRate;f.type='lowpass';f.frequency.value=520;l.frequency.value=.09;lg.gain.value=220;l.connect(lg).connect(f.frequency);s.connect(f).connect(amb).connect(ac.destination);s.start();l.start();
   const cui=()=>{if(soir&&S.son&&ac.state=='running'&&!document.hidden){const t=ac.currentTime,f=4100+Math.random()*500;for(let i=0;i<9;i++)for(let k=0;k<3;k++){const o=ac.createOscillator(),g=ac.createGain(),u=t+i*.31+k*.032;o.frequency.value=f;g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(.0055,u+.008);g.gain.linearRampToValueAtTime(0,u+.024);o.connect(g).connect(ac.destination);o.start(u);o.stop(u+.03)}setTimeout(cui,1800+Math.random()*2500);return}
     if(S.son&&ac.state=='running'&&!document.hidden){const t=ac.currentTime,b=2600+Math.random()*1800,k=2+Math.random()*4|0;for(let i=0;i<k;i++){const o=ac.createOscillator(),g=ac.createGain(),u=t+i*(.11+Math.random()*.05);o.frequency.setValueAtTime(b*(1+Math.random()*.15),u);o.frequency.exponentialRampToValueAtTime(b*(.75+Math.random()*.6),u+.07);g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(.009,u+.015);g.gain.linearRampToValueAtTime(0,u+.08);o.connect(g).connect(ac.destination);o.start(u);o.stop(u+.1)}}setTimeout(cui,2500+Math.random()*7000)};setTimeout(cui,2000)}
-  amb.gain.value=S.son?.10:0}
+  amb.gain.value=S.son?dedans?.22:.10:0}
 let F=null;W.on=(m,j,b)=>{if(rec)rec.ev.push([rec.t,m,j,b.x,b.y,b.z]);snd(m,j);F&&F.choc(m,j,b.x,b.y,b.z);surChoc&&surChoc(m,j,b)};let surChoc=null;
 
 if(!T||!P_){$('lt').textContent='La 3D ne charge pas. Vérifie ta connexion.'}else(async()=>{
-const auStade=()=>location.replace('./carriere/index.html');
+const auStade=()=>{if(window.ESSAI==='salle'){Circuit.c.active=null;Circuit.save();location.reload()}else location.replace('./carriere/index.html')};
 // Une partie de carrière lit le concours en cours. Dans les autres modes, route vaut null.
+const salle=entree==='carriere'&&(window.ESSAI==='salle'||PARAM.get('lieu')==='salle'); // essai : concours en salle, tous les matchs en direct
+if(salle&&!Circuit.c.active)Circuit.enter(Circuit.towns.findIndex((t,i)=>t.team&&!t.night&&Circuit.available(i)));
 const route=entree==='carriere'?Circuit.c.active:null,duel=route&&Circuit.current();
 if(entree==='carriere'&&!duel){auStade();return}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -230,7 +249,7 @@ const cpu=()=>turn===1||partner();
 function checkpoint(kind){
  const bodies=W.b.map(b=>({kind:b.kind,tile:b.routeTile,x:b.x,y:b.y,z:b.z,q:[...b.q],nul:!!b.nul,base:b.bases?[...b.bases].map(x=>W.b.indexOf(x)).filter(i=>i>=0):[]}));
  route.check={P:JSON.parse(JSON.stringify(P)),turn,starter,tries,kind,bodies,master:W.b.indexOf(master),inc:{...inc},lance:null};
- Circuit.save()
+ if(salle_)route.direct=salle_.scores();Circuit.save()
 }
 function restoreRound(cp){
  if(!cp){round();return}
@@ -248,13 +267,14 @@ const files={ciel:'ciel.jpg',lum:'lumiere.jpg',hc:'herbe_c.jpg',hn:'herbe_n.jpg'
 // Les villes qui ont leur vrai décor. Caen se joue de nuit, les autres l'après-midi.
 const LIEUX={'saint-lo':['Saint-Lô',false],carentan:['Carentan',false],bayeux:['Bayeux',false],caen:['Caen',true]};
 const auSort=()=>{const q=new URLSearchParams(location.search).get('lieu');if(q)return q;const L=Object.keys(LIEUX).filter(k=>LIEUX[k][1]===!!S.soir&&(S.soir||k!==S.lieu));S.lieu=L[Math.floor(Math.random()*L.length)];save();return S.lieu}; // partie libre : un lieu différent à chaque fois
-const choix=!route&&entree==='match'?auSort():null,lieu=Object.keys(LIEUX).find(k=>route?LIEUX[k][0]===route.e.city&&LIEUX[k][1]===!!route.e.night:k===choix);
-const remparts=!!lieu,lieuNuit=remparts&&LIEUX[lieu][1],pano=remparts&&lieu!=='saint-lo'; // remparts : installation de concours complète
+const choix=!route&&entree==='match'?auSort():null,lieu=salle?undefined:Object.keys(LIEUX).find(k=>route?LIEUX[k][0]===route.e.city&&LIEUX[k][1]===!!route.e.night:k===choix);
+const remparts=!!lieu||salle,lieuNuit=!!lieu&&LIEUX[lieu][1],pano=!!lieu&&lieu!=='saint-lo'; // remparts : installation de concours complète
 if(lieu==='saint-lo')files.remparts='carriere/remparts.webp';
 if(pano){for(const v of['avant','arriere','tour'])files['p_'+v]=`carriere/lieux/${lieu}-${v}.webp`;delete files[lieuNuit?'ciel2':'ciel']}
 if(entree==='fonte')for(const k in files)if(!['lum','lum2'].includes(k))delete files[k];
-let nl=0;const nf=Object.keys(files).length;
-try{await Promise.all([window.Humain.pret.catch(()=>{throw 'carriere/humain.bin'}),...Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src=(f.includes('/')?'':'tex/')+f}))])}
+if(salle)for(const k of['ciel','ciel2','hc','hn','lum2'])delete files[k];
+let hSalle=null;let nl=0;const nf=Object.keys(files).length;
+try{await Promise.all([window.Humain.pret.catch(()=>{throw 'carriere/humain.bin'}),...(salle?[window.Foule.charger().then(h=>hSalle=h)]:[]),...Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src=(f.includes('/')?'':'tex/')+f}))])}
 catch(f){$('lt').textContent='Une image n\'a pas chargé. Recharge la page.';return}
 
 let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('lt').textContent="Ce navigateur n'affiche pas la 3D. Essaie avec Chrome ou Safari à jour.";throw e}
@@ -270,7 +290,7 @@ let seed=7;const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*see
 const envDe=(img,force,maxi,gris=0)=>{const c=document.createElement('canvas'),w=c.width=img.width,h=c.height=img.height,k=c.getContext('2d');k.drawImage(img,0,0);const s=k.getImageData(0,0,w,h).data,d=new Float32Array(w*h*4);
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,o=((h-1-y)*w+x)*4;for(let q=0;q<3;q++){const v=(s[i+q]/255)**2;d[o+q]=Math.min(maxi,v/(1-Math.min(v,.99)))*force}if(gris){const m=(d[o]+d[o+1]+d[o+2])/3;for(let q=0;q<3;q++)d[o+q]+=(m*[1,.97,.95][q]-d[o+q])*gris}d[o+3]=1}
 const t=new T.DataTexture(d,w,h,T.RGBAFormat,T.FloatType);t.mapping=T.EquirectangularReflectionMapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;const pm=new T.PMREMGenerator(ren);const e=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();return e};
-const envJ=envDe(X.lum,2.1,9),envS=envDe(X.lum2,3.1,2,.62);sc.environment=envJ;
+const envJ=envDe(X.lum,2.1,9),envS=salle?envJ:envDe(X.lum2,3.1,2,.62);sc.environment=envJ;
 /* ---------- Palets en fonte ---------- */
 // Fonte grise. Les empreintes modifient le relief, l'occlusion et le poli du métal.
 const {paletGeo,fonderie}=window.Fonte;
@@ -335,22 +355,22 @@ if(entree==='fonte'){
  new ResizeObserver(fit).observe(stage);pick(9);window.__ready=1;return
 }
 const sun=new T.DirectionalLight('#ffe9c4',4.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00012;sun.shadow.normalBias=.0004;sun.shadow.radius=2.2;sc.add(sun,sun.target);
-let sunWide=null;function sunFor(wide){if(sunWide===wide)return;sunWide=wide;const c=sun.shadow.camera,z=wide?-2.6:BZ;sun.target.position.set(0,.2*wide,z);soir?sun.position.set(1.7,5.6,z+1.3):sun.position.set(5.2,3.5+.2*wide,z-1.1);const a=wide?3.3:.75,b=wide?1.25:.55;Object.assign(c,{left:-a,right:a,top:b,bottom:-b,near:1,far:12});c.updateProjectionMatrix();sun.shadow.needsUpdate=true}sunFor(true);
+let sunWide=null;function sunFor(wide){if(sunWide===wide)return;sunWide=wide;const c=sun.shadow.camera,z=wide?-2.6:BZ;sun.target.position.set(0,.2*wide,z);salle?sun.position.set(1.1,6.2,z+1.2):soir?sun.position.set(1.7,5.6,z+1.3):sun.position.set(5.2,3.5+.2*wide,z-1.1);const a=wide?3.3:.75,b=wide?1.25:.55;Object.assign(c,{left:-a,right:a,top:b,bottom:-b,near:1,far:12});c.updateProjectionMatrix();sun.shadow.needsUpdate=true}sunFor(true);
 
 /* Ciel et horizon : la même photo */
-const domeJ=tx(X.ciel||X.p_tour,1),domeS=tx(X.ciel2||X.p_tour,1),prairie={value:new T.Vector3(.150,.215,.030)};
+const domeJ=salle?null:tx(X.ciel||X.p_tour,1),domeS=salle?null:tx(X.ciel2||X.p_tour,1),prairie={value:new T.Vector3(.150,.215,.030)};
 const dome=(()=>{const g=new T.BufferGeometry(),p=[],u=[],ix=[],N=96,M=36,V1=1180/2048;for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const a=(i/N-.5)*2*Math.PI,b=j/M*V1*Math.PI;p.push(Math.sin(b)*Math.cos(a)*120,Math.cos(b)*120,Math.sin(b)*Math.sin(a)*120);u.push(i/N,1-j/M);if(i<N&&j<M){const q=j*(N+1)+i;ix.push(q,q+1,q+N+1,q+1,q+N+2,q+N+1)}}
-g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);const m=add(g,new T.MeshBasicMaterial({map:domeJ,side:T.DoubleSide,toneMapped:false,depthWrite:false}));m.renderOrder=-2;m.frustumCulled=false;if(pano)window.Panorama(T,m,X.p_avant,X.p_arriere);return m})();
+g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);const m=add(g,new T.MeshBasicMaterial({map:domeJ,side:T.DoubleSide,toneMapped:false,depthWrite:false}));m.renderOrder=-2;m.frustumCulled=false;m.visible=!salle;if(pano)window.Panorama(T,m,X.p_avant,X.p_arriere);return m})();
 
 /* Pelouse : photo de gazon, cassée pour ne pas voir la répétition, qui se fond dans l'horizon */
-{const m=mat({map:tx(X.hc,1,30),normalMap:tx(X.hn,0,30),normalScale:v2(1.1),roughness:.95,envMapIntensity:.8,transparent:true});
+if(!salle){const m=mat({map:tx(X.hc,1,30),normalMap:tx(X.hn,0,30),normalScale:v2(1.1),roughness:.95,envMapIntensity:.8,transparent:true});
 m.onBeforeCompile=s=>{s.uniforms.uP=prairie;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
 s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform vec3 uP;').replace('#include <map_fragment>',`vec3 g1=texture2D(map,vMapUv).rgb,g2=texture2D(map,vMapUv.yx*.37+.21).rgb,g3=texture2D(map,vMapUv*.061+.4).rgb;
 float d=length(vW.xz);vec3 gz=mix(g1,g2,.38)*(.55+1.7*g3.g);gz=mix(gz,uP,smoothstep(3.,12.,d)*.72);diffuseColor.rgb=gz*vec3(1.42,1.42,.80);diffuseColor.a=1.-smoothstep(8.,17.,d);`)};
 const g=add(new T.PlaneGeometry(40,40),m,0,0,0,2);g.rotation.x=-Math.PI/2;g.renderOrder=-1}
 let herbe,leger=0;
 /* Brins d'herbe en volume */
-{const g=new T.BufferGeometry(),p=[-.0014,0,0,.0014,0,0,-.0011,.5,.10,.0011,.5,.10,0,1,.42],c=[.32,.32,.32,.32,.32,.32,.8,.8,.8,.8,.8,.8,1.25,1.2,1];
+if(!salle){const g=new T.BufferGeometry(),p=[-.0014,0,0,.0014,0,0,-.0011,.5,.10,.0011,.5,.10,0,1,.42],c=[.32,.32,.32,.32,.32,.32,.8,.8,.8,.8,.8,.8,1.25,1.2,1];
 g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,.2,0,1,.2,0,1,.1,0,1,.1,0,1,0],3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex([0,1,2,1,3,2,2,3,4]);
 const m=mat({vertexColors:true,side:T.DoubleSide,roughness:.62,envMapIntensity:.6});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};
 const N=30000,im=herbe=new T.InstancedMesh(g,m,N),o=new T.Object3D(),k=new T.Color();im.receiveShadow=true;
@@ -366,7 +386,7 @@ const A=[-1.55,2.12,-7.4],B=[1.75,2.18,-7.6],C=[-3.2,2.5,-11.5],E=[3.2,2.45,-11.
 brin(A,B,.30,11);brin(C,E,.35,15);brin(A,F,.35,13);brin(B,H,.35,13);brin(A,C,.2,8);brin(B,E,.2,8);
 for(const[x,y,z]of[A,B,C,E])add(new T.CylinderGeometry(.022,.03,y+.04,8),bois,x,y/2,z,0,guir)}
 const vers=new T.PointLight('#ffc98c',0,9,1.6);vers.position.set(.1,2.0,BZ-1.2);sc.add(vers);
-function moment(v){soir=v;document.body.classList.toggle('soir',v);guir.visible=v;F.nuit(v);sc.environment=v?envS:envJ;dome.material.map=v?domeS:domeJ;sun.color.set(v?'#ffd9ae':'#ffe9c4');sun.intensity=v?1.9:4.6;vers.intensity=v?1.5:0;ren.toneMappingExposure=v?1.12:1;prairie.value.set(...(v?[.050,.070,.026]:pano?[.128,.222,.040]:[.150,.215,.030]));sunWide=null;sunFor(phase=='aim');$('bamb').lastChild.textContent=v?'Soir de fête':'Après-midi'}
+let salle_=null,enTab=false;function moment(v){soir=v;document.body.classList.toggle('soir',v);guir.visible=v;F.nuit(v);sc.environment=v?envS:envJ;dome.material.map=v?domeS:domeJ;sun.color.set(v?'#ffd9ae':'#ffe9c4');sun.intensity=v?1.9:4.6;vers.intensity=v?1.5:0;ren.toneMappingExposure=v?1.12:1;prairie.value.set(...(v?[.050,.070,.026]:pano?[.128,.222,.040]:[.150,.215,.030]));sunWide=null;sunFor(phase=='aim');$('bamb').lastChild.textContent=v?'Soir de fête':'Après-midi';if(salle_){sc.environment=salle_.env;sun.color.set('#fff4e2');sun.intensity=1.9;ren.toneMappingExposure=1;}}
 
 /* Petit Gwenn-ha-du planté derrière la planche */
 const vent={value:0};
@@ -442,8 +462,8 @@ if(route&&!remparts){
  }
  if(e.place===5){for(let i=0;i<4;i++){box(0,4.1,z+2*i,10,.18,.16,dark);for(const x of [-4.6,4.6])box(x,2,z+2*i,.18,4,.18,dark)}box(0,4.3,z+2.6,10,.12,8,dark)}
 }
-const marque=remparts?window.SaintLo(T,sc,X.remparts,route?.e.title||'Open de '+LIEUX[lieu][0],route?route.pairs.indexOf(duel)+1:1,LIEUX[lieu][0]):null;
-F=window.Fete(T,sc,cam,{BZ,BH,BT,remparts});
+const marque=salle?s=>salle_&&salle_.score(s):remparts?window.SaintLo(T,sc,X.remparts,route?.e.title||'Open de '+LIEUX[lieu][0],route?route.pairs.indexOf(duel)+1:1,LIEUX[lieu][0]):null;
+F=window.Fete(T,sc,cam,{BZ,BH,BT,remparts,salle});
 /* Vibration : longue et sourde sur le bois, double coup sec entre palets, à peine sensible dans l'herbe */
 let vib_=[0,0];function vibre(m,j,b){if(S.vib===false||!navigator.vibrate||j<.5||(m!='fer'&&b!==shot))return;const n=clamp(m=='fer'?j/3.5:(j-1.5)/8,0,1),f=m=='fer'?n*1.4:m=='bois'?n:n*.3,t=performance.now();if(t-vib_[0]<110&&f<=vib_[1])return;vib_=[t,f];
   try{navigator.vibrate(m=='fer'?[12+22*n|0,26,8+14*n|0]:m=='bois'?6+44*n*n|0:7)}catch(e){}}
@@ -727,13 +747,13 @@ function settled(){const b=shot;if(b.sol&&b.kind=='p'&&Math.abs(b.x)<BH&&Math.ab
   const ok=onBoard(b),dz=b.z-BZ;phase='rest';
   const miss=()=>b.nul?'Palet nul':dz>BH?`Trop court de ${Math.max(1,Math.round((dz-BH)*100))} cm`:dz<-BH?`Trop long de ${Math.max(1,Math.round((-dz-BH)*100))} cm`:b.x>0?'Trop à droite':'Trop à gauche';
   if(b.kind=='m'){
-    if(ok){say('Maître en place','',1);later(()=>ready('p'),1500)}
+    if(ok){if(route)starter=turn;say('Maître en place','',1);later(()=>ready('p'),1500)}
     else{say(miss(),'Le maître doit rester sur la planche',1);later(()=>{rm(b);master=null;if(--tries<=0){turn=1-turn;tries=3}ready('m')},1700)}
     return}
   if(!onBoard(master)){say('Maître sorti de la planche',mode=='train'||mode=='defi'?'On le replace':'La mène est rejouée',1);if(mode=='defi')return finDefi(b);later(()=>mode=='train'?train():round(),2400);return}
   const d=ok?dm(b):0,cible=b.av.filter(([o,x,z])=>o.kind=='p'&&o.owner!=b.owner&&(!onBoard(o)&&Math.abs(x)<=BH&&Math.abs(z-BZ)<=BH||Math.hypot(o.x-x,o.z-z)>.10)),carreau=cible.length&&ok&&d<.10&&(mode=='defi'||rang(b)<=best(1-b.owner));
   const beau=cible.length||(ok&&(d<.006||dessus(b,master)||(b.aRoule&&d<.06)));
-  say(carreau?'Carreau !':cible.length?(b.owner==1&&ia()||lig()&&b.owner!=moi?(lig()?adv():opp.nom)+' a chassé ton palet':'Palet chassé !'):ok?(dessus(b,master)?'Chapeau !':d<.0015?'Collé au maître':'Palet '+cm(d)):miss(),b.nul?'Il a touché l\'herbe avant la planche':b.info||'',1);
+  say(carreau?'Carreau !':cible.length?(b.owner==1&&ia()||lig()&&b.owner!=moi?(lig()?adv():opp.nom)+' a chassé ton palet':'Palet chassé !'):ok?(dessus(b,master)?'Chapeau !':d<.0015?'Collé au maître':'Palet '+cm(d)):miss(),b.nul?'Il a touché '+(salle?'le tapis':'l\'herbe')+' avant la planche':b.info||'',1);
   {const o=b.owner,q=P.st&&P.st[o],bon=ok&&d<.08||cible.length;if(q){q.lance++;if(ok){q.dist=(q.dist||0)+d;q.pose++;q.best=Math.min(q.best,d)}q.chasse+=cible.length}chaud[o]=bon?chaud[o]+1:0;
     if(o==cote_()||mode=='duo'){const t=carreau?'Carreau !':cible.length?'Dehors !':!ok?'':dessus(b,master)?'Chapeau !':d<.0015?'Collé !':b.aRoule&&d<.08?'Quelle roulette !':shot.coup=='Planté'&&d<.05?'Bien planté !':d<.03?'Superbe !':chaud[o]>2?'En feu !':'';
       if(t){cri(t,chaud[o]>1?chaud[o]+' bons palets de suite':'');note(chaud[o]);if(carreau||dessus(b,master)){F.confettis(46,.5,.45,1);bravo(.6)}else if(d<.0015||cible.length)bravo(.35)}}}
@@ -752,6 +772,7 @@ function score(a,b){phase='count';top_=true;if(a>8&&b>8||a==b){say(a>8?'Aucun pa
     if(lig()&&match)return conclure([...P.s]);
     if(lig())return panel(w==moi?'Tu gagnes !':adv()+' gagne',sc_,'Revanche',()=>{revanche|=1;lien&&lien.envoyer('revanche',{});$('st').textContent='Revanche demandée';$('sp').textContent='On attend '+adv()+'.';suite=()=>{};revoir()},1);
     if(route){
+ if(salle_)return finSalle(w,sc_);
  Circuit.finish([...P.s],P.st[0]);
  panel(w?'Défaite':'Victoire !',sc_+' '+route.e.city+' · '+duel.label,'Retour au concours',auStade,1);show('bquit',0);return
  }
@@ -759,6 +780,13 @@ function score(a,b){phase='count';top_=true;if(a>8&&b>8||a==b){say(a>8?'Aucun pa
     if(w)return panel('Éliminé en '+opp.t.toLowerCase(),sc_+' '+opp.nom+' continue sans toi.','Recommencer la coupe',()=>start('coupe',0),1);
     if(tour<2)return panel('Qualifié !',sc_,'Match suivant',()=>start('coupe',tour+1),1);
     S.coupes++;save();menuDefis();panel('Tu gagnes la coupe !',sc_+' Trois matchs, trois victoires.','Remettre mon titre en jeu',()=>start('coupe',0),1);F.confettis(160)},2900+n*620)}
+
+/* Fin de ton match en salle : les autres continuent, on attend le dernier avant le tour suivant. */
+function finSalle(w,sc_){salle_.finMoi(P.s);const fini_=()=>{salle_.maj=null;const d=salle_.scores();Circuit.direct=p=>{const x=d[route.pairs.indexOf(p)];return x&&Math.max(...x)>=p.goal?x:null};Circuit.finish([...P.s],P.st[0]);Circuit.direct=null;const a=Circuit.c.active,s=Circuit.c.last&&Circuit.c.last.summary;
+  panel(w?'Défaite':'Victoire !',sc_+(a?` Tous les matchs sont finis. Prochain tour : ${Circuit.current().label}.`:s&&s.champ?' Tu gagnes le concours !':' Ton concours est terminé.'),a?'Tour suivant':'Nouveau concours',()=>location.reload(),1);show('bquit',0);$('bres').disabled=false};
+ const n=salle_.reste();if(!n)return fini_();salle_.allure(2.5);let passe=false;
+ panel(w?'Défaite':'Victoire !',sc_,'Finir les autres matchs',()=>{if(passe)return;passe=true;$('bres').textContent='Calcul des derniers matchs…';salle_.tout=fini_;salle_.passe();if(salle_.panne)fini_()},1);show('bquit',0);
+ let vu=-1;const suit=()=>{if(!over)return;const r=salle_.reste();if(!r&&!passe)return fini_();if(!salle_.tout||r){if(r!==vu)$('sp').textContent=sc_+` ${r} match${r>1?'s':''} encore en cours dans la salle.`;vu=r;setTimeout(suit,500)}};suit()}
 
 /* ---------- Ralenti ---------- */
 function ralenti(){if(!rec||rec.tc==null||rep)return;const f=rec.f,a=rec.tc-.09,z=Math.min(f[f.length-1].t,rec.tc+1.25);rep={t:a,z,i:0,k:rec.ev.findIndex(e=>e[0]>=a),cut:1,s:W.b.indexOf(shot)};if(rep.s<0||f[0].s.length!=W.b.length){rep=null;return}cam.fov=38;cam.updateProjectionMatrix();document.body.classList.add('rep');show('ral',1);ton=.5}
@@ -903,7 +931,7 @@ function tick(dt){
     else if(gel>0)gel-=dt;else if(phase=='fly'){for(let i=0;i<4;i++){const h=dt/4;rec.t+=h;W.step(h);if(rec.tc==null&&(shot.bois||shot.sol))rec.tc=rec.t;if(shot.y<.35||rec.tc!=null)rec.f.push({t:rec.t,s:W.b.map(b=>[b.x,b.y,b.z,...b.q])})}flyT+=dt;if(!W.busy()||flyT>9){for(const b of W.b)b.sleep=true;settled()}}
     else if(idee)reflechir(dt);else{if(W.busy())W.step(dt);if(timer>0&&(timer-=dt)<=0){timer=0;const f=later.f;f()}}
   }
-  chrono(dt);if(phase=='fly'&&!rep)traces();PL.dessine();
+  if(salle_)salle_.tick(paused&&!over&&!enTab?0:rep?dt*.25:dt,cam,route.e.team?partner()?2:P&&P.n[1]<=2&&kindNow==='p'?1:0:0);chrono(dt);if(phase=='fly'&&!rep)traces();PL.dessine();
   vent.value+=dt;
   if(rep&&pl.v){pl.t=9;tressaille(0)}if(rep&&!paused){image(dt)}else if(!rep){tressaille(gel>0?dt*.12:dt);for(const b of W.b){let e=Math.abs(b.x)<BH&&Math.abs(b.z-BZ)<BH&&b.y>BT*.8&&b.y<BT+.05?enfonce(b.x,b.z):0;if(b.hop){const u=(b.hop[0]+=gel>0?dt*.12:dt)/.17;if(u>1)b.hop=null;else if(u>0)e+=Math.sin(u*Math.PI)*b.hop[1]}if(b.saut>0)b.saut=Math.max(0,b.saut-dt*2.6);b.mesh.position.set(b.x,b.y+(b.saut?Math.sin(b.saut*Math.PI)*.028:0)+e,b.z);b.mesh.quaternion.set(...b.q);ombre(b,b);if(e&&b.ao)b.ao.position.y+=Math.min(e,enfonce(b.x,b.z))}if(!paused||lig()&&!over)exchange(dt);camera(gel>0?dt*.25:dt)}
   if(!paused||lig()&&!over){for(const q of file_)q[0]-=dt;const L=file_.filter(q=>q[0]<=0);if(L.length){file_=file_.filter(q=>q[0]>0);for(const q of L)q[1]()}}
@@ -998,7 +1026,7 @@ function watch(dt){
  cam.fov+=(target-cam.fov)*(1-Math.exp(-dt*6));cam.updateProjectionMatrix();sunFor(true)
 }
 
-function allege(){herbe.count=11000;sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+function allege(){if(herbe)herbe.count=11000;if(salle_)salle_.leger();sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 if(S.qual&&S.qual.j===jour_&&S.qual.leger){leger=S.qual.leger;allege()} // le réglage trouvé au match d'avant sert dès le départ
 /* Répétition générale sous l'écran de chargement : tout ce qui apparaîtra plus tard est dessiné une fois maintenant. */
 function repetition(){
@@ -1017,8 +1045,14 @@ hand.visible=false;demo();cp.set(0,.50,BZ+.67);cl.set(0,-.115,BZ);
 const loop=n=>{const raw=Math.max(0,(n-last)/1000||0),dt=Math.min(.05,raw);last=n;tick(dt);
   if(raw<1.5&&!document.hidden){slow+=raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++)allege();else pr=.8;S.qual={pr,leger,j:jour_};save();ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
   if(!window.__stop)requestAnimationFrame(loop)};
-if(location.port)window.__palet={PL,retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
-moment(remparts?lieuNuit:S.soir);tick(.001);document.title=route?route.e.city+' · '+duel.label:'Palet breton';
+if(location.port)window.__vue=()=>{salle_&&salle_.F.dessine(cam);ren.render(sc,cam)};if(location.port)window.__palet={get salle(){return salle_},ren,PL,retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};
+if(salle){dedans=true;salle_=window.Salle(T,sc,ren,hSalle,{route,duel,BZ,BH,BT,HAND:P_.HAND,boisTex:X.bc,autres:route.direct||[],bruit:(m,x,z)=>{const dx=x-cam.position.x,dz=z-cam.position.z,d=Math.hypot(dx,dz);bruitLoin(m,d,dx/(d+1))}});$('btab').classList.add('play');
+ const liste=()=>{const o=$('tl');o.replaceChildren(...[...salle_.L].sort((a,b)=>a.num-b.num).map(l=>{const e=document.createElement('li'),f=l.over,c=(t,x,k)=>{const q=document.createElement(t);q.textContent=x;if(k)q.className=k;return q},s=l.s,duo=(a)=>salle_.duoNom(a)+(route.e.team?' / '+salle_.duoNom(route.mates[a]):'');if(l.i===salle_.moi)e.className='moi';if(f)e.classList.add('f');e.append(c('i',l.num),c('span',l.i===salle_.moi?'Ton équipe':duo(l.p.l),f&&s[0]>s[1]?'g':''),c('b',s[0]+' – '+s[1]),c('span',duo(l.p.r),f&&s[1]>s[0]?'g':''));return e}));
+  const r=salle_.reste();$('th').textContent=duel.label;$('tp').textContent=r?`${salle_.L.length} planches, ${r} match${r>1?'s':''} en cours. Partie en ${duel.goal} points.`:'Tous les matchs sont finis.'};
+ // La salle continue de vivre derrière le tableau : seul ton match attend.
+ let tab=false;const maj=()=>{if(!tab)return;const o=$('tl'),y=o.scrollTop;liste();o.scrollTop=y;setTimeout(maj,1500)};$('btab').onclick=()=>{if(paused)return;tab=true;enTab=true;paused=true;drag=null;show('tsheet',1);maj()};$('tret').onclick=()=>{tab=enTab=false;paused=false;show('tsheet',0)}}else $('btab').remove();
+moment(remparts?lieuNuit:S.soir);tick(.001);if(window.ESSAI==='salle'){$('bquit').textContent='Recommencer le concours';const d=document.createElement('div');d.id='ips';document.body.append(d);let n=0,pire=0,t0=performance.now(),av=t0;const f=t=>{n++;pire=Math.max(pire,t-av);av=t;if(t-t0>1000){d.textContent=Math.round(n*1000/(t-t0))+' images/s · pire '+Math.round(pire)+' ms';n=pire=0;t0=t}requestAnimationFrame(f)};requestAnimationFrame(f)}
+document.title=route?route.e.city+' · '+duel.label:'Palet breton';
 {const b={match:'bmatch',regles:'breg',reglages:'bregl',duo:'bduo',defi:'bdefi',coupe:'bcoupe'}[entree];if(route)start('ia');else if(entree==='train')start('train');else if(entree==='ligne'&&DUEL.length===4)accueilDuel();else if(entree==='ligne'){hub();$('nret').textContent='Retour au stade'}else if(b)$(b).onclick()}
 try{repetition()}catch(e){console.warn(e)}
 $('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);window.__ready=1;last=performance.now();requestAnimationFrame(loop);

@@ -1,6 +1,6 @@
 /* Décor vivant et effets : éclats, traînée, cercles de mesure, ardoise, bolée, mouettes, lucioles, confettis.
    Rien ici ne touche aux règles ni à la physique : on peut tout couper sans changer une partie. */
-window.Fete=(T,sc,cam,{BZ,BH,BT,remparts})=>{
+window.Fete=(T,sc,cam,{BZ,BH,BT,remparts,salle})=>{
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a),JAUNE='#ffc91f';
 /* ---------- Éclats (bois, étincelles, herbe) et lucioles : des points ---------- */
 const nuage=(N,add)=>{const g=new T.BufferGeometry(),p=new Float32Array(N*3).fill(-50),c=new Float32Array(N*4),t=new Float32Array(N);
@@ -13,7 +13,7 @@ function jet(q,i,x,y,z,v,col,ta,du,gr){const o=i*3;q.p[o]=x;q.p[o+1]=y;q.p[o+2]=
 function choc(m,j,x,y,z){const n=Math.min(1,j/5);if(j<.6)return;
   if(m=='bois')for(let k=0;k<4+12*n;k++){const a=rnd(0,6.28),s=rnd(.15,.7)*(.5+n),r=.026,b=rnd(.75,1);jet(ec,ie=(ie+1)%ec.N,x+Math.cos(a)*r,BT+.002,z+Math.sin(a)*r,[Math.cos(a)*s,rnd(.3,1.1)*(.4+n),Math.sin(a)*s],[.86*b,.70*b,.47*b],rnd(.003,.008),rnd(.35,.7),4)}
   else if(m=='fer')for(let k=0;k<5+16*n;k++){const a=rnd(0,6.28),s=rnd(.4,1.9)*(.5+n);jet(et,ii=(ii+1)%et.N,x,Math.max(y,BT)+.006,z,[Math.cos(a)*s,rnd(.2,1.5),Math.sin(a)*s],[1,rnd(.6,.9),rnd(.2,.5)],rnd(.003,.006),rnd(.15,.4),6)}
-  else for(let k=0;k<4+9*n;k++){const a=rnd(0,6.28),s=rnd(.1,.6);jet(ec,ie=(ie+1)%ec.N,x+Math.cos(a)*.02,.01,z+Math.sin(a)*.02,[Math.cos(a)*s,rnd(.5,1.5)*(.5+n),Math.sin(a)*s],[rnd(.2,.4),rnd(.42,.6),.12],rnd(.004,.010),rnd(.4,.8),5)}
+  else for(let k=0;k<4+9*n;k++){const a=rnd(0,6.28),s=rnd(.1,.6);jet(ec,ie=(ie+1)%ec.N,x+Math.cos(a)*.02,.01,z+Math.sin(a)*.02,[Math.cos(a)*s,rnd(.5,1.5)*(.5+n),Math.sin(a)*s],salle?[rnd(.70,.86),rnd(.56,.70),rnd(.30,.42)]:[rnd(.2,.4),rnd(.42,.6),.12],rnd(.004,.010),rnd(.4,.8),5)}
   if(!calme)secousse=Math.max(secousse,(m=='fer'?.0035:.0028)*n)}
 /* Copeaux arrachés par la tranche : ils sautent du côté du choc et traînent quelques secondes sur la planche */
 function copeaux(x,z,p,vx,vz){const n=Math.min(22,p*15|0);for(let k=0;k<n;k++){const a=rnd(0,6.28),s=rnd(.1,.55),c=rnd(.8,1.05);jet(ec,ie=(ie+1)%ec.N,x+rnd(-.006,.006),BT+.003,z+rnd(-.006,.006),[Math.cos(a)*s+vx*rnd(.05,.22),rnd(.5,1.5)*(.5+p*.5),Math.sin(a)*s+vz*rnd(.05,.22)],[.88*c,.80*c,.64*c],rnd(.0013,.0031),rnd(2.5,6),6);vie[vie.length-1].reb=1}}

@@ -99,7 +99,7 @@ function resolve(userScore){
  const a=c.active,knock=!!a.groups,next={};
  for(let g=0;g<=4;g++)next[g]=a.groups?.[g].length===1?a.groups[g]:[...(a.auto[g]||[])];
  for(const p of a.pairs){
- p.s=p.l===0?userScore:sim(p);
+ p.s=p.l===0?userScore:api.direct&&api.direct(p)||sim(p);
  const win=p.s[0]>p.s[1]?p.l:p.r;
  if(knock)next[p.g].push(win);else a.wins[win]++;
  if(win)c.ratings[win-1]+=p.final?35:knock?12:8;
@@ -128,7 +128,7 @@ function finish(s,stats){
  c.pts+=gain;c.xp+=gain+2;c.coins+=won?8:2;
  for(const k of Object.keys(c.totals))c.totals[k]+=stats[k]||0;
  c.history.push({season:c.season,city:a.e.city,id:p.r,s,label:p.label});
- a.check=null;
+ a.check=null;a.direct=null;
  let done=resolve([...s]);
  // Le tableau à 24 comporte 8 exemptions au premier tour.
  while(!done&&!current())done=resolve(null);
@@ -144,5 +144,6 @@ function season(){
  if(c.done.length!==8||c.active)return;
  c.runs.push([c.season,c.pts]);c.season++;c.done=[];c.pts=0;c.ratings.fill(0);c.last=null;save()
 }
-return {preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season}
+const api={direct:null,preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season};
+return api
 })();
