@@ -1,6 +1,6 @@
 /* La salle omnisport, ou le stade de foot (couvert=false, décor dans stade.js). Tous les matchs du tour s'y jouent en même temps : le tien au premier plan,
    les autres calculés par salle-sim.js et montrés ici, planche par planche. */
-window.Salle=(T,sc,ren,h,{route,duel,BZ,BH,BT,HAND,boisTex,bruit,autres,fini,couvert=true,herbeTex})=>{
+window.Salle=(T,sc,ren,h,{route,duel,BZ,BH,BT,HAND,boisTex,bruit,autres,fini,sansFin=false,noms,couvert=true,herbeTex})=>{
 const PAS=2.5,ZB=-14.95,SOL=couvert?-.012:0,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),un=l=>l[Math.random()*l.length|0],borne=(x,a,b)=>Math.max(a,Math.min(b,x));
 const root=new T.Group();root.name='Salle omnisport';sc.add(root);
 /* ---------- plan de la salle : deux rangées qui se font face, ta planche au centre du monde ---------- */
@@ -91,7 +91,7 @@ const YE=couvert?4.75:8.1,ZE=couvert?Z1+.215:ZT-.2;const ecr=toile(1024,512,()=>
 let page=0;const nomC=id=>Circuit.name(id),duoNom=id=>nomC(id).split(' ').at(-1);
 function ecran(){const n=Math.ceil(NL/8);page=(page+1)%n;const k=ek;k.fillStyle='#05080f';k.fillRect(0,0,1024,512);k.textBaseline='middle';k.textAlign='left';k.fillStyle='#ffc91f';police(k,44);k.fillText(duel.label.toUpperCase(),26,36,690);k.textAlign='right';k.fillStyle='#8fa3c7';police(k,34,600);k.fillText('page '+(page+1)+'/'+n,998,36);
  [...L].sort((a,b)=>a.num-b.num).slice(page*8,page*8+8).forEach((l,j)=>{const y=92+j*53,s=l.s;k.fillStyle=l.i===moi?'#26406f':j%2?'#0b1220':'#0f182a';k.fillRect(16,y-25,992,50);k.textAlign='left';k.fillStyle='#8fa3c7';police(k,34,600);k.fillText(l.num,30,y);
-  for(const q of[0,1]){const g=l.over&&s[q]>s[1-q];k.textAlign=q?'left':'right';k.fillStyle=g?'#ffc91f':l.over?'#6d7c99':'#fff';police(k,38,g?800:600);k.fillText(duoNom(q?l.p.r:l.p.l).toUpperCase(),q?620:404,y,310)}
+  for(const q of[0,1]){const g=l.over&&s[q]>s[1-q];k.textAlign=q?'left':'right';k.fillStyle=g?'#ffc91f':l.over?'#6d7c99':'#fff';police(k,38,g?800:600);k.fillText((l.i===moi&&noms?String(noms()[q]||'…'):duoNom(q?l.p.r:l.p.l)).toUpperCase(),q?620:404,y,310)}
   k.textAlign='center';police(k,42);k.fillStyle=l.over?'#ffc91f':'#7dff9a';k.fillText(s.join(' – '),512,y)});ecr.needsUpdate=true}
 /* mobilier : table de marque, buvette, buts de hand poussés sur le côté, paniers relevés */
 {const tb=[],no=[],zt=Z0-1.0;for(let i=0;i<4;i++){tb.push([cx-7+i*1.62,.74,zt,1.6,.035,.72]);no.push([cx-7+i*1.62,.36,zt-.33,1.58,.7,.02])}for(let i=0;i<5;i++){tb.push([cx+5+i*1.62,.98,zt,1.6,.04,.7]);no.push([cx+5+i*1.62,.48,zt-.33,1.6,.96,.02])}
@@ -137,7 +137,9 @@ const V=new T.Vector3(),Q=new T.Quaternion(),Q2=new T.Quaternion(),QY=new T.Quat
 /* ---------- déroulé d'un match ---------- */
 let travail=null,vite=1;const pris=l=>travail&&travail.postMessage({t:'pris',i:l.i});
 function deroule(l,dt){dt*=vite;for(const g of l.g){g.pas=vite;g.tick(dt/vite)}
- if(l.over&&l.et==='attend')return;l.att-=dt;const e=l.e;
+ if(l.over&&l.et==='attend'){// en ligne ou en partie libre, une planche libérée accueille vite un nouveau match
+  if(sansFin&&travail&&(l.att-=dt)<-12){l.over=false;l.s=[0,0];l.pal=[];l.q=[];l.att=1;marque(l,l.s);l.g.forEach((g,i)=>g.va(...arr[i]));travail.postMessage({t:'neuf',i:l.i})}return}
+ l.att-=dt;const e=l.e;
  if(l.et==='attend'){if(l.att>0||!l.q.length)return;const n=l.e=l.q.shift();pris(l);
   if(n.neuf){l.pal=[];l.g.forEach((g,i)=>{if(g.lz<-2)g.va(...arr[i])})}
   l.qui=l.g.find(g=>g.eq===n.t&&g.j===(duo?n.j:0));l.et='vient';l.qui.va(-.275-.025+.275,.225,Math.PI);return}

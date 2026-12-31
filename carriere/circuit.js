@@ -146,7 +146,12 @@ function season(){
  if(c.done.length!==8||c.active)return;
  c.runs.push([c.season,c.pts]);c.season++;c.done=[];c.pts=0;c.ratings.fill(0);c.last=null;save()
 }
-const api={direct:null,nomLieu:e=>e.lieu==='stade'?'Stade municipal':e.lieu==='salle'?'Salle omnisport':venues[e.place],preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season};
+// Un concours de figuration autour d'une partie en ligne, d'une coupe ou d'une partie libre. Rien n'est enregistré.
+function figuration(titre,ville){
+ const ids=shuffle(nine(500,i=>i+1)).slice(0,63),pairs=nine(32,i=>({l:i?ids[2*i-1]:0,r:ids[2*i],goal:12,label:titre}));
+ return {e:{title:titre,city:ville,team:false,night:false},mates:{},pairs:shuffle(pairs),direct:nine(32,()=>[Math.random()*10|0,Math.random()*10|0])}
+}
+const api={direct:null,figuration,nomLieu:e=>e.lieu==='stade'?'Stade municipal':e.lieu==='salle'?'Salle omnisport':venues[e.place],preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season};
 // Un concours commencé avant l'arrivée de la salle et du stade y passe aussi, à la même étape.
 if(c.active&&!c.active.e.lieu){c.active.e.lieu=lieu(c.active.e.night,c.done.length);save()}
 // Ton match était fini mais l'appli a été fermée pendant que les autres jouaient : le résultat compte quand même.

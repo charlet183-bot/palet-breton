@@ -42,7 +42,7 @@ class Match{
    const o=1-t;let q=this.n[t]%2?t:this.n[o]===4||a>8&&k>8?o:a===k?t:a<k?1:0;if(!this.n[q])q=1-q;this.turn=q}
   e.garde=L.map((o,i)=>w.b.includes(o)?1:0);return e}
 }
-let M=[],mode='',tic=0;
+let M=[],options=[],mode='',tic=0;
 const reserve=m=>m.fini?9:m.pret; // on nourrit d'abord le match qui a le moins de lancers d'avance
 function tour(){tic=0;
  if(mode==='passe'){ // le joueur ne veut plus attendre : on joue tout ce qui reste, sans l'image
@@ -52,7 +52,8 @@ function tour(){tic=0;
  const e=m.coup();m.pret++;postMessage({t:'coup',e});relance()}
 const relance=()=>{if(!tic)tic=setTimeout(tour,0)};
 onmessage=({data:d})=>{
- if(d.t==='init'){M=d.m.map((o,i)=>new Match(i,o));relance()}
+ if(d.t==='init'){M=d.m.map((o,i)=>new Match(i,o));options=d.m;relance()}
+ if(d.t==='neuf'){M[d.i]=new Match(d.i,{...options[d.i],s:[0,0]});relance()}
  if(d.t==='pris'){M[d.i].pret--;relance()}
  if(d.t==='passe'){mode='passe';relance()}
 };
