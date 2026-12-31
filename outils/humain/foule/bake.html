@@ -38,7 +38,9 @@ window.go=async()=>{await Humain.pret;
        if(face){const a=ech(masq[0],A.uv.getX(i),A.uv.getY(i));ao*=(1-.62*a[1])*(1-.55*a[2])*(1-.18*a[0])}}
       cat.push(c);cat.push(Math.min(1,ao));part.push(calotte?11:c);uv.push(A.uv?A.uv.getX(i):0,A.uv?A.uv.getY(i):0)}}
     if(!meta){const I=g.index;for(let i=0;i<I.count;i++)idx.push(I.getX(i)+b)}});
-   if(!meta)meta={cat,uv,idx,part};poses.push(pos.map(x=>Math.round(x*1e4)/1e4))}
+   if(!meta){// sous les cheveux, le crâne prend leur couleur
+    const cal=[];for(let i=0;i<part.length;i++)if(part[i]===11)cal.push(i);for(let i=0;i<part.length;i++)if(part[i]===0&&pos[i*3+1]>1.5){let d=9;for(const c of cal){const q=(pos[c*3]-pos[i*3])**2+(pos[c*3+1]-pos[i*3+1])**2+(pos[c*3+2]-pos[i*3+2])**2;if(q<d)d=q}if(d<.0145**2)cat[i*2]=3}
+    meta={cat,uv,idx,part}}poses.push(pos.map(x=>Math.round(x*1e4)/1e4))}
   out.push({noms,poses,...meta})}
  return JSON.stringify(out)}
 </script>
