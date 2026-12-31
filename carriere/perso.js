@@ -4,6 +4,7 @@ let vivant=null;
 function fermer(){if(!vivant)return;const v=vivant;vivant=null;cancelAnimationFrame(v.image);v.oeil.disconnect();v.ren.dispose();v.ren.forceContextLoss()}
 function ouvrir(root,c,ville,garder){
  fermer();const T=THREE;
+ if(!window.Humain.d){root.innerHTML='<p style="margin:auto">Chargement…</p>';window.Humain.pret.then(()=>root.isConnected&&ouvrir(root,c,ville,garder)).catch(()=>{if(root.isConnected)root.innerHTML='<p style="margin:auto">Le personnage n’a pas chargé. Vérifie ton réseau.</p>'});return}
  root.innerHTML='<div class="scene"><canvas role="img" aria-label="Aperçu du personnage. Glisse pour le tourner"></canvas></div><div class="fiche" aria-live="polite"><strong></strong><span></span></div><div class="bas"><button class="go">Générer</button><button class="avant">‹ Précédent</button><button class="ok">C’est moi !</button></div>';
  const q=s=>root.querySelector(s),scene=q('.scene'),toile=q('canvas');
  let ren;try{ren=new T.WebGLRenderer({canvas:toile,antialias:true,alpha:true})}catch(e){q('strong').textContent='3D indisponible ici';for(const b of root.querySelectorAll('button'))b.disabled=true;return}

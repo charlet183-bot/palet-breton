@@ -254,7 +254,7 @@ if(lieu==='saint-lo')files.remparts='carriere/remparts.webp';
 if(pano){for(const v of['avant','arriere','tour'])files['p_'+v]=`carriere/lieux/${lieu}-${v}.webp`;delete files[lieuNuit?'ciel2':'ciel']}
 if(entree==='fonte')for(const k in files)if(!['lum','lum2'].includes(k))delete files[k];
 let nl=0;const nf=Object.keys(files).length;
-try{await Promise.all(Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src=(f.includes('/')?'':'tex/')+f})))}
+try{await Promise.all([window.Humain.pret.catch(()=>{throw 'carriere/humain.bin'}),...Object.entries(files).map(([k,f])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{X[k]=i;$('bar').firstElementChild.style.width=Math.round(++nl/nf*100)+'%';ok()};i.onerror=()=>no(f);i.src=(f.includes('/')?'':'tex/')+f}))])}
 catch(f){$('lt').textContent='Une image n\'a pas chargé. Recharge la page.';return}
 
 let ren;try{ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('lt').textContent="Ce navigateur n'affiche pas la 3D. Essaie avec Chrome ou Safari à jour.";throw e}
@@ -831,7 +831,7 @@ const gyroUI=()=>{$('bgyro').textContent=gyro.on?"Ne plus incliner avec le tél�
 
 /* ---------- Boutons ---------- */
 // La photo de victoire est prise pendant le chargement puis gardée : la prendre à la fin du match bloquait l'écran.
-function maPhoto(){const k=MOI3+'|'+Circuit.c.name;try{const p=JSON.parse(localStorage.getItem('palet.photo')||'null');if(p&&p.k===k)return p.u}catch(e){}const u=photoJoueur(T,{graine:MOI3,nom:Circuit.c.name},300,300,1);try{localStorage.setItem('palet.photo',JSON.stringify({k,u}))}catch(e){}return u}
+function maPhoto(){const k='v2|'+MOI3+'|'+Circuit.c.name;try{const p=JSON.parse(localStorage.getItem('palet.photo')||'null');if(p&&p.k===k)return p.u}catch(e){}const u=photoJoueur(T,{graine:MOI3,nom:Circuit.c.name},300,300,1);try{localStorage.setItem('palet.photo',JSON.stringify({k,u}))}catch(e){}return u}
 let revT=0,suite=null;function panel(t,p,b,f,fin){paused=true;drag=null;$('st').textContent=t;$('sp').textContent=p;show('sp',!!p);{const v=MOI3&&fin&&/^(Victoire|Tu gagnes|Gagné|Champion|Coupe)/.test(t)&&mode!=='duo';if(v)$('moi3').src=maPhoto();show('moi3',!!v)}$('bres').textContent=b;suite=f||null;show('opts',!f);show('bquit',1);show('bapr',0);show('bsig',0);show('bil',0);show('gain',0);show('sheet',1)}
 $('pause').onclick=()=>{$('bquit').textContent=lig()&&match?'Abandonner le match':'Retour au stade';panel('Pause',lig()?'La partie continue pendant ce temps.':route?'Tu peux quitter : la partie reprend au même palet.':'','Reprendre')};
 $('bres').onclick=()=>{if(suite){const f=suite;suite=null;f()}else{show('sheet',0);paused=false;if(!mode)quitter()}};
@@ -1014,7 +1014,7 @@ function repetition(){
  const w=new P_.World();for(const x of[-.03,.03]){const b=P_.body('p',0);b.x=x;b.y=.035;b.z=BZ;b.bois=true;w.b.push(b)}const b=P_.body('p',1);w.b.push(b);P_.launch(b,OP,vJuste(48),48,0,{nose:-10,roll:0,spin:4.5});const t0=performance.now();for(let t=0;w.busy()&&t<3&&performance.now()-t0<350;t+=1/60)w.step(1/60)
 }
 hand.visible=false;demo();cp.set(0,.50,BZ+.67);cl.set(0,-.115,BZ);
-const loop=n=>{const raw=(n-last)/1000||0,dt=Math.min(.05,raw);last=n;tick(dt);
+const loop=n=>{const raw=Math.max(0,(n-last)/1000||0),dt=Math.min(.05,raw);last=n;tick(dt);
   if(raw<1.5&&!document.hidden){slow+=raw>.06?4:raw>.027?1:-.5;slow=Math.max(0,slow);if(slow>70&&(pr>1||leger<2)){if(pr>1)pr=Math.max(1,pr-.35);else if(!leger++)allege();else pr=.8;S.qual={pr,leger,j:jour_};save();ren.setPixelRatio(pr);resize();slow=0}} // allège l'image si le téléphone peine
   if(!window.__stop)requestAnimationFrame(loop)};
 if(location.port)window.__palet={PL,retour,pl,get gel(){return gel},planche,F,cri,mene,bilan,gagner,panel,score:()=>score(best(0),best(1)),set P(v){Object.assign(P,v)},get P(){return P},drop,set phase_(v){phase=v},moment,regle:{rang,best,dm,get master(){return master}},hub,get match(){return match},get lien(){return lien},get phase(){return phase},inc,tick,S,DEFIS,start,ralenti,essai,get rep(){return rep},get idee(){return idee},W,cam,cp,cl,get s(){return{phase,turn,P,tries,mode,bodies:W.b.map(b=>[b.kind,b.owner,+b.x.toFixed(3),+b.y.toFixed(3),+b.z.toFixed(3),+b.n?.[1].toFixed(2)])}}};

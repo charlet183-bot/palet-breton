@@ -168,7 +168,7 @@ function avatar(){
  const g=$('avatar'),s=c.perso;
  if(!s){g.innerHTML='<g transform="translate(16 668)"><path d="M12 0H206L194 96H0Z" fill="#efff00"/><text x="103" y="42" font-size="33" fill="#060918" text-anchor="middle">CRÉE TON</text><text x="99" y="80" font-size="33" fill="#060918" text-anchor="middle">PERSO</text></g>';return}
  const pose=()=>{const k=s+c.name+c.base;if(photo[0]!==k)photo=[k,photoJoueur(THREE,{graine:s,nom:c.name,club:towns[c.base].city},360,760,0,.38)];if(c.perso===s)g.innerHTML='<ellipse cx="122" cy="1066" rx="88" ry="17" fill="#000" opacity=".5"/><image x="-8" y="545" width="256" height="540" href="'+photo[1]+'"/>'};
- if(window.photoJoueur&&window.THREE)pose();else window.addEventListener('load',pose,{once:true})
+ const quand=()=>window.Humain.pret.then(pose).catch(()=>{});if(window.Humain&&window.THREE)quand();else window.addEventListener('load',quand,{once:true})
 }
 function visit(n){page=n;draw()}
 function mainPlay(){
