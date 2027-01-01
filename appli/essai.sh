@@ -19,13 +19,13 @@ adb logcat -c
 photo(){ adb exec-out screencap -p > "$S/$1.png"; }
 adb shell am start -W -n fr.paletbreton.jeu/.MainActivity; sleep 60; photo 1-menu
 # Places des boutons pour cet écran de 432 x 960 : Entraînement, Compris, puis Jouer (carrière)
-adb shell input tap 369 737; sleep 45; photo 2-entrainement
-adb shell input tap 216 836; sleep 15; photo 3-en-jeu
+adb shell input tap 369 825; sleep 45; photo 2-entrainement
+adb shell input tap 216 546; sleep 15; photo 3-en-jeu
 adb shell input swipe 290 760 290 470 160; sleep 12; photo 4-apres-lancer
 adb shell input keyevent BACK; sleep 12; photo 5-retour-pause
 adb shell input keyevent HOME; sleep 5; adb shell am start -W -n fr.paletbreton.jeu/.MainActivity; sleep 20; photo 6-revenu
-adb shell input tap 216 900; sleep 20; photo 7-retour-au-stade
-adb shell input tap 211 734; sleep 50; photo 8-carriere
+adb shell input tap 216 744; sleep 20; photo 7-retour-au-stade
+adb shell input tap 216 825; sleep 50; photo 8-carriere
 adb shell pidof fr.paletbreton.jeu > "$S/toujours-ouvert.txt"
 adb logcat -d | grep -E "Capacitor|chromium|AndroidRuntime|FATAL" | tail -200 > "$S/journal.txt"
 grep -c "FATAL EXCEPTION" "$S/journal.txt" > "$S/plantages.txt"
