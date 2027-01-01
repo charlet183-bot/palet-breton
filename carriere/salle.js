@@ -141,7 +141,7 @@ function deroule(l,dt){dt*=vite;for(const g of l.g){g.pas=vite;g.tick(dt/vite)}
   if(sansFin&&travail&&(l.att-=dt)<-12){l.over=false;l.s=[0,0];l.pal=[];l.q=[];l.att=1;marque(l,l.s);l.g.forEach((g,i)=>g.va(...arr[i]));travail.postMessage({t:'neuf',i:l.i})}return}
  l.att-=dt;const e=l.e;
  if(l.et==='attend'){if(l.att>0||!l.q.length)return;const n=l.e=l.q.shift();pris(l);
-  if(n.neuf){l.pal=[];l.g.forEach((g,i)=>{if(g.lz<-2)g.va(...arr[i])})}
+  if(n.neuf){l.pal=n.avant.map(a=>[a,'m',0]);l.g.forEach((g,i)=>{if(g.lz<-2)g.va(...arr[i])})}
   l.qui=l.g.find(g=>g.eq===n.t&&g.j===(duo?n.j:0));l.et='vient';l.qui.va(-.275-.025+.275,.225,Math.PI);return}
  if(l.et==='vient'){if(!l.qui.la)return;l.et='vise';l.att=rnd(.5,1.5);return}
  if(l.et==='vise'){if(l.att>0)return;l.et='arme';l.att=.9;l.qui.sw=0;return}

@@ -138,13 +138,14 @@ a.bt{display:grid;place-items:center;text-decoration:none;font-weight:600;font-s
   <p id="nm" role="status" hidden></p><button id="nret">‹ Menu</button></div></div>
 <div class="sheet" id="rsheet" hidden><div><h2>Les règles</h2><div id="rt">
 <p><b>Le but.</b> Finir plus près du maître que l'adversaire. On lance à 5 mètres du bord d'une planche de 70 cm.</p>
-<p><b>Le maître.</b> Un tirage au sort désigne qui le lance. Il a 3 essais pour le poser sur la planche, puis c'est à l'autre.</p>
+<p><b>Le départ.</b> Le maître est posé au centre de la planche et chacun lance 1 palet. Le plus près gagne le maître. Ces palets ne donnent aucun point.</p>
+<p><b>Le maître.</b> Celui qui l'a gagné le lance. Il a 3 essais pour le poser sur la planche, puis c'est à l'autre.</p>
 <p><b>Les lancers.</b> Chacun a 4 palets et les joue toujours deux par deux. Celui qui a posé le maître joue 2 palets, puis l'adversaire en joue 2. Ensuite, c'est au joueur qui n'a pas le point.</p>
 <p><b>Les points.</b> Quand tout est joué, chaque palet mieux placé que le meilleur palet adverse vaut 1 point. Le gagnant relance le maître.</p>
 <p><b>Palet nul.</b> Un palet qui touche le sol est retiré, même s'il rebondit sur la planche.</p>
-<p><b>Chapeau.</b> Un palet posé sur le maître bat un palet qui le touche. Si deux palets se recouvrent, seul celui du dessus peut marquer.</p>
-<p><b>Égalité.</b> Si les deux joueurs touchent le maître, personne ne marque.</p>
-<p><b>Maître sorti.</b> Si le maître quitte la planche, la mène est annulée et rejouée.</p>
+<p><b>Chapeau.</b> Un palet posé sur le maître bat un palet qui le touche. Si deux palets sont sur le maître, celui du dessus l'emporte.</p>
+<p><b>Égalité.</b> Si les deux joueurs touchent le maître sans chapeau, personne ne marque. Celui qui avait lancé le maître le relance.</p>
+<p><b>Maître sorti.</b> Si le maître quitte la planche, la mène est annulée et rejouée. Le maître revient à celui qui l'avait lancé.</p>
 <p><b>La victoire.</b> 12 points. La finale de la coupe se joue en 15.</p></div><button id="rret">‹ Menu</button></div></div>
 <div class="sheet" id="dsheet" hidden><div><h2>Défis</h2><p>Trois étoiles si tu réussis du premier coup.</p><div id="dl"></div><button id="dret">‹ Menu</button></div></div>
 <div class="sheet" id="sheet" hidden><div>
@@ -261,16 +262,17 @@ const route=entree==='carriere'?Circuit.c.active:null,duel=route&&Circuit.curren
 if(entree==='carriere'&&!duel){auStade();return}
 const figure=salle&&!route?Circuit.figuration(entree==='ligne'?'Matchs en ligne':entree==='coupe'?'Coupe de palet':'Partie libre',Circuit.towns[Circuit.c.base]?.city||'Saint-Lô'):null;
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-const partner=()=>!!route&&route.e.team&&turn===0&&kindNow==='p'&&P.n[0]<=2;
+const partner=()=>!!route&&route.e.team&&turn===0&&second(0);
+const second=o=>!tir&&!!route&&route.e.team&&kindNow==='p'&&P.n[o]<=2; // doublette : les deux derniers palets sont au coéquipier
 const cpu=()=>turn===1||partner();
 function checkpoint(kind){
  const bodies=W.b.map(b=>({kind:b.kind,tile:b.routeTile,x:b.x,y:b.y,z:b.z,q:[...b.q],nul:!!b.nul,base:b.bases?[...b.bases].map(x=>W.b.indexOf(x)).filter(i=>i>=0):[]}));
- route.check={P:JSON.parse(JSON.stringify(P)),turn,starter,tries,kind,bodies,master:W.b.indexOf(master),inc:{...inc},lance:null};
+ route.check={P:JSON.parse(JSON.stringify(P)),turn,starter,tries,kind,bodies,master:W.b.indexOf(master),inc:{...inc},tir,lance:null};
  if(salle_)route.direct=salle_.scores();Circuit.save()
 }
 function restoreRound(cp){
- if(!cp){round();return}
- clearB();P=cp.P;turn=cp.turn;starter=cp.starter;tries=cp.tries;Object.assign(inc,cp.inc);
+ if(!cp){tirer_();return}
+ clearB();P=cp.P;turn=cp.turn;starter=cp.starter;tries=cp.tries;tir=!!cp.tir;Object.assign(inc,cp.inc);
  for(const data of cp.bodies){
  const b=drop(data.kind,data.tile,data.x,data.z);b.y=data.y;b.q=data.q;b.n=P_.axis(b.q);b.nul=data.nul;
  }
@@ -530,6 +532,7 @@ const HX=.022,HY=-.098,HZ=-.41;hand.position.set(HX,HY,HZ);
 
 /* ---------- État du match ---------- */
 let mode=null,master=null,P,turn,phase='menu',tries,starter,timer=0,over=false,top_=false,paused=false;
+let tir=false; // « tirer le maître » : un palet chacun avant la première mène, sans point
 let tirage=0,opp={nom:'Maël',lvl:1,note:59},def=0,tour=0;
 let lien=null,moi=0,file=[],etats=new Map(),nl_=0,revanche=0; // en ligne : liaison, ma place (0 = hôte), lancers reçus, positions finales reçues
 const lig=()=>mode=='ligne',ia=()=>mode=='ia'||mode=='coupe',adv=()=>match?match.adversaire.nom:lien?lien.nomAutre||'Adversaire':'Adversaire',
@@ -543,9 +546,9 @@ let file_=[];const dans=(s,f)=>file_.push([s,f]); // petites actions différées
 const later=(f,ms)=>{timer=ms/1000;later.f=f};
 const palets=o=>W.b.filter(b=>b.kind=='p'&&b.owner==o);
 const dm=b=>Math.max(0,Math.hypot(b.x-master.x,b.z-master.z)-b.R-master.R);
-/* Rang d'un palet pour le point : chapeau (au-dessus du maître) < touche le maître (0) < distance. Un palet recouvert par un autre ne marque pas. */
+/* Rang d'un palet pour le point : chapeau (au-dessus du maître, le plus haut gagne) < touche le maître (0) < distance. */
 const dessus=(a,b)=>a!==b&&a.y>b.y+.0035&&Math.hypot(a.x-b.x,a.z-b.z)<a.R+b.R-.0015&&onBoard(a);
-const rang=b=>!onBoard(b)?9:palets(0).concat(palets(1)).some(o=>dessus(o,b))?8.5:dessus(b,master)?-1-b.y:dm(b)<.0015?0:dm(b);
+const rang=b=>!onBoard(b)?9:dessus(b,master)?-1-b.y:dm(b)<.0015?0:dm(b);
 const best=o=>Math.min(9,...palets(o).map(rang));
 const balayer=()=>{for(const b of palets(0).concat(palets(1)))if(!onBoard(b))rm(b)}; // un palet au sol est retiré
 const cm=d=>d<.0015?'collé au maître':d<.0095?`à ${Math.max(2,Math.round(d*1000))} mm du maître`:`à ${Math.round(d*100)} cm du maître`;
@@ -555,7 +558,7 @@ function hud(){document.body.classList.toggle('inv',lig()&&moi===1);const[a,b]=n
 /* Qui a le point, et avec combien de palets : cercles sur la planche et pastille à côté du score */
 let aff=null,chaud=[0,0];const cote_=()=>lig()?moi:0;
 function mene(so){if(phase=='fly'||phase=='attetat')return;let w=-1,L=[];if(!so&&master&&phase!='count'&&phase!='menu'){const a=best(0),b=best(1);if(a!=b&&Math.min(a,b)<8){w=a<b?0:1;const l=w?a:b;L=palets(w).filter(p=>rang(p)<l)}}
-  F.meneur(L,w==cote_());for(const[i,k]of[[0,'ma'],[1,'mb']]){show(k,w==i);if(w==i)$(k).textContent='+'+L.length}}
+  F.meneur(L,w==cote_());for(const[i,k]of[[0,'ma'],[1,'mb']]){show(k,w==i&&!tir);if(w==i)$(k).textContent='+'+L.length}}
 function cri(t,p){const c=$('cri');c.textContent=t;if(p){const q=document.createElement('small');q.textContent=p;c.append(q)}c.animate&&c.animate([{opacity:0,transform:'scale(2.1) rotate(-9deg)'},{opacity:1,transform:'scale(.94) rotate(-4deg)',offset:.13},{opacity:1,transform:'scale(1) rotate(-4deg)',offset:.2},{opacity:1,transform:'scale(1.03) rotate(-4deg)',offset:.78},{opacity:0,transform:'scale(1.12) rotate(-4deg)'}],{duration:1500,easing:'ease-out'})}
 /* Un point qui s'envole du palet jusqu'au score */
 function plusUn(b,w){const v=new T.Vector3(b.x,b.y+.02,b.z).project(cam),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight,e=document.createElement('div'),q=$(w?'pb':'pa').getBoundingClientRect();e.className='plus';e.textContent='+1';document.body.append(e);
@@ -572,11 +575,18 @@ const nouveau=()=>{const L=LIBRES.filter(n=>n!==S.der);S.der=L[Math.floor(Math.r
 const joueurDe=(id,maillot,club)=>{const v=Circuit.rival(id);return{nom:v.nom,id,age:v.age,club:club||v.city,maillot}};
 const tenue=()=>{if(lig())return{nom:adv(),graine:lien?graineSure(lien.persoAutre):null};if(!route)return{nom:opp.nom};
  if(partner())return joueurDe(route.mates[0],'equipe-joueur',Circuit.towns[Circuit.c.base]?.city);
- const ville=Circuit.rival(duel.r).city;return joueurDe(route.e.team&&P.n[1]<=2&&kindNow==='p'?route.mates[duel.r]:duel.r,'equipe-'+duel.r,ville)};
-function start(m,arg){mode=m;resetPaths();$('walkSpeed').hidden=!live();if(live())clearB();over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:nouveau(),lvl:S.lvl,note:NOTES[S.lvl]};const nuit=remparts?lieuNuit:(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
-  if(m=='coupe'){clearB();phase='count';hud();panel(opp.t,TOURS.map((t,i)=>(i<tour?'Gagné contre ':i==tour?'Maintenant : ':'Ensuite : ')+t.nom+` (${t.note}/100)`).join('. ')+`. Partie en ${cible_()} points.`,'Jouer',()=>{paused=false;show('sheet',0);round()});return}
-  route&&m==='ia'?restoreRound(route.check):tr?train():m=='defi'?defi(arg):round();
+ const ville=Circuit.rival(duel.r).city;return joueurDe(second(1)?route.mates[duel.r]:duel.r,'equipe-'+duel.r,ville)};
+function start(m,arg){mode=m;tir=false;resetPaths();$('walkSpeed').hidden=!live();if(live())clearB();over=false;aff=null;chaud=[0,0];const tr=m=='train',N=tr?6:NB;P={s:[0,tr?null:0],n:[N,N],N:[N,N]};P.st=[0,1].map(()=>({lance:0,pose:0,best:9,chasse:0,menes:0}));starter=m=='ligne'?arg||0:m=='train'||m=='defi'?0:Math.random()*2|0;tirage=1;opp=route&&m==='ia'?Circuit.rival(duel.r):m=='coupe'?TOURS[tour=arg||0]:{nom:nouveau(),lvl:S.lvl,note:NOTES[S.lvl]};const nuit=remparts?lieuNuit:(route?route.e.night:S.soir)||m=='coupe'&&tour==2;if(nuit!=soir)moment(nuit);amb(0);for(const k of['menu','sheet','dsheet','nsheet'])show(k,0);for(const e of document.querySelectorAll('.play'))e.hidden=false;audio();paused=false;veille(1);
+  if(m=='coupe'){clearB();phase='count';hud();panel(opp.t,TOURS.map((t,i)=>(i<tour?'Gagné contre ':i==tour?'Maintenant : ':'Ensuite : ')+t.nom+` (${t.note}/100)`).join('. ')+`. Partie en ${cible_()} points.`,'Jouer',()=>{paused=false;show('sheet',0);tirer_()});return}
+  route&&m==='ia'?restoreRound(route.check):tr?train():m=='defi'?defi(arg):tirer_();
   if(!S.vu&&m!='ligne'&&!window.__stop){S.vu=1;save();panel('Comment lancer','Pose le doigt en bas de l\'écran et glisse vers le haut d\'un seul geste vif. Plus le geste est long, plus le palet va loin. Le rond en bas à gauche incline le palet : vers le haut il se plante, à gauche il dévie à droite et inversement.','Compris',()=>{paused=false;show('sheet',0)})}}
+/* Tirer le maître : posé au centre, un palet chacun, le plus près le gagne. Aucun point. */
+function tirer_(){const f=()=>{tir=true;aff=null;clearB();P.n=[1,1];P.N=[1,1];turn=starter;tries=3;master=drop('m',12,0,BZ);ready('p')};live()&&W.b.length?walkTo(1,1,f,true):f()}
+function finTir(b){const ok=onBoard(master),q=1-b.owner;
+  if(!ok){say('Maître sorti de la planche','On relance un palet chacun',1);return later(tirer_,2400)}
+  later(()=>{balayer();if(P.n[q]){turn=q;return ready('p')}
+    const a=best(0),c=best(1);if(a===c){say(a>8?'Aucun palet sur la planche':'Égalité','On relance un palet chacun',1);return later(tirer_,2400)}
+    const w=a<c?0:1;starter=w;tir=false;hud();say((ia()&&!w)||(lig()&&w===moi)?'Tu gagnes le maître':names()[w]+' gagne le maître','Ces deux palets ne donnent pas de point',1);later(round,2600)},lig()?1500:2000)}
 function round(){if(live()&&W.b.length)return walkTo(1,1,nextEnd,true);nextEnd()}
 function nextEnd(){aff=null;clearB();P.n=[NB,NB];P.N=[NB,NB];turn=starter;tries=3;ready('m')}
 function train(){clearB();P.n=[6,0];P.N=[6,0];P.s[0]=0;turn=0;
@@ -617,30 +627,30 @@ function listeDefis(){quitter(true);show('menu',0);amb(0);show('dsheet',1)}
 const rand=a=>(Math.random()*2-1)*a;
 function drop(kind,tile,x,z){const b=P_.body(kind,tile>=6&&kind=='p'?1:0);b.x=x;b.z=z;b.y=BT+b.h/2;const a=rnd(0,3);b.q=[0,Math.sin(a),0,Math.cos(a)];b.bois=true;b.routeTile=tile;b.mesh=mesh(kind,tile);sc.add(b.mesh);W.b.push(b);return b}
 let kindNow='p';
-const sort=k=>{if(k!='m'||!tirage)return'';tirage=0;return'Désigné par tirage au sort'};
 function ready(kind){kindNow=kind;
- if(live()&&(away()||tirage))rival3.habille(tenue());
+ if(live()&&(away()||tirage))rival3.habille(tenue());tirage=0;
  if(live()){const remote=+away();if(mePath!==remote||hisPath!==1-remote)return walkTo(remote,1-remote,()=>prepareTurn(kind))}
  prepareTurn(kind)}
 function prepareTurn(kind){kindNow=kind;
  if(route&&mode==='ia'){
  checkpoint(kind);
- opp=Circuit.rival(partner()?route.mates[0]:route.e.team&&P.n[1]<=2?route.mates[duel.r]:duel.r);
+ opp=Circuit.rival(partner()?route.mates[0]:second(1)?route.mates[duel.r]:duel.r);
  }
  phase='aim';top_=false;$('vue').textContent='Planche';hud();const ai=ia()&&cpu();
   setHeld(kind,tileOf(kind,turn));held.visible=true;lach=0;hand.visible=!ai;drag=null;rise=0;
  if(live()){windup=0;rival3.carry(away()?mesh(kind,tileOf(kind,turn)):null)}
-  if(lig()&&turn!=moi){hand.visible=false;phase='att';say(kind=='m'?adv()+' lance le maître':'Au tour de '+adv(),sort(kind)||(kind=='m'?'':paire()),1);suivre();return}
+  if(lig()&&turn!=moi){hand.visible=false;phase='att';say(kind=='m'?adv()+' lance le maître':'Au tour de '+adv(),kind=='m'?'':paire(),1);suivre();return}
   const who=mode=='duo'?names()[turn]+' : ':'';
-  if(ai){say(kind=='m'?opp.nom+' lance le maître':'Au tour de '+opp.nom,sort(kind)||(kind=='m'?'':paire()),1);phase='ai';if(kind=='m')later(aiThrow,900);
+  if(ai){say(kind=='m'?opp.nom+' lance le maître':'Au tour de '+opp.nom,kind=='m'?'':paire(),1);phase='ai';if(kind=='m')later(aiThrow,900);
  else if(partner()){
  const mate=opp;later(()=>{const [nl,ns]=prec(mate);tirer('p',{l:50,n:-16,r:0,x:master.x,z:master.z+.058},gauss()*nl,gauss()*ns)},780)
  }else penser()}
   else if(mode=='defi')say(DEFIS[def].t,DEFIS[def].d,1);
-  else if(kind=='m')say(who?who+'lance le maître':'À toi de lancer le maître',sort(kind)||`Il doit rester sur la planche. Essai ${4-tries} sur 3`,1);
+  else if(kind=='m')say(who?who+'lance le maître':'À toi de lancer le maître',`Il doit rester sur la planche. Essai ${4-tries} sur 3`,1);
+  else if(tir)say(who?who+'un palet':'Un palet pour le maître','Le plus près du maître le gagne. Aucun point',1);
   else say(who?who+'à toi':S.dos==0?'Lance d\'un geste vif':'Glisse vers le haut pour lancer',lead())}
 function lead(){if(mode=='train'||!master)return inc.n||inc.r?nomCoup(tilt()):'Rond vers le haut : planté. Sur le côté : roulette';const a=best(0),b=best(1),q=paire()+' · ';if(a>8&&b>8)return q+'place-toi près du maître';if(a==b)return q+'égalité, reprends le point';const o=a<b?0:1;return q+(lig()?(o==moi?'tu as le point':adv()+' a le point'):ia()?(o?opp.nom+' a le point':'tu as le point'):names()[o]+' a le point')}
-const paire=()=>P.n[turn]%2?'2e palet':'1er palet'; // on joue deux par deux
+const paire=()=>tir?'Un palet pour gagner le maître':P.n[turn]%2?'2e palet':'1er palet'; // on joue deux par deux
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
 const OP=[-.3,P_.HAND[1],P_.HAND[2]]; // d'où lance l'adversaire
 const tirer=(k,c,nz,nx)=>swingThrow(()=>fire(k,OP,vJuste(c.l)+(BZ-c.z-nz)*.77,c.l,Math.atan2(c.x+nx-OP[0],-(c.z+nz-OP[2])),{nose:c.n,roll:c.r,spin:c.r?0:4.5,wob:Math.abs(gauss())*prec(opp)[2],ph:rand(3)}));
@@ -648,7 +658,7 @@ function aiThrow(){const[nl,ns]=prec(opp);tirer('m',{l:47+rand(4),n:-14,r:0,x:ra
 /* L'adversaire essaie ses coups dans sa tête (avec la vraie physique) et garde le meilleur */
 let idee=null;
 function penser(){const M=master,d=.056,c=[],pl=(x,z)=>c.push({k:'place',l:50,n:-20,r:0,x:M.x+x,z:M.z+z});
-  pl(0,d+.01);
+  pl(0,d+.01);if(tir){idee={c,i:0,best:null,t:0};return}
   const q=palets(0).filter(onBoard).sort((a,b)=>dm(a)-dm(b))[0];
   if(opp.lvl>0||opp.style===1||opp.style===3){if(q&&dm(q)<.16){c.push({k:'tire',l:29,n:2,r:0,x:q.x,z:q.z-.16},{k:'tire',l:34,n:2,r:0,x:q.x,z:q.z-.13})}pl(d*.85,d*.6);pl(-d*.85,d*.6)}
   if(opp.lvl>1||opp.style===2||opp.style===3){for(const g of[1,-1])c.push({k:'roulette',l:48,n:0,r:50*g,x:M.x+.24*g,z:M.z+.16});pl(d,0);pl(-d,0);if(q&&dm(q)<.16)c.push({k:'tire',l:29,n:2,r:0,x:q.x+.008,z:q.z-.22})}
@@ -766,9 +776,10 @@ function settled(){const b=shot;if(b.sol&&b.kind=='p'&&Math.abs(b.x)<BH&&Math.ab
   const ok=onBoard(b),dz=b.z-BZ;phase='rest';
   const miss=()=>b.nul?'Palet nul':dz>BH?`Trop court de ${Math.max(1,Math.round((dz-BH)*100))} cm`:dz<-BH?`Trop long de ${Math.max(1,Math.round((-dz-BH)*100))} cm`:b.x>0?'Trop à droite':'Trop à gauche';
   if(b.kind=='m'){
-    if(ok){if(route)starter=turn;say('Maître en place','',1);later(()=>ready('p'),1500)}
+    if(ok){starter=turn;say('Maître en place','',1);later(()=>ready('p'),1500)}
     else{say(miss(),'Le maître doit rester sur la planche',1);later(()=>{rm(b);master=null;if(--tries<=0){turn=1-turn;tries=3}ready('m')},1700)}
     return}
+  if(tir){say(ok?'Palet '+cm(dm(b)):miss(),b.nul?'Il a touché '+(couvert?'le tapis':'l\'herbe')+' avant la planche':'',1);return finTir(b)}
   if(!onBoard(master)){say('Maître sorti de la planche',mode=='train'||mode=='defi'?'On le replace':'La mène est rejouée',1);if(mode=='defi')return finDefi(b);later(()=>mode=='train'?train():round(),2400);return}
   const d=ok?dm(b):0,cible=b.av.filter(([o,x,z])=>o.kind=='p'&&o.owner!=b.owner&&(!onBoard(o)&&Math.abs(x)<=BH&&Math.abs(z-BZ)<=BH||Math.hypot(o.x-x,o.z-z)>.10)),carreau=cible.length&&ok&&d<.10&&(mode=='defi'||rang(b)<=best(1-b.owner));
   const beau=cible.length||(ok&&(d<.006||dessus(b,master)||(b.aRoule&&d<.06)));
@@ -951,7 +962,7 @@ function tick(dt){
     else if(gel>0)gel-=dt;else if(phase=='fly'){for(let i=0;i<4;i++){const h=dt/4;rec.t+=h;W.step(h);if(rec.tc==null&&(shot.bois||shot.sol))rec.tc=rec.t;if(shot.y<.35||rec.tc!=null)rec.f.push({t:rec.t,s:W.b.map(b=>[b.x,b.y,b.z,...b.q])})}flyT+=dt;if(!W.busy()||flyT>9){for(const b of W.b)b.sleep=true;settled()}}
     else if(idee)reflechir(dt);else{if(W.busy())W.step(dt);if(timer>0&&(timer-=dt)<=0){timer=0;const f=later.f;f()}}
   }
-  if(salle_)salle_.tick(paused&&!over&&!enTab?0:rep?dt*.25:dt,cam,route&&route.e.team?partner()?2:P&&P.n[1]<=2&&kindNow==='p'?1:0:0);chrono(dt);if(phase=='fly'&&!rep)traces();PL.dessine();
+  if(salle_)salle_.tick(paused&&!over&&!enTab?0:rep?dt*.25:dt,cam,route&&route.e.team?partner()?2:P&&second(1)?1:0:0);chrono(dt);if(phase=='fly'&&!rep)traces();PL.dessine();
   vent.value+=dt;
   if(rep&&pl.v){pl.t=9;tressaille(0)}if(rep&&!paused){image(dt)}else if(!rep){tressaille(gel>0?dt*.12:dt);for(const b of W.b){let e=Math.abs(b.x)<BH&&Math.abs(b.z-BZ)<BH&&b.y>BT*.8&&b.y<BT+.05?enfonce(b.x,b.z):0;if(b.hop){const u=(b.hop[0]+=gel>0?dt*.12:dt)/.17;if(u>1)b.hop=null;else if(u>0)e+=Math.sin(u*Math.PI)*b.hop[1]}if(b.saut>0)b.saut=Math.max(0,b.saut-dt*2.6);b.mesh.position.set(b.x,b.y+(b.saut?Math.sin(b.saut*Math.PI)*.028:0)+e,b.z);b.mesh.quaternion.set(...b.q);ombre(b,b);if(e&&b.ao)b.ao.position.y+=Math.min(e,enfonce(b.x,b.z))}if(!paused||lig()&&!over)exchange(dt);camera(gel>0?dt*.25:dt)}
   if(!paused||lig()&&!over){for(const q of file_)q[0]-=dt;const L=file_.filter(q=>q[0]<=0);if(L.length){file_=file_.filter(q=>q[0]>0);for(const q of L)q[1]()}}
@@ -981,7 +992,7 @@ function walkTo(my,his,done,pick=false){
  if(!distance&&!pick)return done();
  phase='walk';timer=0;idee=null;hand.visible=false;top_=false;drag=pan=null;
  journey={my,his,fromMe:mePath,fromHis:hisPath,t:0,walk:distance*3.65,done,pick};
- say(pick?'Fin de mène':'Changement de place',pick?'Ramassage des palets':my?'Tu rejoins la planche':'À toi de lancer')
+ say(pick?P.N[0]==1?'Ramassage des palets':'Fin de mène':'Changement de place',pick?P.N[0]==1?'':'Ramassage des palets':my?'Tu rejoins la planche':'À toi de lancer')
 }
 function exchange(dt){
  if(!live())return;
