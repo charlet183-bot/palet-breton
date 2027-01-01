@@ -20,30 +20,27 @@ table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}td{padd
 body.lobby{background:#03070c;overflow:hidden}
 .lobby header,.lobby main{display:none}
 #arena{height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(ellipse,#172640,#030509 75%)}
-#arena svg{height:100%;width:100%;min-height:0;display:block;position:absolute;inset:0;touch-action:manipulation;user-select:none}
+
 #arena{position:relative;margin:0 auto;width:100%;max-width:calc(100dvh * .68)}
-#arena text{font-family:B,sans-serif;font-weight:800;font-style:italic}
-#keys path{cursor:pointer;transition:fill-opacity .1s}
-#keys path:active{fill-opacity:.19}#keys path:focus-visible{stroke:#efff00;stroke-width:4}
-#backLobby{padding:7px 12px;background:#efff00;color:#111;font-size:17px}
-@media(prefers-reduced-motion:no-preference){#arena:not([hidden]) svg{animation:reel .24s ease-out}@keyframes reel{from{opacity:.5;transform:scale(1.015)}}}
+#backLobby{padding:7px 12px;background:#ffc91f;color:#111;font-size:17px}
+@media(prefers-reduced-motion:no-preference){#arena:not([hidden]) #lobby{animation:reel .24s ease-out}@keyframes reel{from{opacity:.5;transform:scale(1.015)}}}
 body:not(.lobby){background:#060a12;color:#fff;min-height:100dvh}
-body:not(.lobby)::before{content:"";position:fixed;inset:0;background:linear-gradient(#0508189c,#050812ed),url(stade.webp) center/cover;z-index:-1;filter:blur(5px)}
-header{position:sticky;top:0;z-index:5;background:#04070ef5;border-bottom:2px solid #efff00;padding-top:env(safe-area-inset-top)}
+body:not(.lobby)::before{content:"";position:fixed;inset:0;background:linear-gradient(#0508189c,#050812ed),url(look/menu.webp) center/cover;z-index:-1;filter:blur(5px)}
+header{position:sticky;top:0;z-index:5;background:#04070ef5;border-bottom:2px solid #ffc91f;padding-top:env(safe-area-inset-top)}
 header>div,main{max-width:580px;margin:auto;padding:14px}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header strong,h1,h2,.go{font-style:italic;text-transform:uppercase}header span{font:600 16px B;color:#efff00}
+header strong,h1,h2,.go{font-style:italic;text-transform:uppercase}header span{font:600 16px B;color:#ffc91f}
 main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294bf5,#0a1427f5);border:1px solid #415372;border-left:3px solid #ddea00;padding:16px}
-.hero>div{padding:0}button,a,input,select,#backLobby{border-radius:4px}button,.go{background:#efff00;color:#060918;font-weight:800}
-.alt,input,select,.stats div{color:white;background:#24395b;border:1px solid #52678b}small,#offline,.hero small{color:#c5d3eb}em,.hero em,.hero strong,.stats b{color:#efff00}
-.item,td{border-color:#415372}tr.me{background:#efff00;color:#060918}.item span,td{overflow-wrap:anywhere}
+section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294bf5,#0a1427f5);border:1px solid #415372;border-left:3px solid #ffc91f;padding:16px}
+.hero>div{padding:0}button,a,input,select,#backLobby{border-radius:4px}button,.go{background:#ffc91f;color:#060918;font-weight:800}
+.alt,input,select,.stats div{color:white;background:#24395b;border:1px solid #52678b}small,#offline,.hero small{color:#c5d3eb}em,.hero em,.hero strong,.stats b{color:#ffc91f}
+.item,td{border-color:#415372}tr.me{background:#ffc91f;color:#060918}.item span,td{overflow-wrap:anywhere}
 #locker .item{padding:18px 0}#locker .item span{padding-left:54px;position:relative}
 #locker .item span:before{content:"";position:absolute;left:1px;top:5px;width:40px;height:29px;border-radius:50%;border:1px solid #ccd1d9;box-shadow:0 5px #24252b,0 8px 6px #000b;background:radial-gradient(ellipse,#61626b 55%,#a7aaba 60%,#333746 64%,#8a8c97)}
 #locker .item:nth-of-type(2) span:before{filter:sepia(1) hue-rotate(170deg) saturate(3)}#locker .item:nth-of-type(3) span:before{filter:sepia(1) saturate(2)}
 @media(max-width:365px){header strong{font-size:18px}header>div{padding:10px 7px}#locker .item span{padding:0}#locker .item span:before{display:none}}
-</style><link rel="stylesheet" href="stade-v5.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="perso.css"></head>
+</style><link rel="stylesheet" href="stade-v5.css"><link rel="stylesheet" href="atelier.css"><link rel="stylesheet" href="perso.css"><link rel="stylesheet" href="look.css"></head>
 <body class="lobby"><div id="arena" hidden>
-<svg viewBox="0 0 864 1536" xmlns="http://www.w3.org/2000/svg" aria-label="Menu de carrière">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0">
 <defs>
 <path id="hermine" d="M0-51L9-39 0-27-9-39ZM-9-24L-22-15-35-24-22-33ZM9-24L22-33 35-24 22-15ZM0-19Q-10 21-38 35L-16 30-18 40-6 35 0 52 6 35 18 40 16 30 38 35Q10 21 0-19Z"/>
 <path id="aigle" d="M-48-15Q0-60 51-38Q18-38 0-18Q22-32 48-22L9-6Q34-7 43 14Q20 4 10 5Q25 23 14 47Q2 12-29 12L-17-1-45 2-32-12ZM-20-15L-6-10-2-19Z" fill-rule="evenodd"/>
@@ -52,27 +49,14 @@ section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294
 <path id="etoile" d="M0-50L12-15 49-15 19 6 30 43 0 21-30 43-19 6-49-15-12-15Z"/>
 <path id="voile" d="M-2-50V11H-45ZM5-28L42 11H5ZM-49 18H48L31 35H-30Z"/>
 </defs>
-<image href="stade.webp" width="864" height="1536"/>
-<g fill="#fff" text-anchor="middle">
-<text id="rating" x="125" y="49" font-size="42"></text><text x="235" y="46" font-size="30">MONDIAL</text>
-<path d="M316 13L297 55M480 12L461 56" stroke="white" stroke-width="2"/>
-<text id="jump" x="388" y="48" font-size="37" fill="#efff00"></text>
-<text id="gen" x="554" y="48" font-size="39"></text><g id="progress" transform="translate(623 25) skewX(-20)"></g>
-<path d="M210 277L752 223" stroke="#26282a" stroke-width="2"/>
-<path fill="#edff00" d="M224 273L254 219 265 218 235 272ZM708 224L742 164 730 165 696 225ZM201 512L222 534H201ZM732 516L755 488 756 515Z"/>
-<g transform="translate(479 230) rotate(-5.8)"><text id="venue" y="3" font-size="53"></text><path fill="#edff00" d="M-145 18H149L129 55H-165Z"/><text id="round" x="-7" y="47" font-size="32" fill="#090a0d"></text></g>
-<g id="mine" transform="translate(330 390) rotate(-3) scale(.86)"></g>
-<g id="theirs" transform="translate(626 373) rotate(-3) scale(.94)"></g>
-<path d="M498 309L480 346M477 432L459 466" stroke="#bbc1cc" stroke-width="2"/>
-<text id="vs" transform="translate(476 410)" font-size="68">VS</text>
-<g transform="translate(332 511) rotate(-2.2)"><text id="player" font-size="44"></text></g>
-<g transform="translate(626 502) rotate(-2.2)"><text id="other" font-size="44"></text></g>
-<g id="avatar"></g>
-<g id="banner" transform="translate(662 672) skewX(-5)" opacity=".91"></g>
-<g id="statusStrip"><path d="M129 1113H750L732 1151H111Z" fill="#080c12" opacity=".91"/><text id="info" x="431" y="1141" font-size="27"></text></g>
-</g>
-<g id="keys" fill="#fff" fill-opacity="0" pointer-events="all"></g>
-</svg></div><header><div><button id="backLobby">‹ Stade</button> <strong id="screen"></strong> <span id="cash"></span></div></header>
+</svg>
+<div id="lobby"><img class="decor" src="look/menu.webp" alt=""><div class="cadre">
+<div class="barre"><button class="rang" data-key="table" aria-label="Ma progression"><span id="rating"></span><b id="jump"></b><span class="xp"><i id="progress"></i></span><span id="gen"></span></button><button class="rond" data-key="settings" aria-label="Mon profil et mes réglages"><svg viewBox="0 0 24 24" class="trait"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button></div>
+<button class="affiche" data-key="event" aria-label="Affiche et tableau du concours"><div><h1 id="venue"></h1><span class="tour" id="round"></span><div class="duel"><div><svg id="mine" viewBox="-82 -92 164 190"></svg><span id="player"></span></div><b id="vs"></b><div><svg id="theirs" viewBox="-82 -92 164 190"></svg><span id="other"></span></div></div><div class="lieu" id="info"></div></div></button>
+<div class="vide"><button class="moi" data-key="perso" id="avatar" aria-label="Mon personnage"></button></div>
+<div class="trio"><button class="cote" data-key="online"><svg viewBox="0 0 40 40" class="trait"><circle cx="13" cy="13" r="5.5"/><circle cx="28" cy="14" r="4.5"/><path d="M3 33c0-7 4-11 10-11s10 4 10 11M26 22c6 0 10 4 10 10"/></svg><span>En ligne</span></button><button class="jouer" data-key="play"><small>Carrière</small><b id="jouer">Jouer</b></button><button class="cote" data-key="train"><svg viewBox="0 0 40 40" class="trait"><path d="M5 27l7-10h16l7 10zM5 27v3h30v-3"/><ellipse cx="20" cy="21.5" rx="4.5" ry="1.9"/><path d="M8 11c5-7 9-7 12 3M20 14l-4-1M20 14l2-4"/></svg><span>S'entraîner</span></button></div>
+<div class="pied"><button data-key="calendar"><svg viewBox="0 0 24 24" class="trait"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Calendrier</button><button data-key="table"><svg viewBox="0 0 24 24" class="trait"><path d="M3 21V13h6v8M9 21V5h6v16M15 21V10h6v11M2 21h20"/></svg>Classement</button><button data-key="equipment"><svg viewBox="0 0 24 24" class="trait"><ellipse cx="12" cy="10" rx="9" ry="4.5"/><path d="M3 10v3.5c0 2.5 4 4.5 9 4.5s9-2 9-4.5V10"/></svg>Palets</button><button data-key="settings"><svg viewBox="0 0 24 24" class="trait"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-5 3.5-7.5 8-7.5s8 2.5 8 7.5"/></svg>Profil</button></div>
+</div></div></div><header><div><button id="backLobby">‹ Menu</button> <strong id="screen"></strong> <span id="cash"></span></div></header>
 <main id="root"></main><dialog id="purchase" aria-labelledby="purchaseTitle"><form method="dialog"><h2 id="purchaseTitle">Équipement</h2><p id="cost"></p><button class="go" value="buy" id="buy">Acheter et équiper</button><button autofocus value="cancel" id="cancel">Annuler</button></form></dialog>
 <script defer src="../lib/three.min.js"></script><script defer src="../phys.js"></script><script defer src="fonte.js"></script><script defer src="atelier.js"></script><script defer src="joueur.js"></script><script defer src="perso.js"></script><script src="circuit.js"></script><script>
 const {c,regions,towns,venues,styles,rival,name,unlocked,event:meet,available,enter,current,save,season}=Circuit;
@@ -90,7 +74,7 @@ function contest(){
  const a=c.active,p=current(),e=a?.e||meet(selected<0?0:selected),cp=a?.check;
  let h='<section><em>Étape '+Math.min(c.done.length+1,8)+' / 8 · '+c.pts+' pts</em></section>';
  if(c.done.length===8)return h+'<section class="hero">'+'<div><em>Saison terminée</em><h1>'+c.pts+' points</h1><p>'+c.done.filter(x=>x.champ).length+' trophées. Tu conserves tes titres et tes pièces pour la suite.</p>'+btn('next','Passer à la saison '+(c.season+1),'go')+'</div></section>'+recap(c.last);
- const intro='<section class="hero">'+'<div><em>'+regions[e.r][0]+' &nbsp; / &nbsp; '+(e.night?'Nocturne':'Après-midi')+'</em><h1>'+e.city+'</h1><p>'+e.title+' · '+Circuit.nomLieu(e)+'<br>64 '+(e.team?'doublettes':'joueurs')+' · '+['Local','Confirmé','Élite'][e.level]+'</p>';
+ const intro='<section class="hero">'+(e.lieu?'<img class="lieu" alt="" src="look/lieu-'+e.lieu+'.webp">':'')+'<div><em>'+regions[e.r][0]+' &nbsp; / &nbsp; '+(e.night?'Nocturne':'Après-midi')+'</em><h1>'+e.city+'</h1><p>'+e.title+' · '+Circuit.nomLieu(e)+'<br>64 '+(e.team?'doublettes':'joueurs')+' · '+['Local','Confirmé','Élite'][e.level]+'</p>';
  if(!a)return h+intro+btn('enter','S’inscrire au concours','go')+btn('tab1','Choisir une autre ville','alt')+'</div></section>'+(c.last?recap(c.last):'')+rules();
  const v=rival(p.r),prev=a.mine.at(-1),pairs=c.history.filter(x=>x.id===p.r);
  return h+intro+'<strong>'+p.label+' · '+p.goal+' points</strong><p>'+(a.groups?stage(p.g):a.wins[0]+' victoire(s) en qualifications')+'</p></div></section>'+
@@ -120,12 +104,15 @@ function results(){
  '<section><em>Classement national · saison '+c.season+'</em><h2>'+(c.pts?'Rang '+rank+' sur 501':'Début de saison')+'</h2>'+(c.pts?stat([zone('dept'),'Dép. '+towns[c.base].dept],[zone('r'),'Région'],[rank,'France']):'')+'<small>Les points sont ceux du circuit fictif. Les ex æquo occupent le même rang.</small><table>'+all.filter((i,k)=>k<10||!i).map(i=>'<tr class="'+(i?'':'me')+'"><td>'+(1+all.filter(v=>pts(v)>pts(i)).length)+'</td><td>'+nm(i)+'</td><td>'+pts(i)+' pts</td></tr>').join('')+'</table></section>'
 }
 function equipment(){return '<div id="atelier"></div>'}
+/* bronze pour les petits tableaux, argent ensuite, or pour le tableau principal */
+function vitrine(){const l=c.archive.filter(x=>x.champ).reverse(),f=(k,t,d,v)=>'<figure'+(v?' class="vide"':'')+'><img alt="" src="look/coupe-'+k+'.webp">'+t+'<small>'+d+'</small></figure>';
+ return (l.length?'':'<p>Gagne une finale pour exposer ta première coupe.</p>')+'<div class="vitrine">'+(l.length?l.map(x=>f(x.g===4?2:x.g===3?1:0,x.city,'Saison '+x.season)).join(''):f(0,'Bronze','0 à 2 victoires',1)+f(1,'Argent','3 victoires',1)+f(2,'Or','4 victoires',1))+'</div>'}
 function profile(){
  const t=c.totals,w=c.history.filter(x=>x.s[0]>x.s[1]).length;
  return '<section><em>'+esc(c.club)+' · '+towns[c.base].city+'</em><h1>'+esc(c.name)+'</h1><p>'+['Amateur du dimanche','Joueur local','Joueur de club','Champion communal','Espoir départemental','Champion départemental','Joueur régional','Champion régional','Joueur national','Élite nationale','Légende du palet'][Math.min(10,Math.floor(Math.sqrt(c.xp/14)))]+' · '+c.xp+' XP</p>'+stat([c.history.length,'Parties'],[w,'Victoires'],[c.archive.filter(e=>e.champ).length,'Coupes'])+stat([t.lance?Math.round(t.pose/t.lance*100)+' %':'—','Posés'],[t.chasse,'Chassés'],[t.pose?Math.round(t.dist/t.pose*100)+' cm':'—','Écart moyen'])+'<small>En doublette, les statistiques sont celles de ton équipe.</small>'+btn('tab6',c.perso?'Changer de personnage':'Créer mon personnage','go')+'</section>'+
  '<details id="identity"><summary>Mon identité</summary><label>Blason<select id="emblem">'+['Hermines','Montagne','Éclair','Voilier','Étoile','Hermine','Aigle'].map((l,i)=>'<option value="'+[0,4,8,9,13,17,18][i]+'" '+((c.emblem||0)===[0,4,8,9,13,17,18][i]?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label>Pseudo<input maxlength="14" id="pseudo" value="'+esc(c.name)+'"></label><label>Club<input maxlength="32" id="club" value="'+esc(c.club)+'"></label><label>Ville d’origine<select id="home">'+towns.map((r,i)=>'<option value="'+i+'" '+(c.base===i?'selected':'')+'>'+r.city+' ('+r.dept+')'+'</option>').join('')+'</select></label>'+btn('save','Enregistrer','go')+'</details>'+
  '<details><summary>Parties libres</summary><a class="alt" href="../index.html?mode=match">Duel contre l’ordinateur</a><a class="alt" href="../index.html?mode=duo">À deux sur ce téléphone</a><a class="alt" href="../index.html?mode=defi">Défis</a><a class="alt" href="../index.html?mode=coupe">Coupe</a></details><details><summary>Options de jeu</summary><a class="alt" href="../index.html?mode=reglages">Réglages</a><a class="alt" href="../index.html?mode=regles">Règles</a></details>'+
- '<section><h2>Vitrine</h2>'+(c.archive.filter(x=>x.champ).reverse().map(x=>item(x.city+' · S'+x.season,stage(x.g),'★')).join('')||'Gagne une finale pour exposer ta première coupe.')+'</section>'+
+ '<section><h2>Vitrine</h2>'+(vitrine())+'</section>'+
  '<details><summary>Historique des rencontres</summary>'+c.history.slice().reverse().map(m=>item(nm(m.id),m.city+' · S'+m.season+' · '+m.label,'<b>'+m.s.join(' – ')+'</b>')).join('')+'</details>'+
  '<details><summary>Mes saisons</summary>'+c.archive.slice().reverse().map(m=>item(m.city+' · S'+m.season,stage(m.g),m.champ?'★':'')).join('')+'</details>'
 }
@@ -136,38 +123,22 @@ function crest(id){
  const logo=id===0?[-28,28,0].map((x,i)=>'<use href="#hermine" fill="#141820" transform="translate('+x+' '+(i===2?27:-31)+') scale(.49)"/>').join(''):'<use href="#'+sigils[Math.floor(id/3)%6]+'" fill="#fff"/>';
  return '<path d="M-76-74 Q0-95 76-74V-12Q76 52 0 94Q-76 52-76-12Z" fill="'+color+'" stroke="white" stroke-width="5"/><path d="M-68-66 Q0-85 68-66V-12Q68 46 0 83Q-68 46-68-12Z" fill="none" stroke="'+(id?'#ffffff65':'#16181a')+'" stroke-width="2"/>'+logo
 }
-function fitText(id,label,limit){
- const t=$(id);t.textContent=String(label).toLocaleUpperCase('fr-FR');t.removeAttribute('textLength');const n=t.getComputedTextLength();
- if(n>limit){t.setAttribute('lengthAdjust','spacingAndGlyphs');t.setAttribute('textLength',limit)}
-}
-function siteBanner(e){
- if(e.r===1)return '<rect width="159" height="70" fill="white"/>'+[0,2,4,6,8].map(i=>'<rect y="'+i*7.77+'" width="159" height="7.8" fill="#111"/>').join('')+'<rect width="67" height="32" fill="#eee"/>'+Array.from({length:8},(_,i)=>'<use href="#hermine" fill="#15171b" transform="translate('+(8+i%4*16)+' '+(8+16*(i>>2))+') scale(.13)"/>').join('');
- const b=colors[(e.r+2)%6];return '<path d="M0 0H160V70H0Z" fill="'+b+'"/><path d="M0 0H12V70H0Z" fill="#ffca42"/><text y="46" x="85" fill="white" font-size="30">'+['NORMANDIE','BRETAGNE','PAYS LOIRE','CENTRE','HDF','ÎLE-DE-FR.','GRAND EST','BFC','AQUITAINE','ARA','OCCITANIE','PACA','CORSE'][e.r]+'</text>'
-}
+const ecrit=(id,t)=>{$(id).textContent=String(t)};
 function lobby(){
  const end=c.done.length===8,a=c.active||(!end?Circuit.preview(selected):null),p=a?.pairs.find(pair=>pair.l===0),e=a?.e||meet(c.done[7].id,7),w=Circuit.world(),score=a?.check?.P.s;
  const pairTitle=id=>a.e.team?name(id).split(' ')[0]+' & '+name(a.mates[id]).split(' ')[0]:name(id);
- function paint(){
- if(page!==0)return;
- fitText('rating',w.rank.toLocaleString('fr-FR')+(w.rank===1?'er':'ᵉ'),103);
- fitText('jump',w.change>0?'+'+w.change:w.change||'—',115);
- fitText('gen','GEN '+w.level,106);
- fitText('venue',end?'Fin de saison':e.title,409);
- fitText('round',end?'Bilan · saison '+c.season:p.label.replace(' / ','/'),243);
- fitText('player',end?c.name:pairTitle(0),218);fitText('other',end?c.pts+' pts':pairTitle(p.r),226);
- fitText('vs',end?'★':score?score.join('–'):'VS',103);
- fitText('info',end?'Voir le bilan de la saison':a.check?'Reprendre · '+e.city+' · '+p.goal+' points':'Saison '+c.season+'  /  '+e.city+'  /  '+(e.team?'Doublette':'Solo')+'  /  '+p.goal+' points',540);
- }
- $('progress').innerHTML=Array.from({length:7},(_,i)=>'<rect x="'+(i*22)+'" width="18" height="19" fill="'+(w.xp>i*2?'#efff00':'#424852')+'"/>').join('');
- $('mine').innerHTML=crest(c.emblem||0);$('theirs').innerHTML=crest(end?13:p.r);
- $('banner').innerHTML=siteBanner(e);avatar();paint();document.fonts.ready.then(paint);
+ ecrit('rating',w.rank.toLocaleString('fr-FR')+(w.rank===1?'er':'ᵉ'));ecrit('jump',w.change>0?'+'+w.change:w.change||'');ecrit('gen','Niv. '+w.level);
+ ecrit('venue',end?'Fin de saison':e.title);ecrit('round',end?'Bilan de la saison '+c.season:p.label.replace(' / ','/'));
+ ecrit('player',end?c.name:pairTitle(0));ecrit('other',end?c.pts+' pts':pairTitle(p.r));ecrit('vs',end?'★':score?score.join('–'):'VS');
+ ecrit('info',end?'Voir le bilan':Circuit.nomLieu(e)+' · '+(e.team?'Doublette':'Tête-à-tête')+' · '+p.goal+' points');ecrit('jouer',end?'Bilan':a.check||a.fait?'Reprendre':'Jouer');$('jouer').classList.toggle('long',!!a?.check);
+ $('progress').style.width=Math.min(100,w.xp/14*100)+'%';$('mine').innerHTML=crest(c.emblem||0);$('theirs').innerHTML=crest(end?13:p.r);avatar();
 }
 /* Ton personnage, debout au bord de la planche. Avant d'en avoir un : une invitation. */
 let photo=['',''];
 function avatar(){
  const g=$('avatar'),s=c.perso;
- if(!s){g.innerHTML='<g transform="translate(16 668)"><path d="M12 0H206L194 96H0Z" fill="#efff00"/><text x="103" y="42" font-size="33" fill="#060918" text-anchor="middle">CRÉE TON</text><text x="99" y="80" font-size="33" fill="#060918" text-anchor="middle">PERSO</text></g>';return}
- const pose=()=>{const k=s+c.name+c.base;if(photo[0]!==k)photo=[k,photoJoueur(THREE,{graine:s,nom:c.name,club:towns[c.base].city},360,760,0,.38)];if(c.perso===s)g.innerHTML='<ellipse cx="122" cy="1066" rx="88" ry="17" fill="#000" opacity=".5"/><image x="-8" y="545" width="256" height="540" href="'+photo[1]+'"/>'};
+ if(!s){g.innerHTML='<span class="inv">Crée ton perso</span>';return}
+ const pose=()=>{const k=s+c.name+c.base;if(photo[0]!==k)photo=[k,photoJoueur(THREE,{graine:s,nom:c.name,club:towns[c.base].city},360,760,0,.38)];if(c.perso===s)g.innerHTML='<img alt="" src="'+photo[1]+'">'};
  const quand=()=>window.Humain.pret.then(pose).catch(()=>{});if(window.Humain&&window.THREE)quand();else window.addEventListener('load',quand,{once:true})
 }
 function visit(n){page=n;draw()}
@@ -189,22 +160,7 @@ function act(key){
  case 'calendar':region=c.active?.e.r??towns[selected]?.r??c.home;return visit(c.active||c.done.length===8?4:1);
  }
 }
-const zones=[
- ['settings','Mon profil et mes réglages','M790 0H864V80H790Z'],
- ['table','Ma progression','M0 0H790V76H0Z'],
- ['event','Affiche et tableau du concours','M206 211L752 155 769 522 194 539Z'],
- ['perso','Mon personnage','M0 560H232V1100H0Z'],
- ['calendar','Région du concours','M636 641H860V758H636Z'],
- ['online','En ligne','M0 1170H230L160 1395H0Z'],
- ['play','Jouer en carrière','M242 1155H680L602 1396H162Z'],
- ['train','Entraînement','M685 1172H864V1390H613Z'],
- ['equipment','Équipement','M0 1405H295V1536H0Z'],
- ['table','Classement','M295 1405H585V1536H295Z'],
- ['calendar','Calendrier','M585 1405H864V1536H585Z']
-];
-$('keys').innerHTML=zones.map(([key,title,d])=>'<path data-key="'+key+'" role="button" aria-label="'+title+'" tabindex="0" d="'+d+'"/>').join('');
-$('keys').onclick=e=>act(e.target.dataset.key);
-$('keys').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e.target.dataset.key)}};
+$('lobby').onclick=e=>{const b=e.target.closest('[data-key]');if(b)act(b.dataset.key)};
 $('backLobby').onclick=()=>visit(0);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('purchase').open)visit(0)});
 function draw(){

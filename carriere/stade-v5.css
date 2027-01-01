@@ -1,7 +1,7 @@
 /* Habillage commun au stade et aux parties */
 @font-face{font-family:B;src:url(../lib/barlow-800.woff2);font-weight:800;font-display:swap}
 @font-face{font-family:B;src:url(../lib/barlow-600.woff2);font-weight:600;font-display:swap}
-:root{color-scheme:dark;--acid:#efff00;--cire:var(--acid);--carbon:#040811;--ice:#d3dff5;--rim:#41567e;--field:linear-gradient(112deg,#183361,#0b172e 65%,#080f20);--cut:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);--display:B,"Arial Narrow",sans-serif;--stadium:linear-gradient(#0509138c,#040810eb),url(stade.webp) center 40%/max(100vw,93vh) auto,#050911}
+:root{color-scheme:dark;--acid:#ffc91f;--cire:var(--acid);--carbon:#040811;--ice:#d3dff5;--rim:#41567e;--field:linear-gradient(112deg,#183361,#0b172e 65%,#080f20);--cut:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);--display:B,"Arial Narrow",sans-serif;--stadium:linear-gradient(#0509138c,#040810eb),url(look/menu.webp) center 40%/max(100vw,93vh) auto,#050911}
 body:not(.lobby):has(#arena)::before{background:var(--stadium);filter:blur(3px);inset:-6px}
 header{background:#03060cf7;border-bottom:1px solid var(--rim);box-shadow:0 6px 24px #02050b80}
 header>div{padding:12px;gap:4px}header strong{font:italic 800 clamp(18px,5.6vw,26px)/1 var(--display)}
