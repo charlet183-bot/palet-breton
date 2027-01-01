@@ -167,8 +167,8 @@ function pose_palets(){let n=0,m=0;for(const l of L){if(l.i===moi||!l.pal)contin
 for(const l of L)marque(l,l.s);ecran();
 /* le calcul des autres matchs vit dans son propre fil : physique et règles y sont recopiées telles quelles */
 Promise.all(['phys.js','carriere/salle-sim.js'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f);return r.text()}))).then(([a,b])=>{travail=new Worker(URL.createObjectURL(new Blob(['self.window=self;self.importScripts=()=>{};\n'+a+'\n;'+b],{type:'text/javascript'})));
- const niv=(id)=>Circuit.rival(id||1).lvl,sty=id=>Circuit.rival(id||1).style;
- travail.postMessage({t:'init',m:L.map(l=>l.i===moi?{goal:0,lv:[[0],[0]],style:[[0],[0]],s:[0,0]}:{goal:l.p.goal,lv:[l.p.l,l.p.r].map(i=>duo?[niv(i),niv(route.mates[i])]:[niv(i)]),style:[l.p.l,l.p.r].map(i=>duo?[sty(i),sty(route.mates[i])]:[sty(i)]),s:l.s})});
+ const niv=(id)=>Circuit.rival(id||1).lvl,pre=id=>Circuit.adresse(Circuit.rival(id||1).note),sty=id=>Circuit.rival(id||1).style;
+ travail.postMessage({t:'init',m:L.map(l=>l.i===moi?{goal:0,lv:[[0],[0]],pr:[[],[]],style:[[0],[0]],s:[0,0]}:{goal:l.p.goal,lv:[l.p.l,l.p.r].map(i=>duo?[niv(i),niv(route.mates[i])]:[niv(i)]),pr:[l.p.l,l.p.r].map(i=>duo?[pre(i),pre(route.mates[i])]:[pre(i)]),style:[l.p.l,l.p.r].map(i=>duo?[sty(i),sty(route.mates[i])]:[sty(i)]),s:l.s})});
  travail.onmessage=({data:d})=>{if(d.t==='coup')L[d.e.i].q.push(d.e);if(d.t==='fin'&&!L[d.i].over){const l=L[d.i];l.s=d.s;l.over=true;l.et='attend';l.pal=[];l.q=[];marque(l,l.s);S_.maj&&S_.maj()}if(d.t==='tout'&&S_.tout)S_.tout()};
  travail.onerror=e=>{console.warn('salle-sim',e.message);S_.panne=true}}).catch(e=>{console.warn(e);S_.panne=true});
 let te=0,tr=0;const V2=new T.Vector3();

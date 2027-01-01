@@ -35,8 +35,24 @@ function save(){
  }catch{c.revision--;alert('Sauvegarde impossible. Vérifie le stockage de ton navigateur.');return false}
 }
 function rival(id){
- const i=id-1,style=i%5,level=Math.min(2,Math.floor(((i*73)%500)/168)+Math.floor((c.season-1)/3));
- return {id,nom:first[i%25]+' '+last[Math.floor(i/25)],age:18+(i*37)%57,base:i*43%100,city:towns[(i*43)%100].city,style,lvl:level,points:c.ratings[i]}
+ const i=id-1,style=i%5,base=20+((i*73)%500)/499*79;
+ // Note sur 100 : elle règle la vraie précision de ses lancers. Tous les trois ans, le circuit progresse.
+ const note=Math.round(99-(99-base)*.5**Math.floor((c.season-1)/3)),level=note<47?0:note<73?1:2;
+ return {note,id,nom:first[i%25]+' '+last[Math.floor(i/25)],age:18+(i*37)%57,base:i*43%100,city:towns[(i*43)%100].city,style,lvl:level,points:c.ratings[i]}
+}
+// Erreur d'un lancer selon la note : longueur et côté en mètres, flottement du palet.
+const reperes=[[33,.27,.12,.09],[59,.14,.07,.05],[86,.06,.032,.02]];
+function adresse(note){const[a,b]=note<59?reperes:reperes.slice(1),t=(note-a[0])/(b[0]-a[0]);return[1,2,3].map(k=>a[k]*(b[k]/a[k])**t)}
+// Un point d'XP par palet lancé. Le compteur vit à part : il avance à chaque lancer, le menu l'ajoute ensuite à la carrière.
+const cleXp='palet.lances',lances=()=>{try{return+localStorage.getItem(cleXp)||0}catch{return 0}};
+const palet=()=>{try{localStorage.setItem(cleXp,lances()+1)}catch{}};
+// Niveau 1 à 2 : 20 palets, puis 5 de plus à chaque niveau.
+function niveau(xp){let n=1,reste=Math.max(0,xp),pas=20;while(reste>=pas){reste-=pas;pas+=5;n++}return{n,reste,pas}}
+// Ce qui s'est passé depuis le dernier passage au menu. null s'il n'y a rien de neuf.
+function bilan(){
+ const n=Math.max(0,lances()-(c.xpVu||0)),b=c.bilan;if(!n&&!b)return null;
+ const r={palets:n,avant:c.xp,apres:c.xp+n,matchs:[],pts:0,pieces:0,...b,rang2:world().rank};
+ c.xp+=n;c.xpVu=lances();c.bilan=null;return save()?r:null
 }
 const name=id=>id?rival(id).nom:c.name;
 function shuffle(list){
@@ -93,8 +109,8 @@ function prepare(){
 }
 const current=()=>c.active?.pairs.find(p=>p.l===0);
 function sim(p){
- const diff=rival(p.l).lvl-rival(p.r).lvl;
- let win=Math.random()<.5+diff*.12,lose=Math.floor(p.goal*(.13+.87*Math.random()));
+ const diff=(rival(p.l).note-rival(p.r).note)/26;
+ let win=Math.random()<1/(1+Math.exp(-diff*.6)),lose=Math.floor(p.goal*(.13+.87*Math.random()));
  return win?[p.goal,lose]:[lose,p.goal]
 }
 function resolve(userScore){
@@ -122,12 +138,14 @@ function world(){
   score=Math.max(0,score+(delta>0?32+Math.min(12,delta)+(final?24:0):-(10+Math.min(10,-delta))));
   rank=Math.max(1,10000-Math.floor(10000*score/(score+2800))-Math.floor(score/2));
  }
- return {rank,change:previous-rank,level:Math.min(99,37+Math.floor(c.xp/14)),xp:c.xp%14}
+ return {rank,change:previous-rank}
 }
 function finish(s,stats){
  const a=c.active,p=current();if(!p||s[0]===s[1]||Math.max(...s)<p.goal)return;
  const won=s[0]>s[1],gain=won?(p.final?35:a.groups?12:8):0;
- c.pts+=gain;c.xp+=gain+2;c.coins+=won?8:2;
+ const b=c.bilan||(c.bilan={matchs:[],pts:0,pieces:0,rang:world().rank}),avant=c.coins;
+ b.matchs.push({id:p.r,s,label:p.label});b.pts+=gain;
+ c.pts+=gain;c.coins+=won?8:2;
  for(const k of Object.keys(c.totals))c.totals[k]+=stats[k]||0;
  c.history.push({season:c.season,city:a.e.city,id:p.r,s,label:p.label});
  a.check=null;a.direct=null;a.fait=null;
@@ -138,8 +156,9 @@ function finish(s,stats){
  const g=a.wins[0],champ=a.groups[g][0]===0;
  const summary={id:a.e.id,city:a.e.city,title:a.e.title,g,champ,step:c.done.length,season:c.season};
  c.done.push(summary);c.archive.push(summary);if(champ)c.coins+=25+g*5;
- c.last={...a,summary};c.active=null
+ c.last={...a,summary};c.active=null;if(champ)b.coupe=a.e.city
  }
+ b.pieces+=c.coins-avant;
  save()
 }
 function season(){
@@ -151,7 +170,7 @@ function figuration(titre,ville){
  const ids=shuffle(nine(500,i=>i+1)).slice(0,63),pairs=nine(32,i=>({l:i?ids[2*i-1]:0,r:ids[2*i],goal:12,label:titre}));
  return {e:{title:titre,city:ville,team:false,night:false},mates:{},pairs:shuffle(pairs),direct:nine(32,()=>[Math.random()*10|0,Math.random()*10|0])}
 }
-const api={direct:null,figuration,nomLieu:e=>e.lieu==='stade'?'Stade municipal':e.lieu==='salle'?'Salle omnisport':venues[e.place],preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season};
+const api={direct:null,adresse,palet,niveau,bilan,figuration,nomLieu:e=>e.lieu==='stade'?'Stade municipal':e.lieu==='salle'?'Salle omnisport':venues[e.place],preview,world,c,regions,towns,venues,styles,rival,name,unlocked,event,available,enter,current,finish,save,season};
 // Un concours commencé avant l'arrivée de la salle et du stade y passe aussi, à la même étape.
 if(c.active&&!c.active.e.lieu){c.active.e.lieu=lieu(c.active.e.night,c.done.length);save()}
 // Ton match était fini mais l'appli a été fermée pendant que les autres jouaient : le résultat compte quand même.

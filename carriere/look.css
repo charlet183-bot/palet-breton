@@ -73,3 +73,12 @@ body.lobby{background:#15161a}
 #lobby .trait{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:520px){#lobby .cadre{max-width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto;column-gap:16px}#lobby .barre{grid-column:1/-1}#lobby .affiche{grid-row:2/5;align-self:start}#lobby .vide{grid-column:2}#lobby .trio,#lobby .pied{grid-column:2}}
 body:has(.sheet:not([hidden])) :is(#btab,#vue,#brev){visibility:hidden}
+
+/* niveau de jeu des adversaires, XP et bilan de retour au menu */
+.nt{font:800 .82em var(--display);font-style:normal;color:var(--acid)}tr.me .nt{color:inherit}
+main .cote{display:flex;align-items:baseline;justify-content:space-between}main .cote b{font-size:30px;color:var(--acid)}main .cote small{display:inline;font-size:17px}
+#lobby .duel{align-items:start}#lobby .duel>b{align-self:center}#lobby .duel small{display:block;color:var(--acid);font-size:clamp(14px,4cqw,19px);line-height:1.1;margin-top:3px}
+.prog{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:6px;margin:8px 0}.prog b{font-size:24px}.prog span{font:600 17px var(--display);color:var(--ice)}.prog .xp{grid-column:1/-1;height:12px;border-radius:6px;background:#0008;overflow:hidden;box-shadow:inset 0 0 0 1px #fff3}.prog .xp i{display:block;height:100%;background:linear-gradient(#ffd752,#ffc019)}
+#bilan .item{padding:9px 0;font:600 18px var(--display)}#bilan .item b{white-space:nowrap}#bilan .item small{display:inline;font-size:15px}#bilan form{gap:0}#bilan .go{margin-top:14px}
+#lvl small{display:block;font-size:14px;line-height:1.1;color:inherit;opacity:.85}
+#bilan .item{border-color:#3f3b34}dialog::backdrop{background:#100f0dcc}

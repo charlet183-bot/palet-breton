@@ -7,10 +7,10 @@ P_.World.prototype.step=function(T){this.pending=(this.pending||0)+T;while(this.
  for(const b of this.b)if(!b.sleep&&b.y<.10+Math.max(0,-b.vy)*.0025){const vif=Math.abs(b.vy)>.3||Math.abs(b.vx)+Math.abs(b.vz)>1.5||Math.hypot(...b.L)>.003;dt=Math.min(dt,vif?1/5000:1/3000)}
  if(this.pending+1e-10<dt)break;this.sub(dt);this.pending-=dt}};
 const VT=[6.10,6.11,6.14,6.21,6.34,6.53,6.78,7.15,7.71],vJuste=l=>{const x=Math.max(0,Math.min(7.999,(l-25)/5)),i=x|0;return VT[i]+(VT[i+1]-VT[i])*(x-i)};
-const NOISE=[[.27,.12],[.14,.07],[.06,.032]],rand=a=>(Math.random()*2-1)*a,gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
+const rand=a=>(Math.random()*2-1)*a,gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.283*Math.random());
 const pose=b=>!b.nul&&Math.abs(b.x)<=BH&&Math.abs(b.z-BZ)<=BH&&b.y>BT*.8;
 class Match{
- constructor(i,o){this.i=i;this.goal=o.goal;this.lv=o.lv;this.style=o.style;this.duo=o.lv[0].length>1;this.s=[...o.s];this.starter=Math.random()*2|0;this.fini=Math.max(...this.s)>=this.goal;this.pret=0;this.mene()}
+ constructor(i,o){this.i=i;this.goal=o.goal;this.lv=o.lv;this.pr=o.pr;this.style=o.style;this.duo=o.lv[0].length>1;this.s=[...o.s];this.starter=Math.random()*2|0;this.fini=Math.max(...this.s)>=this.goal;this.pret=0;this.mene()}
  mene(){this.w=new P_.World();this.master=null;this.n=[4,4];this.turn=this.starter;this.tries=3;this.neuf=true}
  palets(o){return this.w.b.filter(b=>b.kind==='p'&&b.owner===o)}
  dm(b){return Math.max(0,Math.hypot(b.x-this.master.x,b.z-this.master.z)-b.R-this.master.R)}
@@ -24,10 +24,10 @@ class Match{
   const a=[[0,d+.01],[d*.85,d*.6],[-d*.85,d*.6]][lv?Math.random()*3|0:0];return{l:50,n:-20,r:0,x:M.x+a[0],z:M.z+a[1],k:style===4?.76:1}}
  /* un lancer complet : renvoie tout ce qu'il faut pour le montrer */
  coup(vite){
-  const kind=this.master?'p':'m',t=this.turn,j=this.duo&&(kind==='p'?this.n[t]<=2:this.jm??(this.jm=Math.random()*2|0))?1:0,lv=this.lv[t][j],style=this.style[t][j],[nl,ns]=NOISE[lv];
+  const kind=this.master?'p':'m',t=this.turn,j=this.duo&&(kind==='p'?this.n[t]<=2:this.jm??(this.jm=Math.random()*2|0))?1:0,lv=this.lv[t][j],style=this.style[t][j],[nl,ns,nw]=this.pr[t][j];
   const c=kind==='m'?{l:47+rand(4),n:-14,r:0,x:rand(.12),z:BZ+rand(.12),k:.7}:this.choix(t,lv,style),ez=gauss()*nl*c.k,ex=gauss()*ns*c.k,w=this.w,b=P_.body(kind,t);
   const avant=w.b.map(o=>[o.x,o.y,o.z,...o.q]);w.b.push(b);
-  P_.launch(b,OP,vJuste(c.l)+(BZ-c.z-ez)*.77,c.l,Math.atan2(c.x+ex-OP[0],-(c.z+ez-OP[2])),{nose:c.n,roll:c.r,spin:c.r?0:4.5,wob:Math.abs(gauss())*[.09,.05,.02][lv],ph:rand(3)});
+  P_.launch(b,OP,vJuste(c.l)+(BZ-c.z-ez)*.77,c.l,Math.atan2(c.x+ex-OP[0],-(c.z+ez-OP[2])),{nose:c.n,roll:c.r,spin:c.r?0:4.5,wob:Math.abs(gauss())*nw,ph:rand(3)});
   const vol=[b.x,b.y,b.z,...b.q];let T=0,choc=0;while(w.busy()&&T<4.5){w.step(1/30);T+=1/30;if(!choc&&(b.bois||b.sol))choc=T;if(!vite)vol.push(b.x,b.y,b.z,...b.q)}
   for(const o of w.b){o.sleep=true;if(o.y<-.5)o.y=.004}
   if(b.sol&&kind==='p'&&Math.abs(b.x)<BH&&Math.abs(b.z-BZ)<BH&&b.y>BT*.8)b.nul=true;

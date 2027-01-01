@@ -52,12 +52,12 @@ section,details,.hero{border-radius:4px;background:linear-gradient(115deg,#18294
 </svg>
 <div id="lobby"><img class="decor" src="look/menu.webp" alt=""><div class="cadre">
 <div class="barre"><button class="rang" data-key="table" aria-label="Ma progression"><span id="rating"></span><b id="jump"></b><span class="xp"><i id="progress"></i></span><span id="gen"></span></button><button class="rond" data-key="settings" aria-label="Mon profil et mes réglages"><svg viewBox="0 0 24 24" class="trait"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button></div>
-<button class="affiche" data-key="event" aria-label="Affiche et tableau du concours"><div><h1 id="venue"></h1><span class="tour" id="round"></span><div class="duel"><div><svg id="mine" viewBox="-82 -92 164 190"></svg><span id="player"></span></div><b id="vs"></b><div><svg id="theirs" viewBox="-82 -92 164 190"></svg><span id="other"></span></div></div><div class="lieu" id="info"></div></div></button>
+<button class="affiche" data-key="event" aria-label="Affiche et tableau du concours"><div><h1 id="venue"></h1><span class="tour" id="round"></span><div class="duel"><div><svg id="mine" viewBox="-82 -92 164 190"></svg><span id="player"></span></div><b id="vs"></b><div><svg id="theirs" viewBox="-82 -92 164 190"></svg><span id="other"></span><small id="note"></small></div></div><div class="lieu" id="info"></div></div></button>
 <div class="vide"><button class="moi" data-key="perso" id="avatar" aria-label="Mon personnage"></button></div>
 <div class="trio"><button class="cote" data-key="online"><svg viewBox="0 0 40 40" class="trait"><circle cx="13" cy="13" r="5.5"/><circle cx="28" cy="14" r="4.5"/><path d="M3 33c0-7 4-11 10-11s10 4 10 11M26 22c6 0 10 4 10 10"/></svg><span>En ligne</span></button><button class="jouer" data-key="play"><small>Carrière</small><b id="jouer">Jouer</b></button><button class="cote" data-key="train"><svg viewBox="0 0 40 40" class="trait"><path d="M5 27l7-10h16l7 10zM5 27v3h30v-3"/><ellipse cx="20" cy="21.5" rx="4.5" ry="1.9"/><path d="M8 11c5-7 9-7 12 3M20 14l-4-1M20 14l2-4"/></svg><span>S'entraîner</span></button></div>
 <div class="pied"><button data-key="calendar"><svg viewBox="0 0 24 24" class="trait"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Calendrier</button><button data-key="table"><svg viewBox="0 0 24 24" class="trait"><path d="M3 21V13h6v8M9 21V5h6v16M15 21V10h6v11M2 21h20"/></svg>Classement</button><button data-key="equipment"><svg viewBox="0 0 24 24" class="trait"><ellipse cx="12" cy="10" rx="9" ry="4.5"/><path d="M3 10v3.5c0 2.5 4 4.5 9 4.5s9-2 9-4.5V10"/></svg>Palets</button><button data-key="settings"><svg viewBox="0 0 24 24" class="trait"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-5 3.5-7.5 8-7.5s8 2.5 8 7.5"/></svg>Profil</button></div>
 </div></div></div><header><div><button id="backLobby">‹ Menu</button> <strong id="screen"></strong> <span id="cash"></span></div></header>
-<main id="root"></main><dialog id="purchase" aria-labelledby="purchaseTitle"><form method="dialog"><h2 id="purchaseTitle">Équipement</h2><p id="cost"></p><button class="go" value="buy" id="buy">Acheter et équiper</button><button autofocus value="cancel" id="cancel">Annuler</button></form></dialog>
+<main id="root"></main><dialog id="bilan" aria-labelledby="bilanTitre"></dialog><dialog id="purchase" aria-labelledby="purchaseTitle"><form method="dialog"><h2 id="purchaseTitle">Équipement</h2><p id="cost"></p><button class="go" value="buy" id="buy">Acheter et équiper</button><button autofocus value="cancel" id="cancel">Annuler</button></form></dialog>
 <script defer src="../lib/three.min.js"></script><script defer src="../phys.js"></script><script defer src="fonte.js"></script><script defer src="atelier.js"></script><script defer src="joueur.js"></script><script defer src="perso.js"></script><script src="circuit.js"></script><script>
 const {c,regions,towns,venues,styles,rival,name,unlocked,event:meet,available,enter,current,save,season}=Circuit;
 const $=id=>document.getElementById(id),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -66,6 +66,8 @@ const btn=(a,t,cl='')=>'<button class="'+cl+'" data-a="'+a+'">'+t+'</button>';
 const stat=(...pairs)=>'<div class="stats">'+pairs.map(([v,k])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')+'</div>';
 const item=(title,desc,action='')=>'<div class="row item"><span><b>'+title+'</b><small>'+desc+'</small></span>'+action+'</div>';
 const nm=i=>esc(name(i)),team=(a,i)=>nm(i)+(a.e.team?' &amp; '+nm(a.mates[i]):'');
+const cote=(a,i)=>a.e.team?Math.round((rival(i).note+rival(a.mates[i]).note)/2):rival(i).note;
+const ligne=(a,i)=>team(a,i)+(i?' <i class="nt">'+cote(a,i)+'</i>':'');
 const stage=g=>g===4?'Tableau principal':'Tableau · '+g+' victoire'+(g>1?'s':'');
 function recap(a){
  return '<section><em>'+a.e.city+' · Palmarès</em><h2>'+(a.summary.champ?'Coupe remportée !':'Concours terminé')+'</h2>'+stage(a.summary.g)+'<p>'+a.mine.filter(p=>p.s[0]>p.s[1]).length+' parties gagnées sur '+a.mine.length+'</p>'+btn('tab2','Voir les résultats','alt')+'</section>'
@@ -78,7 +80,7 @@ function contest(){
  if(!a)return h+intro+btn('enter','S’inscrire au concours','go')+btn('tab1','Choisir une autre ville','alt')+'</div></section>'+(c.last?recap(c.last):'')+rules();
  const v=rival(p.r),prev=a.mine.at(-1),pairs=c.history.filter(x=>x.id===p.r);
  return h+intro+'<strong>'+p.label+' · '+p.goal+' points</strong><p>'+(a.groups?stage(p.g):a.wins[0]+' victoire(s) en qualifications')+'</p></div></section>'+
- '<section><em>Planche '+(a.pairs.indexOf(p)+1)+' · '+(e.team?'Doublette':'Tête-à-tête')+'</em><h2>'+team(a,0)+'<br><small>contre</small>'+team(a,p.r)+'</h2><p>'+v.city+' · '+v.age+' ans · '+styles[v.style]+'</p>'+
+ '<section><em>Planche '+(a.pairs.indexOf(p)+1)+' · '+(e.team?'Doublette':'Tête-à-tête')+'</em><h2>'+team(a,0)+'<br><small>contre</small>'+team(a,p.r)+'</h2><p>'+v.city+' · '+v.age+' ans · '+styles[v.style]+'</p><p class="cote">Note de l’adversaire <b>'+cote(a,p.r)+'<small>/100</small></b></p>'+
  (e.team?'<p>Tu lances les deux premiers palets de ton équipe. '+nm(a.mates[0])+' joue les deux suivants.</p>':'')+
  (pairs.length?'<small>'+pairs.filter(x=>x.s[0]>x.s[1]).length+' victoire(s) en '+pairs.length+' rencontre(s) contre cet adversaire</small>':'')+
  '<a class="go" href="../index.html?mode=carriere">'+(cp?'Reprendre · '+cp.P.s.join(' – '):'Jouer la partie →')+'</a>'+btn('tab2','Tableau du concours','alt')+'</section>'+
@@ -96,20 +98,20 @@ function results(){
  all.sort((a,b)=>pts(b)-pts(a));
  const rank=1+all.filter(i=>pts(i)>c.pts).length;
  const zone=field=>1+all.filter(i=>i&&towns[rival(i).base][field]===towns[c.base][field]&&pts(i)>c.pts).length;
- const rows=list=>'<table>'+list.slice().sort((x,y)=>Number(y.l===0)-Number(x.l===0)).map(p=>'<tr class="'+(p.l===0?'me':'')+'"><td>'+team(a,p.l)+'</td><td>'+(p.s?p.s.join('–'):'vs')+'</td><td>'+team(a,p.r)+'</td></tr>').join('')+'</table>';
+ const rows=list=>'<table>'+list.slice().sort((x,y)=>Number(y.l===0)-Number(x.l===0)).map(p=>'<tr class="'+(p.l===0?'me':'')+'"><td>'+ligne(a,p.l)+'</td><td>'+(p.s?p.s.join('–'):'vs')+'</td><td>'+ligne(a,p.r)+'</td></tr>').join('')+'</table>';
  const w=Circuit.world();
- return '<section><em>Carrière · Monde simulé</em><h2>'+w.rank.toLocaleString('fr-FR')+' sur 10 000</h2>'+stat([w.change>0?'+'+w.change:w.change,'Places'],[w.level,'Général'],[c.xp,'XP'])+'<small>Estimation selon tes résultats en carrière. Le classement multijoueur est dans En ligne.</small></section>'+(a?'<section><em>'+a.e.city+' · '+a.e.title+'</em><h2>Tableau du concours</h2>'+(c.active?item(current().label,stage(current().g),btn('tab4','Mon match')):'')+a.mine.map(p=>item(p.label,nm(p.r),'<b>'+p.s.join(' – ')+'</b>')).join('')+'</section>'+
+ return '<section><em>Carrière · Monde simulé</em><h2>'+w.rank.toLocaleString('fr-FR')+' sur 10 000</h2>'+stat([w.change>0?'+'+w.change:w.change,'Places'],[Circuit.niveau(c.xp).n,'Niveau'],[c.xp,'XP'])+'<small>Estimation selon tes résultats en carrière. Le classement multijoueur est dans En ligne.</small></section>'+(a?'<section><em>'+a.e.city+' · '+a.e.title+'</em><h2>Tableau du concours</h2>'+(c.active?item(current().label,stage(current().g),btn('tab4','Mon match')):'')+a.mine.map(p=>item(p.label,nm(p.r),'<b>'+p.s.join(' – ')+'</b>')).join('')+'</section>'+
  (c.active?'<details><summary>Tirage en cours</summary>'+rows(a.pairs)+'</details>':'')+
  a.rounds.map((list,i)=>'<details><summary>'+(i<4?'Qualification '+(i+1):'Élimination · tour '+(i-3))+'</summary>'+rows(list)+'</details>').reverse().join(''):'')+
- '<section><em>Classement national · saison '+c.season+'</em><h2>'+(c.pts?'Rang '+rank+' sur 501':'Début de saison')+'</h2>'+(c.pts?stat([zone('dept'),'Dép. '+towns[c.base].dept],[zone('r'),'Région'],[rank,'France']):'')+'<small>Les points sont ceux du circuit fictif. Les ex æquo occupent le même rang.</small><table>'+all.filter((i,k)=>k<10||!i).map(i=>'<tr class="'+(i?'':'me')+'"><td>'+(1+all.filter(v=>pts(v)>pts(i)).length)+'</td><td>'+nm(i)+'</td><td>'+pts(i)+' pts</td></tr>').join('')+'</table></section>'
+ '<section><em>Classement national · saison '+c.season+'</em><h2>'+(c.pts?'Rang '+rank+' sur 501':'Début de saison')+'</h2>'+(c.pts?stat([zone('dept'),'Dép. '+towns[c.base].dept],[zone('r'),'Région'],[rank,'France']):'')+'<small>Les points sont ceux du circuit fictif. Les ex æquo occupent le même rang. Le nombre après un nom est sa note sur 100.</small><table>'+all.filter((i,k)=>k<10||!i).map(i=>'<tr class="'+(i?'':'me')+'"><td>'+(1+all.filter(v=>pts(v)>pts(i)).length)+'</td><td>'+nm(i)+(i?' <i class="nt">'+rival(i).note+'</i>':'')+'</td><td>'+pts(i)+' pts</td></tr>').join('')+'</table></section>'
 }
 function equipment(){return '<div id="atelier"></div>'}
 /* bronze pour les petits tableaux, argent ensuite, or pour le tableau principal */
 function vitrine(){const l=c.archive.filter(x=>x.champ).reverse(),f=(k,t,d,v)=>'<figure'+(v?' class="vide"':'')+'><img alt="" src="look/coupe-'+k+'.webp">'+t+'<small>'+d+'</small></figure>';
  return (l.length?'':'<p>Gagne une finale pour exposer ta première coupe.</p>')+'<div class="vitrine">'+(l.length?l.map(x=>f(x.g===4?2:x.g===3?1:0,x.city,'Saison '+x.season)).join(''):f(0,'Bronze','0 à 2 victoires',1)+f(1,'Argent','3 victoires',1)+f(2,'Or','4 victoires',1))+'</div>'}
 function profile(){
- const t=c.totals,w=c.history.filter(x=>x.s[0]>x.s[1]).length;
- return '<section><em>'+esc(c.club)+' · '+towns[c.base].city+'</em><h1>'+esc(c.name)+'</h1><p>'+['Amateur du dimanche','Joueur local','Joueur de club','Champion communal','Espoir départemental','Champion départemental','Joueur régional','Champion régional','Joueur national','Élite nationale','Légende du palet'][Math.min(10,Math.floor(Math.sqrt(c.xp/14)))]+' · '+c.xp+' XP</p>'+stat([c.history.length,'Parties'],[w,'Victoires'],[c.archive.filter(e=>e.champ).length,'Coupes'])+stat([t.lance?Math.round(t.pose/t.lance*100)+' %':'—','Posés'],[t.chasse,'Chassés'],[t.pose?Math.round(t.dist/t.pose*100)+' cm':'—','Écart moyen'])+'<small>En doublette, les statistiques sont celles de ton équipe.</small>'+btn('tab6',c.perso?'Changer de personnage':'Créer mon personnage','go')+'</section>'+
+ const v=Circuit.niveau(c.xp),t=c.totals,w=c.history.filter(x=>x.s[0]>x.s[1]).length;
+ return '<section><em>'+esc(c.club)+' · '+towns[c.base].city+'</em><h1>'+esc(c.name)+'</h1><p>'+['Amateur du dimanche','Joueur local','Joueur de club','Champion communal','Espoir départemental','Champion départemental','Joueur régional','Champion régional','Joueur national','Élite nationale','Légende du palet'][Math.min(10,Math.floor(v.n/5))]+'</p><div class="prog"><b>Niveau '+v.n+'</b><span>'+v.reste+' / '+v.pas+' XP</span><span class="xp"><i style="width:'+v.reste/v.pas*100+'%"></i></span></div><small>1 palet lancé = 1 XP</small>'+stat([c.history.length,'Parties'],[w,'Victoires'],[c.archive.filter(e=>e.champ).length,'Coupes'])+stat([t.lance?Math.round(t.pose/t.lance*100)+' %':'—','Posés'],[t.chasse,'Chassés'],[t.pose?Math.round(t.dist/t.pose*100)+' cm':'—','Écart moyen'])+'<small>En doublette, les statistiques sont celles de ton équipe.</small>'+btn('tab6',c.perso?'Changer de personnage':'Créer mon personnage','go')+'</section>'+
  '<details id="identity"><summary>Mon identité</summary><label>Blason<select id="emblem">'+['Hermines','Montagne','Éclair','Voilier','Étoile','Hermine','Aigle'].map((l,i)=>'<option value="'+[0,4,8,9,13,17,18][i]+'" '+((c.emblem||0)===[0,4,8,9,13,17,18][i]?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label>Pseudo<input maxlength="14" id="pseudo" value="'+esc(c.name)+'"></label><label>Club<input maxlength="32" id="club" value="'+esc(c.club)+'"></label><label>Ville d’origine<select id="home">'+towns.map((r,i)=>'<option value="'+i+'" '+(c.base===i?'selected':'')+'>'+r.city+' ('+r.dept+')'+'</option>').join('')+'</select></label>'+btn('save','Enregistrer','go')+'</details>'+
  '<details><summary>Parties libres</summary><a class="alt" href="../index.html?mode=match">Duel contre l’ordinateur</a><a class="alt" href="../index.html?mode=duo">À deux sur ce téléphone</a><a class="alt" href="../index.html?mode=defi">Défis</a><a class="alt" href="../index.html?mode=coupe">Coupe</a></details><details><summary>Options de jeu</summary><a class="alt" href="../index.html?mode=reglages">Réglages</a><a class="alt" href="../index.html?mode=regles">Règles</a></details>'+
  '<section><h2>Vitrine</h2>'+(vitrine())+'</section>'+
@@ -125,13 +127,13 @@ function crest(id){
 }
 const ecrit=(id,t)=>{$(id).textContent=String(t)};
 function lobby(){
- const end=c.done.length===8,a=c.active||(!end?Circuit.preview(selected):null),p=a?.pairs.find(pair=>pair.l===0),e=a?.e||meet(c.done[7].id,7),w=Circuit.world(),score=a?.check?.P.s;
+ const end=c.done.length===8,a=c.active||(!end?Circuit.preview(selected):null),p=a?.pairs.find(pair=>pair.l===0),e=a?.e||meet(c.done[7].id,7),w=Circuit.world(),v=Circuit.niveau(c.xp),score=a?.check?.P.s;
  const pairTitle=id=>a.e.team?name(id).split(' ')[0]+' & '+name(a.mates[id]).split(' ')[0]:name(id);
- ecrit('rating',w.rank.toLocaleString('fr-FR')+(w.rank===1?'er':'ᵉ'));ecrit('jump',w.change>0?'+'+w.change:w.change||'');ecrit('gen','Niv. '+w.level);
+ ecrit('rating',w.rank.toLocaleString('fr-FR')+(w.rank===1?'er':'ᵉ'));ecrit('jump',w.change>0?'+'+w.change:w.change||'');ecrit('gen','Niv. '+v.n);
  ecrit('venue',end?'Fin de saison':e.title);ecrit('round',end?'Bilan de la saison '+c.season:p.label.replace(' / ','/'));
- ecrit('player',end?c.name:pairTitle(0));ecrit('other',end?c.pts+' pts':pairTitle(p.r));ecrit('vs',end?'★':score?score.join('–'):'VS');
+ ecrit('player',end?c.name:pairTitle(0));ecrit('other',end?c.pts+' pts':pairTitle(p.r));ecrit('note',end?'':'Note '+cote(a,p.r)+'/100');ecrit('vs',end?'★':score?score.join('–'):'VS');
  ecrit('info',end?'Voir le bilan':Circuit.nomLieu(e)+' · '+(e.team?'Doublette':'Tête-à-tête')+' · '+p.goal+' points');ecrit('jouer',end?'Bilan':a.check||a.fait?'Reprendre':'Jouer');$('jouer').classList.toggle('long',!!a?.check);
- $('progress').style.width=Math.min(100,w.xp/14*100)+'%';$('mine').innerHTML=crest(c.emblem||0);$('theirs').innerHTML=crest(end?13:p.r);avatar();
+ $('progress').style.width=v.reste/v.pas*100+'%';$('mine').innerHTML=crest(c.emblem||0);$('theirs').innerHTML=crest(end?13:p.r);avatar();
 }
 /* Ton personnage, debout au bord de la planche. Avant d'en avoir un : une invitation. */
 let photo=['',''];
@@ -140,6 +142,22 @@ function avatar(){
  if(!s){g.innerHTML='<span class="inv">Crée ton perso</span>';return}
  const pose=()=>{const k=s+c.name+c.base;if(photo[0]!==k)photo=[k,photoJoueur(THREE,{graine:s,nom:c.name,club:towns[c.base].city},360,760,0,.38)];if(c.perso===s)g.innerHTML='<img alt="" src="'+photo[1]+'">'};
  const quand=()=>window.Humain.pret.then(pose).catch(()=>{});if(window.Humain&&window.THREE)quand();else window.addEventListener('load',quand,{once:true})
+}
+/* De retour au menu : tout ce que la partie a changé, d'un coup. Rien ne s'affiche pendant le jeu. */
+function montreBilan(){
+ const r=Circuit.bilan();if(!r)return;lobby();
+ const d=$('bilan'),N=Circuit.niveau,a=N(r.avant),z=N(r.apres),s=n=>n>1?'s':'',n=r.palets,gagne=r.rang-r.rang2;
+ const lig=(t,v)=>'<div class="row item"><span>'+t+'</span><b>'+v+'</b></div>';
+ d.innerHTML='<form method="dialog"><h2 id="bilanTitre">'+(r.coupe?'Coupe remportée !':z.n>a.n?'Niveau '+z.n+' !':'Bilan')+'</h2>'+
+ '<div class="prog"><b id="bn">Niveau '+a.n+'</b><span id="bx"></span><span class="xp"><i id="bb"></i></span></div>'+
+ (n?lig(n.toLocaleString('fr-FR')+' palet'+s(n)+' lancé'+s(n),'+'+n.toLocaleString('fr-FR')+' XP'):'')+
+ r.matchs.slice(-4).map(m=>lig((m.s[0]>m.s[1]?'Victoire':'Défaite')+' contre '+nm(m.id)+' <i class="nt">'+rival(m.id).note+'</i>',m.s.join(' – '))).join('')+
+ (r.matchs.length?lig('Points de saison','+'+r.pts)+lig('Pièces','+'+r.pieces)+lig('Classement',r.rang2.toLocaleString('fr-FR')+(r.rang2===1?'er':'ᵉ')+(gagne?' <small>'+(gagne>0?'▲ ':'▼ ')+Math.abs(gagne).toLocaleString('fr-FR')+'</small>':'')):'')+
+ '<button class="go" autofocus>Continuer</button></form>';
+ const pose=xp=>{const v=N(Math.floor(xp));$('bn').textContent='Niveau '+v.n;$('bx').textContent=v.reste+' / '+v.pas+' XP';$('bb').style.width=v.reste/v.pas*100+'%'};
+ d.showModal();
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!n)return pose(r.apres);
+ pose(r.avant);let t0;const pas=t=>{t0??=t+350;const u=Math.min(1,Math.max(0,(t-t0)/1100));pose(r.avant+n*(1-(1-u)**3));if(u<1&&d.open)requestAnimationFrame(pas)};requestAnimationFrame(pas)
 }
 function visit(n){page=n;draw()}
 function mainPlay(){
@@ -162,7 +180,7 @@ function act(key){
 }
 $('lobby').onclick=e=>{const b=e.target.closest('[data-key]');if(b)act(b.dataset.key)};
 $('backLobby').onclick=()=>visit(0);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('purchase').open)visit(0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))visit(0)});
 function draw(){
  document.body.classList.toggle('vestiaire',page===5);document.body.classList.toggle('generateur',page===6);
  if(page!==6)window.Perso?.fermer();
@@ -184,7 +202,7 @@ function draw(){
  }
 
  document.body.classList.toggle('lobby',page===0);$('arena').hidden=page!==0;
- if(page===0){$('root').innerHTML='';lobby();return}
+ if(page===0){$('root').innerHTML='';lobby();montreBilan();return}
  
  $('cash').textContent=c.coins+' pièces';$('screen').textContent=['','Calendrier','Classement','Profil','Concours','Équipement'][page];
  $('root').innerHTML=[null,calendar,results,profile,contest,equipment][page]()+'<div id="offline">'+offline+'</div>';window.scrollTo(0,0)
@@ -215,7 +233,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 {const C=window.Capacitor,appli=C&&C.isNativePlatform&&C.isNativePlatform(),dire=t=>{offline=t;if($('offline'))$('offline').textContent=t};
  if(appli){dire('Sauvegarde sur ce téléphone');
   // Bouton retour d'Android : d'abord le stade, puis on quitte.
-  if(C.nativeCallback)C.nativeCallback('App','addListener',{eventName:'backButton'},()=>{if($('purchase').open)$('purchase').close('cancel');else if(page)visit(0);else C.nativeCallback('App','exitApp',{})})}
+  if(C.nativeCallback)C.nativeCallback('App','addListener',{eventName:'backButton'},()=>{const o=document.querySelector('dialog[open]');if(o)o.close('cancel');else if(page)visit(0);else C.nativeCallback('App','exitApp',{})})}
  else if('serviceWorker' in navigator){// nouvelle version installée : le menu se recharge une fois, tout seul
  if(navigator.serviceWorker.controller){let fait=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!fait++)location.reload()})}
  navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>dire('Disponible hors connexion · Sauvegarde sur ce navigateur')).catch(()=>{})}}
