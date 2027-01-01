@@ -1,0 +1,118 @@
+01-01 22:30:58.308  1450  2504 W chromium: [0101/223058.308472:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-01 22:30:58.308  1450  2504 W chromium: 
+01-01 22:31:01.167  2567  2567 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~UdDHQmSlRCjDxDRyaVl6eA==/com.google.android.webview-J6wuyU-ZlwWmLNL7sLCHtw==/WebViewGoogle.apk): ok
+01-01 22:31:01.346  2567  2656 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 22:31:01.370  2567  2656 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 22:31:01.526   561   599 I ActivityManager: Start proc 2669:com.google.android.webview:webview_service/u0a152 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+01-01 22:31:01.920  2567  2694 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 22:31:02.161   561   599 I ActivityManager: Start proc 2729:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {fr.paletbreton.jeu/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 22:31:02.306  2567  2693 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/fr.paletbreton.jeu/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+01-01 22:31:02.306  2567  2693 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+01-01 22:31:02.306  2567  2693 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/fr.paletbreton.jeu/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+01-01 22:31:02.306  2567  2693 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+01-01 22:31:02.464  2729  2729 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-01 22:31:02.947   561   864 W JobServiceContext: Sending onNetworkChanged for a job that isn't started. JobStatus{cf8bb40 #u0a152/110 com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService u=0 s=10152 NET READY}
+01-01 22:31:03.006   561   599 I ActivityManager: Start proc 2781:com.google.android.webview:webview_apk/u0a152 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+01-01 22:31:03.136  2567  2567 D Capacitor: Starting BridgeActivity
+01-01 22:31:03.774  2729  2760 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 22:31:03.774  2729  2760 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 22:31:04.523  2781  2841 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-636771938:56)
+01-01 22:31:04.535  2729  2760 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+01-01 22:31:04.580  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:31:04.620  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:31:04.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:31:04.922  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:31:07.839  2933  2984 D nativeloader: Load /data/app/~~AYgEJeJkCc4kM_4xQ5ixpA==/com.android.chrome-5mohRGwLzK7hGG0AHWF04g==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~AYgEJeJkCc4kM_4xQ5ixpA==/com.android.chrome-5mohRGwLzK7hGG0AHWF04g==/Chrome.apk): ok
+01-01 22:31:15.494  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:31:15.495  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:31:15.496  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:31:22.876  1450  3749 W chromium: [0101/223122.876285:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-01 22:31:22.876  1450  3749 W chromium: 
+01-01 22:31:32.427  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 22:31:32.427  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 22:31:32.427  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.427  3416  3532 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.442  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 22:31:32.442  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 22:31:32.442  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.442  3416  3532 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.442  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 22:31:32.442  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 22:31:32.442  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.442  3416  3532 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+01-01 22:31:32.443  3416  3532 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+01-01 22:31:33.064  3416  3971 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@2981a69
+01-01 22:31:33.384  1570  3760 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@9ce1c55
+01-01 22:31:34.947  3416  3971 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@77fb2a1
+01-01 22:32:04.499  2729  2760 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+01-01 22:32:04.545  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:04.545  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:04.545  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:04.545  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:04.546  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:04.546  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:04.546  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:04.546  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:06.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:06.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:06.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:06.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:06.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:06.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:06.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:06.919  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:25.492  2729  2760 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+01-01 22:32:37.025  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:37.025  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:37.025  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:37.030  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:32:54.719  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:33:28.466  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:33:45.565  1450  1654 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~UdDHQmSlRCjDxDRyaVl6eA==/com.google.android.webview-J6wuyU-ZlwWmLNL7sLCHtw==/WebViewGoogle.apk): ok
+01-01 22:33:45.577  1450  4394 I chromium: [0101/223345.576937:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 22:33:45.577  1450  4394 I chromium: [0101/223345.577101:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 22:33:45.619   561   599 I ActivityManager: Start proc 4406:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+01-01 22:33:45.650  4406  4406 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-01 22:33:57.838   561   671 D ActivityManager: freezing 4406 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+01-01 22:34:08.844  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:08.844  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:08.844  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:08.854  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:09.906  2729  2760 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+01-01 22:34:09.929  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:09.929  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:09.930  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:09.996  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:09.997  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:09.998  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.144  2729  2760 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+01-01 22:34:29.161  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.163  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.163  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.164  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.164  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.164  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.165  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.165  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.225  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.226  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.226  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.226  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.226  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.226  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.226  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:29.226  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:34:51.754  2729  2760 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+01-01 22:35:05.439  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+01-01 22:35:05.439  2729  2760 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
